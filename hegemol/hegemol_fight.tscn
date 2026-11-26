@@ -1,0 +1,55 @@
+[gd_scene format=3 uid="uid://yf6qct3g0vu0"]
+
+[ext_resource type="Script" uid="uid://btx3d28t01u61" path="res://hegemol/arena.gd" id="arena"]
+[ext_resource type="PackedScene" uid="uid://cf21e1b5hq1be" path="res://hegemol/hegemol.tscn" id="boss"]
+[ext_resource type="AudioStream" uid="uid://danr1w1k1vrwy" path="res://hegemol/sounds/hegemol_ost.mp3" id="ost"]
+[ext_resource type="PackedScene" uid="uid://c5mkn56m01ly7" path="res://city_of_tears/cityoftears.tscn" id="plaza"]
+
+[sub_resource type="RectangleShape2D" id="barrier"]
+size = Vector2(50, 8000)
+
+[node name="HegemolFight" type="Node2D" unique_id=1446687123]
+script = ExtResource("arena")
+
+[node name="City" parent="." unique_id=1540715775 instance=ExtResource("plaza")]
+
+[node name="Hegemol" parent="." unique_id=1092603072 instance=ExtResource("boss")]
+position = Vector2(-1350, 100)
+arena_center = -1700.0
+
+[node name="Limits" type="StaticBody2D" parent="." unique_id=1982377708]
+
+[node name="West" type="CollisionShape2D" parent="Limits" unique_id=324886980]
+position = Vector2(-2550, -2500)
+shape = SubResource("barrier")
+
+[node name="East" type="CollisionShape2D" parent="Limits" unique_id=1294624209]
+position = Vector2(-850, -2500)
+shape = SubResource("barrier")
+
+[node name="FightHUD" type="CanvasLayer" parent="." unique_id=1021404732]
+
+[node name="Bar" type="ProgressBar" parent="FightHUD" unique_id=1238713278]
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -200.0
+offset_top = 20.0
+offset_right = 200.0
+offset_bottom = 40.0
+mouse_filter = 2
+show_percentage = false
+
+[node name="Title" type="Label" parent="FightHUD" unique_id=477855850]
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -250.0
+offset_top = 42.0
+offset_right = 250.0
+text = "Hegemol"
+horizontal_alignment = 1
+
+[node name="Music" type="AudioStreamPlayer" parent="." unique_id=2129173782]
+stream = ExtResource("ost")
+volume_db = -7.0

@@ -1,0 +1,138 @@
+[gd_scene format=3 uid="uid://um6kbj44vg83"]
+
+[ext_resource type="Texture2D" uid="uid://doj2mekhuogh8" path="res://zemer/Zemer/Zemer/Ze'mer_fixed_arrive_bow_draw_walk_.png" id="pose_sheet"]
+
+[sub_resource type="Shader" id="head_nod"]
+code = "shader_type canvas_item;
+varying vec2 pose_position;
+
+void vertex() {
+	pose_position = VERTEX;
+}
+
+void fragment() {
+	float head = smoothstep(175.0, 305.0, pose_position.y);
+	head *= 1.0 - smoothstep(375.0, 454.0, pose_position.y);
+	head *= smoothstep(190.0, 245.0, pose_position.x);
+	head *= 1.0 - smoothstep(345.0, 384.0, pose_position.x);
+	vec2 nod = vec2(-19.0, 14.0) * head;
+	COLOR = texture(TEXTURE, UV - nod * TEXTURE_PIXEL_SIZE);
+}
+"
+
+[sub_resource type="ShaderMaterial" id="head_nod_material"]
+shader = SubResource("head_nod")
+
+[sub_resource type="AtlasTexture" id="standing_frame"]
+atlas = ExtResource("pose_sheet")
+region = Rect2(740, 792, 740, 792)
+filter_clip = true
+
+[node name="ZemerMapPoseTest" type="Node2D" unique_id=934213458]
+texture_filter = 2
+
+[node name="Zemer" type="Sprite2D" parent="." unique_id=1405135150]
+material = SubResource("head_nod_material")
+texture = SubResource("standing_frame")
+centered = false
+
+[node name="FarArmOutline" type="Line2D" parent="." unique_id=711287795]
+points = PackedVector2Array(274, 462, 267, 466, 258, 469, 241, 474, 225, 479, 211, 489, 205, 499, 207, 509, 214, 516, 221, 513)
+width = 13.0
+default_color = Color(0.15, 0.17, 0.21, 1)
+joint_mode = 2
+begin_cap_mode = 2
+end_cap_mode = 2
+antialiased = true
+
+[node name="FarArm" type="Line2D" parent="." unique_id=571184083]
+points = PackedVector2Array(274, 462, 267, 466, 258, 469, 241, 474, 225, 479, 211, 489, 205, 499, 207, 509, 214, 516, 221, 513)
+width = 8.0
+default_color = Color(0.8, 0.79, 0.88, 1)
+joint_mode = 2
+begin_cap_mode = 2
+end_cap_mode = 2
+antialiased = true
+
+[node name="NearArmOutline" type="Line2D" parent="." unique_id=1663774237]
+points = PackedVector2Array(329, 464, 328, 474, 323, 490, 312, 509, 300, 523, 288, 533, 277, 538, 268, 537, 264, 532, 266, 525)
+width = 14.0
+default_color = Color(0.15, 0.17, 0.21, 1)
+joint_mode = 2
+begin_cap_mode = 2
+end_cap_mode = 2
+antialiased = true
+
+[node name="NearArm" type="Line2D" parent="." unique_id=1580419643]
+points = PackedVector2Array(329, 464, 328, 474, 323, 490, 312, 509, 300, 523, 288, 533, 277, 538, 268, 537, 264, 532, 266, 525)
+width = 9.0
+default_color = Color(0.92, 0.91, 0.96, 1)
+joint_mode = 2
+begin_cap_mode = 2
+end_cap_mode = 2
+antialiased = true
+
+[node name="FarHairOverArm" type="Polygon2D" parent="." unique_id=1790106168]
+texture = ExtResource("pose_sheet")
+polygon = PackedVector2Array(250, 455, 287, 455, 276, 473, 260, 478, 250, 473)
+uv = PackedVector2Array(990, 1247, 1027, 1247, 1016, 1265, 1000, 1270, 990, 1265)
+
+[node name="NearHairOverArm" type="Polygon2D" parent="." unique_id=1119034037]
+texture = ExtResource("pose_sheet")
+polygon = PackedVector2Array(288, 455, 344, 455, 355, 504, 358, 534, 332, 530, 324, 517, 316, 505, 305, 491, 297, 475)
+uv = PackedVector2Array(1028, 1247, 1084, 1247, 1095, 1296, 1098, 1326, 1072, 1322, 1064, 1309, 1056, 1297, 1045, 1283, 1037, 1267)
+
+[node name="Map" type="Node2D" parent="." unique_id=1629371804]
+position = Vector2(202, 489)
+rotation = -0.24
+scale = Vector2(2.66, 2.72)
+
+[node name="PaperOutline" type="Polygon2D" parent="Map" unique_id=642390616]
+color = Color(0.18, 0.16, 0.2, 1)
+antialiased = true
+polygon = PackedVector2Array(-1, 0, 9, 2, 16, -1, 24, 2, 34, 0, 31, 16, 22, 20, 15, 17, 8, 20, 2, 17)
+
+[node name="Paper" type="Polygon2D" parent="Map" unique_id=427305874]
+color = Color(0.78, 0.74, 0.62, 1)
+antialiased = true
+polygon = PackedVector2Array(0.5, 1.2, 9, 3.1, 16, 0.2, 24, 3.1, 32.6, 1.3, 29.9, 15.1, 22, 18.8, 15, 15.8, 8, 18.7, 3.1, 16.1)
+
+[node name="LitFold" type="Polygon2D" parent="Map" unique_id=940945270]
+color = Color(0.88, 0.85, 0.73, 1)
+antialiased = true
+polygon = PackedVector2Array(9, 3.1, 16, 0.2, 15, 15.8, 8, 18.7)
+
+[node name="InnerFold" type="Polygon2D" parent="Map" unique_id=1492209366]
+color = Color(0.68, 0.65, 0.54, 1)
+antialiased = true
+polygon = PackedVector2Array(16, 0.2, 24, 3.1, 22, 18.8, 15, 15.8)
+
+[node name="Route" type="Line2D" parent="Map" unique_id=2102045930]
+points = PackedVector2Array(5, 12, 9, 10, 12, 12, 16, 8, 20, 10, 24, 7, 29, 7)
+width = 0.75
+default_color = Color(0.35, 0.29, 0.3, 0.8)
+antialiased = true
+
+[node name="Landmarks" type="Line2D" parent="Map" unique_id=69571735]
+points = PackedVector2Array(6, 7, 8, 6, 10, 7, 12, 6, 15, 5, 18, 6, 21, 5)
+width = 0.6
+default_color = Color(0.45, 0.37, 0.34, 0.66)
+antialiased = true
+
+[node name="FarFingertips" type="Line2D" parent="." unique_id=16889813]
+points = PackedVector2Array(210, 514, 215, 516, 220, 514, 223, 509)
+width = 4.8
+default_color = Color(0.89, 0.87, 0.91, 1)
+joint_mode = 2
+begin_cap_mode = 2
+end_cap_mode = 2
+antialiased = true
+
+[node name="NearFingertips" type="Line2D" parent="." unique_id=1036633271]
+points = PackedVector2Array(264, 532, 266, 525, 270, 522)
+width = 6.5
+default_color = Color(0.95, 0.94, 0.97, 1)
+joint_mode = 2
+begin_cap_mode = 2
+end_cap_mode = 2
+antialiased = true

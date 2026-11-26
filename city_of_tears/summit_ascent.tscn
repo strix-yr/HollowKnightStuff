@@ -1,0 +1,1971 @@
+[gd_scene format=3 uid="uid://c0oneok7ifpaw"]
+
+[ext_resource type="Texture2D" uid="uid://bk6eqv4xmox2v" path="res://city_of_tears/art/outdoor_viaduct.png" id="arches"]
+[ext_resource type="Script" uid="uid://btx3d28t01u61" path="res://hegemol/arena.gd" id="arena"]
+[ext_resource type="Texture2D" uid="uid://b2ql1orc3yqmp" path="res://city_of_tears/art/ruin_plat_float_05_wide.png" id="deck"]
+[ext_resource type="Texture2D" uid="uid://l1iyihvwemfn" path="res://city_of_tears/art/plaza_lamp_clean.png" id="lamp"]
+[ext_resource type="Texture2D" uid="uid://bs2gkskhfygbt" path="res://city_of_tears/art/ruins_fog_sprite.png" id="mist"]
+[ext_resource type="AudioStream" uid="uid://danr1w1k1vrwy" path="res://hegemol/sounds/hegemol_ost.mp3" id="ost"]
+[ext_resource type="Texture2D" uid="uid://dmnxkpmgsuv67" path="res://city_of_tears/art/ruins_bg_building_mid.png" id="tower"]
+[ext_resource type="Shader" path="res://hegemol/arena_fog.gdshader" id="arena_fog"]
+
+[sub_resource type="Shader" id="FacadeFade"]
+code = "shader_type canvas_item;
+void fragment() {
+	float edges = smoothstep(0.0, 0.12, UV.x) * (1.0 - smoothstep(0.88, 1.0, UV.x));
+	COLOR.a *= edges * smoothstep(0.0, 0.12, UV.y) * (1.0 - smoothstep(0.73, 1.0, UV.y));
+}"
+
+[sub_resource type="ShaderMaterial" id="FacadeEdges"]
+shader = SubResource("FacadeFade")
+
+[sub_resource type="ShaderMaterial" id="ArenaFog"]
+resource_local_to_scene = true
+shader = ExtResource("arena_fog")
+
+[sub_resource type="RectangleShape2D" id="deck_220"]
+size = Vector2(220, 16)
+
+[sub_resource type="Gradient" id="GlowColors"]
+offsets = PackedFloat32Array(0, 0.28, 0.62, 1)
+colors = PackedColorArray(0.83, 0.92, 1, 0.58, 0.49, 0.7, 1, 0.24, 0.31, 0.5, 0.93, 0.08, 0.26, 0.4, 0.86, 0)
+
+[sub_resource type="GradientTexture2D" id="Glow"]
+gradient = SubResource("GlowColors")
+width = 155
+height = 155
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[sub_resource type="RectangleShape2D" id="deck_330"]
+size = Vector2(330, 16)
+
+[sub_resource type="RectangleShape2D" id="deck_385"]
+size = Vector2(385, 16)
+
+[sub_resource type="RectangleShape2D" id="deck_1100"]
+size = Vector2(1100, 16)
+
+[sub_resource type="RectangleShape2D" id="deck_460"]
+size = Vector2(460, 16)
+
+[sub_resource type="RectangleShape2D" id="deck_295"]
+size = Vector2(295, 16)
+
+[sub_resource type="RectangleShape2D" id="deck_390"]
+size = Vector2(390, 16)
+
+[sub_resource type="RectangleShape2D" id="deck_1460"]
+size = Vector2(1460, 16)
+
+[sub_resource type="RectangleShape2D" id="deck_570"]
+size = Vector2(570, 16)
+
+[sub_resource type="RectangleShape2D" id="deck_380"]
+size = Vector2(380, 16)
+
+[sub_resource type="RectangleShape2D" id="deck_1215"]
+size = Vector2(1215, 16)
+
+[sub_resource type="RectangleShape2D" id="deck_290"]
+size = Vector2(290, 16)
+
+[sub_resource type="RectangleShape2D" id="deck_400"]
+size = Vector2(400, 16)
+
+[sub_resource type="RectangleShape2D" id="deck_1040"]
+size = Vector2(1040, 16)
+
+[sub_resource type="RectangleShape2D" id="deck_375"]
+size = Vector2(375, 16)
+
+[sub_resource type="RectangleShape2D" id="deck_1540"]
+size = Vector2(1540, 16)
+
+[sub_resource type="RectangleShape2D" id="anchor"]
+size = Vector2(50, 168)
+
+[sub_resource type="RectangleShape2D" id="arena_floor"]
+size = Vector2(1700, 40)
+
+[sub_resource type="RectangleShape2D" id="west_wall"]
+size = Vector2(86, 970)
+
+[sub_resource type="RectangleShape2D" id="upper_east_wall"]
+size = Vector2(90, 444)
+
+[sub_resource type="RectangleShape2D" id="roof"]
+size = Vector2(1790, 57)
+
+[sub_resource type="RectangleShape2D" id="gate"]
+size = Vector2(40, 532)
+
+[sub_resource type="RectangleShape2D" id="trigger"]
+size = Vector2(1390, 862)
+
+[node name="SummitAscent" type="Node2D" unique_id=1296929952]
+
+[node name="VocalSummit" type="Marker2D" parent="." unique_id=346768649]
+position = Vector2(-19690, -3540)
+
+[node name="Architecture" type="Node2D" parent="." unique_id=1962361423]
+
+[node name="BellwalkSupports1" type="Sprite2D" parent="Architecture" unique_id=1994290327]
+modulate = Color(0.68, 0.77, 1, 0.89)
+z_index = -32
+position = Vector2(-4010, -408)
+scale = Vector2(2.2344, 1.58)
+texture = ExtResource("arches")
+centered = false
+
+[node name="BellwalkSupports2" type="Sprite2D" parent="Architecture" unique_id=127735708]
+modulate = Color(0.68, 0.77, 1, 0.89)
+z_index = -32
+position = Vector2(-3450, -408)
+scale = Vector2(2.2344, 1.58)
+texture = ExtResource("arches")
+centered = false
+
+[node name="AqueductSupports1" type="Sprite2D" parent="Architecture" unique_id=734779960]
+modulate = Color(0.68, 0.77, 1, 0.89)
+z_index = -32
+position = Vector2(-8460, -1320)
+scale = Vector2(2.8984, 1.58)
+texture = ExtResource("arches")
+centered = false
+
+[node name="AqueductSupports2" type="Sprite2D" parent="Architecture" unique_id=1231357049]
+modulate = Color(0.68, 0.77, 1, 0.89)
+z_index = -32
+position = Vector2(-7730, -1320)
+scale = Vector2(2.8984, 1.58)
+texture = ExtResource("arches")
+centered = false
+
+[node name="ChoirSupports1" type="Sprite2D" parent="Architecture" unique_id=1997632899]
+modulate = Color(0.68, 0.77, 1, 0.89)
+z_index = -32
+position = Vector2(-12190, -2023)
+scale = Vector2(2.4199, 1.58)
+texture = ExtResource("arches")
+centered = false
+
+[node name="ChoirSupports2" type="Sprite2D" parent="Architecture" unique_id=588561666]
+modulate = Color(0.68, 0.77, 1, 0.89)
+z_index = -32
+position = Vector2(-11582.5, -2023)
+scale = Vector2(2.4199, 1.58)
+texture = ExtResource("arches")
+centered = false
+
+[node name="GallerySupports1" type="Sprite2D" parent="Architecture" unique_id=807093914]
+modulate = Color(0.68, 0.77, 1, 0.89)
+z_index = -32
+position = Vector2(-15595, -2724)
+scale = Vector2(2.0781, 1.58)
+texture = ExtResource("arches")
+centered = false
+
+[node name="GallerySupports2" type="Sprite2D" parent="Architecture" unique_id=2136924977]
+modulate = Color(0.68, 0.77, 1, 0.89)
+z_index = -32
+position = Vector2(-15075, -2724)
+scale = Vector2(2.0781, 1.58)
+texture = ExtResource("arches")
+centered = false
+
+[node name="CausewaySupports1" type="Sprite2D" parent="Architecture" unique_id=1955203589]
+modulate = Color(0.68, 0.77, 1, 0.89)
+z_index = -32
+position = Vector2(-19600, -3394)
+scale = Vector2(3.0547, 1.58)
+texture = ExtResource("arches")
+centered = false
+
+[node name="CausewaySupports2" type="Sprite2D" parent="Architecture" unique_id=2024860238]
+modulate = Color(0.68, 0.77, 1, 0.89)
+z_index = -32
+position = Vector2(-18830, -3394)
+scale = Vector2(3.0547, 1.58)
+texture = ExtResource("arches")
+centered = false
+
+[node name="HallSupports1" type="Sprite2D" parent="Architecture" unique_id=1125010979]
+modulate = Color(0.68, 0.77, 1, 0.89)
+z_index = -32
+position = Vector2(-21300, -3394)
+scale = Vector2(2.2604, 1.58)
+texture = ExtResource("arches")
+centered = false
+
+[node name="HallSupports2" type="Sprite2D" parent="Architecture" unique_id=185732647]
+modulate = Color(0.68, 0.77, 1, 0.89)
+z_index = -32
+position = Vector2(-20733.334, -3394)
+scale = Vector2(2.2604, 1.58)
+texture = ExtResource("arches")
+centered = false
+
+[node name="HallSupports3" type="Sprite2D" parent="Architecture" unique_id=28000906]
+modulate = Color(0.68, 0.77, 1, 0.89)
+z_index = -32
+position = Vector2(-20166.666, -3394)
+scale = Vector2(2.2604, 1.58)
+texture = ExtResource("arches")
+centered = false
+
+[node name="RainTower10" type="Sprite2D" parent="Architecture" unique_id=1203175044]
+modulate = Color(0.45, 0.57, 0.8, 0.63)
+z_index = -73
+material = SubResource("FacadeEdges")
+position = Vector2(-19440, -4300)
+scale = Vector2(4.3, 5.1)
+texture = ExtResource("tower")
+
+[node name="RainTower11" type="Sprite2D" parent="Architecture" unique_id=889874913]
+modulate = Color(0.45, 0.57, 0.8, 0.63)
+z_index = -73
+material = SubResource("FacadeEdges")
+position = Vector2(-20970, -4450)
+scale = Vector2(4.5, 5.8)
+texture = ExtResource("tower")
+
+[node name="RainBank1" type="Sprite2D" parent="Architecture" unique_id=201628089]
+modulate = Color(0.35, 0.55, 1, 0.48)
+z_index = -17
+position = Vector2(-2100, 120)
+scale = Vector2(11, 5.1)
+texture = ExtResource("mist")
+
+[node name="RainBank2" type="Sprite2D" parent="Architecture" unique_id=1626928631]
+modulate = Color(0.35, 0.55, 1, 0.48)
+z_index = -17
+position = Vector2(-3610, -421)
+scale = Vector2(14, 5.1)
+texture = ExtResource("mist")
+
+[node name="RainBank3" type="Sprite2D" parent="Architecture" unique_id=896880441]
+modulate = Color(0.35, 0.55, 1, 0.48)
+z_index = -17
+position = Vector2(-6400, -1110)
+scale = Vector2(16, 5.1)
+texture = ExtResource("mist")
+
+[node name="RainBank4" type="Sprite2D" parent="Architecture" unique_id=1145879196]
+modulate = Color(0.35, 0.55, 1, 0.48)
+z_index = -17
+position = Vector2(-8890, -1430)
+scale = Vector2(9, 5.1)
+texture = ExtResource("mist")
+
+[node name="RainBank5" type="Sprite2D" parent="Architecture" unique_id=1658893031]
+modulate = Color(0.35, 0.55, 1, 0.48)
+z_index = -17
+position = Vector2(-9970, -1760)
+scale = Vector2(16, 5.1)
+texture = ExtResource("mist")
+
+[node name="RainBank6" type="Sprite2D" parent="Architecture" unique_id=1991516533]
+modulate = Color(0.35, 0.55, 1, 0.48)
+z_index = -17
+position = Vector2(-12855, -2390)
+scale = Vector2(12, 5.1)
+texture = ExtResource("mist")
+
+[node name="RainBank7" type="Sprite2D" parent="Architecture" unique_id=852186550]
+modulate = Color(0.35, 0.55, 1, 0.48)
+z_index = -17
+position = Vector2(-15875, -2940)
+scale = Vector2(14, 5.1)
+texture = ExtResource("mist")
+
+[node name="RainBank8" type="Sprite2D" parent="Architecture" unique_id=1939971625]
+modulate = Color(0.35, 0.55, 1, 0.48)
+z_index = -17
+position = Vector2(-20830, -3290)
+scale = Vector2(14, 5.1)
+texture = ExtResource("mist")
+
+[node name="RainwardSteps" type="StaticBody2D" parent="." unique_id=1600457544 groups=["terrain"]]
+position = Vector2(-1720, 115)
+collision_mask = 0
+
+[node name="Deck" type="CollisionShape2D" parent="RainwardSteps" unique_id=196849374]
+position = Vector2(110, 8)
+shape = SubResource("deck_220")
+one_way_collision = true
+one_way_collision_margin = 8.0
+
+[node name="Stone1" type="Sprite2D" parent="RainwardSteps" unique_id=622786137]
+z_index = -9
+position = Vector2(-2, -4)
+scale = Vector2(0.5995, 0.68)
+texture = ExtResource("deck")
+centered = false
+
+[node name="PathLamp" type="Sprite2D" parent="RainwardSteps" unique_id=1882338548]
+modulate = Color(0.9, 0.94, 1, 1)
+z_index = -7
+position = Vector2(77.74, -130.2)
+scale = Vector2(0.42, 0.42)
+texture = ExtResource("lamp")
+centered = false
+
+[node name="PathLampHaloL" type="Sprite2D" parent="RainwardSteps" unique_id=1815330198]
+z_index = -12
+position = Vector2(99.16, -82.74)
+scale = Vector2(0.336, 0.336)
+texture = SubResource("Glow")
+
+[node name="PathLampHaloR" type="Sprite2D" parent="RainwardSteps" unique_id=1690897856]
+z_index = -12
+position = Vector2(142.84, -82.74)
+scale = Vector2(0.336, 0.336)
+texture = SubResource("Glow")
+
+[node name="CisternStep" type="StaticBody2D" parent="." unique_id=942771787 groups=["terrain"]]
+position = Vector2(-2145, -45)
+collision_mask = 0
+
+[node name="Deck" type="CollisionShape2D" parent="CisternStep" unique_id=1481074900]
+position = Vector2(165, 8)
+shape = SubResource("deck_330")
+one_way_collision = true
+one_way_collision_margin = 8.0
+
+[node name="Stone1" type="Sprite2D" parent="CisternStep" unique_id=1634961740]
+z_index = -9
+position = Vector2(-2, -4)
+scale = Vector2(0.4574, 0.68)
+texture = ExtResource("deck")
+centered = false
+
+[node name="Stone2" type="Sprite2D" parent="CisternStep" unique_id=1521987528]
+z_index = -9
+position = Vector2(163, -4)
+scale = Vector2(0.4574, 0.68)
+texture = ExtResource("deck")
+centered = false
+
+[node name="IronLanding" type="StaticBody2D" parent="." unique_id=1865984167 groups=["terrain"]]
+position = Vector2(-2710, -225)
+collision_mask = 0
+
+[node name="Deck" type="CollisionShape2D" parent="IronLanding" unique_id=1643861081]
+position = Vector2(192.5, 8)
+shape = SubResource("deck_385")
+one_way_collision = true
+one_way_collision_margin = 8.0
+
+[node name="Stone1" type="Sprite2D" parent="IronLanding" unique_id=1849663049]
+z_index = -9
+position = Vector2(-2, -4)
+scale = Vector2(0.5284, 0.68)
+texture = ExtResource("deck")
+centered = false
+
+[node name="Stone2" type="Sprite2D" parent="IronLanding" unique_id=688698937]
+z_index = -9
+position = Vector2(190.5, -4)
+scale = Vector2(0.5284, 0.68)
+texture = ExtResource("deck")
+centered = false
+
+[node name="PathLamp" type="Sprite2D" parent="IronLanding" unique_id=2146663965]
+modulate = Color(0.9, 0.94, 1, 1)
+z_index = -7
+position = Vector2(168.49, -130.2)
+scale = Vector2(0.42, 0.42)
+texture = ExtResource("lamp")
+centered = false
+
+[node name="PathLampHaloL" type="Sprite2D" parent="IronLanding" unique_id=573315159]
+z_index = -12
+position = Vector2(189.91, -82.74)
+scale = Vector2(0.336, 0.336)
+texture = SubResource("Glow")
+
+[node name="PathLampHaloR" type="Sprite2D" parent="IronLanding" unique_id=1046985879]
+z_index = -12
+position = Vector2(233.59, -82.74)
+scale = Vector2(0.336, 0.336)
+texture = SubResource("Glow")
+
+[node name="Bellwalk" type="StaticBody2D" parent="." unique_id=1946371217 groups=["terrain"]]
+position = Vector2(-4010, -405)
+collision_mask = 0
+
+[node name="Deck" type="CollisionShape2D" parent="Bellwalk" unique_id=60417222]
+position = Vector2(550, 8)
+shape = SubResource("deck_1100")
+one_way_collision = true
+one_way_collision_margin = 8.0
+
+[node name="Stone1" type="Sprite2D" parent="Bellwalk" unique_id=436353594]
+z_index = -9
+position = Vector2(-2, -4)
+scale = Vector2(0.7416, 0.85)
+texture = ExtResource("deck")
+centered = false
+
+[node name="Stone2" type="Sprite2D" parent="Bellwalk" unique_id=612110280]
+z_index = -9
+position = Vector2(273, -4)
+scale = Vector2(0.7416, 0.85)
+texture = ExtResource("deck")
+centered = false
+
+[node name="Stone3" type="Sprite2D" parent="Bellwalk" unique_id=1823878653]
+z_index = -9
+position = Vector2(548, -4)
+scale = Vector2(0.7416, 0.85)
+texture = ExtResource("deck")
+centered = false
+
+[node name="Stone4" type="Sprite2D" parent="Bellwalk" unique_id=1739755078]
+z_index = -9
+position = Vector2(823, -4)
+scale = Vector2(0.7416, 0.85)
+texture = ExtResource("deck")
+centered = false
+
+[node name="EastLamp" type="Sprite2D" parent="Bellwalk" unique_id=1489112475]
+modulate = Color(0.9, 0.94, 1, 1)
+z_index = -7
+position = Vector2(936.14, -192.2)
+scale = Vector2(0.62, 0.62)
+texture = ExtResource("lamp")
+centered = false
+
+[node name="EastLampHaloL" type="Sprite2D" parent="Bellwalk" unique_id=648700268]
+z_index = -12
+position = Vector2(967.76, -122.14)
+scale = Vector2(0.496, 0.496)
+texture = SubResource("Glow")
+
+[node name="EastLampHaloR" type="Sprite2D" parent="Bellwalk" unique_id=977024287]
+z_index = -12
+position = Vector2(1032.24, -122.14)
+scale = Vector2(0.496, 0.496)
+texture = SubResource("Glow")
+
+[node name="WestLamp" type="Sprite2D" parent="Bellwalk" unique_id=1424253498]
+modulate = Color(0.9, 0.94, 1, 1)
+z_index = -7
+position = Vector2(42.17, -189.1)
+scale = Vector2(0.61, 0.61)
+texture = ExtResource("lamp")
+centered = false
+
+[node name="WestLampHaloL" type="Sprite2D" parent="Bellwalk" unique_id=1537793365]
+z_index = -12
+position = Vector2(73.28, -120.17)
+scale = Vector2(0.488, 0.488)
+texture = SubResource("Glow")
+
+[node name="WestLampHaloR" type="Sprite2D" parent="Bellwalk" unique_id=911140199]
+z_index = -12
+position = Vector2(136.72, -120.17)
+scale = Vector2(0.488, 0.488)
+texture = SubResource("Glow")
+
+[node name="ChainStep" type="StaticBody2D" parent="." unique_id=215050466 groups=["terrain"]]
+position = Vector2(-5350, -760)
+collision_mask = 0
+
+[node name="Deck" type="CollisionShape2D" parent="ChainStep" unique_id=2145419676]
+position = Vector2(230, 8)
+shape = SubResource("deck_460")
+one_way_collision = true
+one_way_collision_margin = 8.0
+
+[node name="Stone1" type="Sprite2D" parent="ChainStep" unique_id=14681221]
+z_index = -9
+position = Vector2(-2, -4)
+scale = Vector2(0.6253, 0.68)
+texture = ExtResource("deck")
+centered = false
+
+[node name="Stone2" type="Sprite2D" parent="ChainStep" unique_id=1198267717]
+z_index = -9
+position = Vector2(228, -4)
+scale = Vector2(0.6253, 0.68)
+texture = ExtResource("deck")
+centered = false
+
+[node name="LanternStep" type="StaticBody2D" parent="." unique_id=696076224 groups=["terrain"]]
+position = Vector2(-6160, -970)
+collision_mask = 0
+
+[node name="Deck" type="CollisionShape2D" parent="LanternStep" unique_id=742073216]
+position = Vector2(147.5, 8)
+shape = SubResource("deck_295")
+one_way_collision = true
+one_way_collision_margin = 8.0
+
+[node name="Stone1" type="Sprite2D" parent="LanternStep" unique_id=881943887]
+z_index = -9
+position = Vector2(-2, -4)
+scale = Vector2(0.7933, 0.68)
+texture = ExtResource("deck")
+centered = false
+
+[node name="WatchLanding" type="StaticBody2D" parent="." unique_id=191005950 groups=["terrain"]]
+position = Vector2(-6760, -1140)
+collision_mask = 0
+
+[node name="Deck" type="CollisionShape2D" parent="WatchLanding" unique_id=300995587]
+position = Vector2(195, 8)
+shape = SubResource("deck_390")
+one_way_collision = true
+one_way_collision_margin = 8.0
+
+[node name="Stone1" type="Sprite2D" parent="WatchLanding" unique_id=546094164]
+z_index = -9
+position = Vector2(-2, -4)
+scale = Vector2(0.5349, 0.68)
+texture = ExtResource("deck")
+centered = false
+
+[node name="Stone2" type="Sprite2D" parent="WatchLanding" unique_id=500880873]
+z_index = -9
+position = Vector2(193, -4)
+scale = Vector2(0.5349, 0.68)
+texture = ExtResource("deck")
+centered = false
+
+[node name="PathLamp" type="Sprite2D" parent="WatchLanding" unique_id=868784240]
+modulate = Color(0.9, 0.94, 1, 1)
+z_index = -7
+position = Vector2(171.24, -130.2)
+scale = Vector2(0.42, 0.42)
+texture = ExtResource("lamp")
+centered = false
+
+[node name="PathLampHaloL" type="Sprite2D" parent="WatchLanding" unique_id=1875030114]
+z_index = -12
+position = Vector2(192.66, -82.74)
+scale = Vector2(0.336, 0.336)
+texture = SubResource("Glow")
+
+[node name="PathLampHaloR" type="Sprite2D" parent="WatchLanding" unique_id=2141062398]
+z_index = -12
+position = Vector2(236.34, -82.74)
+scale = Vector2(0.336, 0.336)
+texture = SubResource("Glow")
+
+[node name="UpperAqueduct" type="StaticBody2D" parent="." unique_id=308592390 groups=["terrain"]]
+position = Vector2(-8460, -1320)
+collision_mask = 0
+
+[node name="Deck" type="CollisionShape2D" parent="UpperAqueduct" unique_id=1864239835]
+position = Vector2(730, 8)
+shape = SubResource("deck_1460")
+one_way_collision = true
+one_way_collision_margin = 8.0
+
+[node name="Stone1" type="Sprite2D" parent="UpperAqueduct" unique_id=1987611756]
+z_index = -9
+position = Vector2(-2, -4)
+scale = Vector2(0.6598, 0.85)
+texture = ExtResource("deck")
+centered = false
+
+[node name="Stone2" type="Sprite2D" parent="UpperAqueduct" unique_id=1406503467]
+z_index = -9
+position = Vector2(241.3333, -4)
+scale = Vector2(0.6598, 0.85)
+texture = ExtResource("deck")
+centered = false
+
+[node name="Stone3" type="Sprite2D" parent="UpperAqueduct" unique_id=1128673269]
+z_index = -9
+position = Vector2(484.6667, -4)
+scale = Vector2(0.6598, 0.85)
+texture = ExtResource("deck")
+centered = false
+
+[node name="Stone4" type="Sprite2D" parent="UpperAqueduct" unique_id=1435194686]
+z_index = -9
+position = Vector2(728, -4)
+scale = Vector2(0.6598, 0.85)
+texture = ExtResource("deck")
+centered = false
+
+[node name="Stone5" type="Sprite2D" parent="UpperAqueduct" unique_id=805720380]
+z_index = -9
+position = Vector2(971.3333, -4)
+scale = Vector2(0.6598, 0.85)
+texture = ExtResource("deck")
+centered = false
+
+[node name="Stone6" type="Sprite2D" parent="UpperAqueduct" unique_id=861981087]
+z_index = -9
+position = Vector2(1214.6667, -4)
+scale = Vector2(0.6598, 0.85)
+texture = ExtResource("deck")
+centered = false
+
+[node name="EastLamp" type="Sprite2D" parent="UpperAqueduct" unique_id=401386568]
+modulate = Color(0.9, 0.94, 1, 1)
+z_index = -7
+position = Vector2(1296.14, -192.2)
+scale = Vector2(0.62, 0.62)
+texture = ExtResource("lamp")
+centered = false
+
+[node name="EastLampHaloL" type="Sprite2D" parent="UpperAqueduct" unique_id=449785813]
+z_index = -12
+position = Vector2(1327.76, -122.14)
+scale = Vector2(0.496, 0.496)
+texture = SubResource("Glow")
+
+[node name="EastLampHaloR" type="Sprite2D" parent="UpperAqueduct" unique_id=2028849449]
+z_index = -12
+position = Vector2(1392.24, -122.14)
+scale = Vector2(0.496, 0.496)
+texture = SubResource("Glow")
+
+[node name="WestLamp" type="Sprite2D" parent="UpperAqueduct" unique_id=551847219]
+modulate = Color(0.9, 0.94, 1, 1)
+z_index = -7
+position = Vector2(42.17, -189.1)
+scale = Vector2(0.61, 0.61)
+texture = ExtResource("lamp")
+centered = false
+
+[node name="WestLampHaloL" type="Sprite2D" parent="UpperAqueduct" unique_id=561397630]
+z_index = -12
+position = Vector2(73.28, -120.17)
+scale = Vector2(0.488, 0.488)
+texture = SubResource("Glow")
+
+[node name="WestLampHaloR" type="Sprite2D" parent="UpperAqueduct" unique_id=1372221908]
+z_index = -12
+position = Vector2(136.72, -120.17)
+scale = Vector2(0.488, 0.488)
+texture = SubResource("Glow")
+
+[node name="GutterStep" type="StaticBody2D" parent="." unique_id=1692712660 groups=["terrain"]]
+position = Vector2(-9940, -1700)
+collision_mask = 0
+
+[node name="Deck" type="CollisionShape2D" parent="GutterStep" unique_id=2073968536]
+position = Vector2(285, 8)
+shape = SubResource("deck_570")
+one_way_collision = true
+one_way_collision_margin = 8.0
+
+[node name="Stone1" type="Sprite2D" parent="GutterStep" unique_id=962099397]
+z_index = -9
+position = Vector2(-2, -4)
+scale = Vector2(0.522, 0.68)
+texture = ExtResource("deck")
+centered = false
+
+[node name="Stone2" type="Sprite2D" parent="GutterStep" unique_id=1964955221]
+z_index = -9
+position = Vector2(188, -4)
+scale = Vector2(0.522, 0.68)
+texture = ExtResource("deck")
+centered = false
+
+[node name="Stone3" type="Sprite2D" parent="GutterStep" unique_id=301006185]
+z_index = -9
+position = Vector2(378, -4)
+scale = Vector2(0.522, 0.68)
+texture = ExtResource("deck")
+centered = false
+
+[node name="WestPier" type="StaticBody2D" parent="." unique_id=1183782870 groups=["terrain"]]
+position = Vector2(-10740, -1860)
+collision_mask = 0
+
+[node name="Deck" type="CollisionShape2D" parent="WestPier" unique_id=1685722149]
+position = Vector2(190, 8)
+shape = SubResource("deck_380")
+one_way_collision = true
+one_way_collision_margin = 8.0
+
+[node name="Stone1" type="Sprite2D" parent="WestPier" unique_id=1152685797]
+z_index = -9
+position = Vector2(-2, -4)
+scale = Vector2(0.522, 0.68)
+texture = ExtResource("deck")
+centered = false
+
+[node name="Stone2" type="Sprite2D" parent="WestPier" unique_id=1130904392]
+z_index = -9
+position = Vector2(188, -4)
+scale = Vector2(0.522, 0.68)
+texture = ExtResource("deck")
+centered = false
+
+[node name="ChoirBridge" type="StaticBody2D" parent="." unique_id=1964703307 groups=["terrain"]]
+position = Vector2(-12190, -2020)
+collision_mask = 0
+
+[node name="Deck" type="CollisionShape2D" parent="ChoirBridge" unique_id=1817398804]
+position = Vector2(607.5, 8)
+shape = SubResource("deck_1215")
+one_way_collision = true
+one_way_collision_margin = 8.0
+
+[node name="Stone1" type="Sprite2D" parent="ChoirBridge" unique_id=1772164641]
+z_index = -9
+position = Vector2(-2, -4)
+scale = Vector2(0.6589, 0.85)
+texture = ExtResource("deck")
+centered = false
+
+[node name="Stone2" type="Sprite2D" parent="ChoirBridge" unique_id=915443533]
+z_index = -9
+position = Vector2(241, -4)
+scale = Vector2(0.6589, 0.85)
+texture = ExtResource("deck")
+centered = false
+
+[node name="Stone3" type="Sprite2D" parent="ChoirBridge" unique_id=946084013]
+z_index = -9
+position = Vector2(484, -4)
+scale = Vector2(0.6589, 0.85)
+texture = ExtResource("deck")
+centered = false
+
+[node name="Stone4" type="Sprite2D" parent="ChoirBridge" unique_id=665783423]
+z_index = -9
+position = Vector2(727, -4)
+scale = Vector2(0.6589, 0.85)
+texture = ExtResource("deck")
+centered = false
+
+[node name="Stone5" type="Sprite2D" parent="ChoirBridge" unique_id=2116312049]
+z_index = -9
+position = Vector2(970, -4)
+scale = Vector2(0.6589, 0.85)
+texture = ExtResource("deck")
+centered = false
+
+[node name="EastLamp" type="Sprite2D" parent="ChoirBridge" unique_id=819922908]
+modulate = Color(0.9, 0.94, 1, 1)
+z_index = -7
+position = Vector2(1051.14, -192.2)
+scale = Vector2(0.62, 0.62)
+texture = ExtResource("lamp")
+centered = false
+
+[node name="EastLampHaloL" type="Sprite2D" parent="ChoirBridge" unique_id=71108941]
+z_index = -12
+position = Vector2(1082.76, -122.14)
+scale = Vector2(0.496, 0.496)
+texture = SubResource("Glow")
+
+[node name="EastLampHaloR" type="Sprite2D" parent="ChoirBridge" unique_id=310310400]
+z_index = -12
+position = Vector2(1147.24, -122.14)
+scale = Vector2(0.496, 0.496)
+texture = SubResource("Glow")
+
+[node name="WestLamp" type="Sprite2D" parent="ChoirBridge" unique_id=517049235]
+modulate = Color(0.9, 0.94, 1, 1)
+z_index = -7
+position = Vector2(42.17, -189.1)
+scale = Vector2(0.61, 0.61)
+texture = ExtResource("lamp")
+centered = false
+
+[node name="WestLampHaloL" type="Sprite2D" parent="ChoirBridge" unique_id=1007640969]
+z_index = -12
+position = Vector2(73.28, -120.17)
+scale = Vector2(0.488, 0.488)
+texture = SubResource("Glow")
+
+[node name="WestLampHaloR" type="Sprite2D" parent="ChoirBridge" unique_id=1955956945]
+z_index = -12
+position = Vector2(136.72, -120.17)
+scale = Vector2(0.488, 0.488)
+texture = SubResource("Glow")
+
+[node name="RafterStep" type="StaticBody2D" parent="." unique_id=653040387 groups=["terrain"]]
+position = Vector2(-12990, -2250)
+collision_mask = 0
+
+[node name="Deck" type="CollisionShape2D" parent="RafterStep" unique_id=879861469]
+position = Vector2(145, 8)
+shape = SubResource("deck_290")
+one_way_collision = true
+one_way_collision_margin = 8.0
+
+[node name="Stone1" type="Sprite2D" parent="RafterStep" unique_id=2056004785]
+z_index = -9
+position = Vector2(-2, -4)
+scale = Vector2(0.7804, 0.68)
+texture = ExtResource("deck")
+centered = false
+
+[node name="PathLamp" type="Sprite2D" parent="RafterStep" unique_id=166125164]
+modulate = Color(0.9, 0.94, 1, 1)
+z_index = -7
+position = Vector2(116.24, -130.2)
+scale = Vector2(0.42, 0.42)
+texture = ExtResource("lamp")
+centered = false
+
+[node name="PathLampHaloL" type="Sprite2D" parent="RafterStep" unique_id=1022142356]
+z_index = -12
+position = Vector2(137.66, -82.74)
+scale = Vector2(0.336, 0.336)
+texture = SubResource("Glow")
+
+[node name="PathLampHaloR" type="Sprite2D" parent="RafterStep" unique_id=2024303705]
+z_index = -12
+position = Vector2(181.34, -82.74)
+scale = Vector2(0.336, 0.336)
+texture = SubResource("Glow")
+
+[node name="BellPier" type="StaticBody2D" parent="." unique_id=1238358710 groups=["terrain"]]
+position = Vector2(-13600, -2430)
+collision_mask = 0
+
+[node name="Deck" type="CollisionShape2D" parent="BellPier" unique_id=213523900]
+position = Vector2(200, 8)
+shape = SubResource("deck_400")
+one_way_collision = true
+one_way_collision_margin = 8.0
+
+[node name="Stone1" type="Sprite2D" parent="BellPier" unique_id=1740155027]
+z_index = -9
+position = Vector2(-2, -4)
+scale = Vector2(0.5478, 0.68)
+texture = ExtResource("deck")
+centered = false
+
+[node name="Stone2" type="Sprite2D" parent="BellPier" unique_id=698711025]
+z_index = -9
+position = Vector2(198, -4)
+scale = Vector2(0.5478, 0.68)
+texture = ExtResource("deck")
+centered = false
+
+[node name="VaultLanding" type="StaticBody2D" parent="." unique_id=772323263 groups=["terrain"]]
+position = Vector2(-14340, -2600)
+collision_mask = 0
+
+[node name="Deck" type="CollisionShape2D" parent="VaultLanding" unique_id=1415090458]
+position = Vector2(200, 8)
+shape = SubResource("deck_400")
+one_way_collision = true
+one_way_collision_margin = 8.0
+
+[node name="Stone1" type="Sprite2D" parent="VaultLanding" unique_id=160315303]
+z_index = -9
+position = Vector2(-2, -4)
+scale = Vector2(0.5478, 0.68)
+texture = ExtResource("deck")
+centered = false
+
+[node name="Stone2" type="Sprite2D" parent="VaultLanding" unique_id=1114444656]
+z_index = -9
+position = Vector2(198, -4)
+scale = Vector2(0.5478, 0.68)
+texture = ExtResource("deck")
+centered = false
+
+[node name="WatchersGallery" type="StaticBody2D" parent="." unique_id=1330158951 groups=["terrain"]]
+position = Vector2(-15595, -2720)
+collision_mask = 0
+
+[node name="Deck" type="CollisionShape2D" parent="WatchersGallery" unique_id=438765181]
+position = Vector2(520, 8)
+shape = SubResource("deck_1040")
+one_way_collision = true
+one_way_collision_margin = 8.0
+
+[node name="Stone1" type="Sprite2D" parent="WatchersGallery" unique_id=863802725]
+z_index = -9
+position = Vector2(-2, -4)
+scale = Vector2(0.5685, 0.68)
+texture = ExtResource("deck")
+centered = false
+
+[node name="Stone2" type="Sprite2D" parent="WatchersGallery" unique_id=1043144591]
+z_index = -9
+position = Vector2(206, -4)
+scale = Vector2(0.5685, 0.68)
+texture = ExtResource("deck")
+centered = false
+
+[node name="Stone3" type="Sprite2D" parent="WatchersGallery" unique_id=1911473790]
+z_index = -9
+position = Vector2(414, -4)
+scale = Vector2(0.5685, 0.68)
+texture = ExtResource("deck")
+centered = false
+
+[node name="Stone4" type="Sprite2D" parent="WatchersGallery" unique_id=290041438]
+z_index = -9
+position = Vector2(622, -4)
+scale = Vector2(0.5685, 0.68)
+texture = ExtResource("deck")
+centered = false
+
+[node name="Stone5" type="Sprite2D" parent="WatchersGallery" unique_id=1540852521]
+z_index = -9
+position = Vector2(830, -4)
+scale = Vector2(0.5685, 0.68)
+texture = ExtResource("deck")
+centered = false
+
+[node name="ClerestoryStep" type="StaticBody2D" parent="." unique_id=395187621 groups=["terrain"]]
+position = Vector2(-16240, -2900)
+collision_mask = 0
+
+[node name="Deck" type="CollisionShape2D" parent="ClerestoryStep" unique_id=344362248]
+position = Vector2(187.5, 8)
+shape = SubResource("deck_375")
+one_way_collision = true
+one_way_collision_margin = 8.0
+
+[node name="Stone1" type="Sprite2D" parent="ClerestoryStep" unique_id=1682007187]
+z_index = -9
+position = Vector2(-2, -4)
+scale = Vector2(0.5155, 0.68)
+texture = ExtResource("deck")
+centered = false
+
+[node name="Stone2" type="Sprite2D" parent="ClerestoryStep" unique_id=1701276146]
+z_index = -9
+position = Vector2(185.5, -4)
+scale = Vector2(0.5155, 0.68)
+texture = ExtResource("deck")
+centered = false
+
+[node name="SummitPier" type="StaticBody2D" parent="." unique_id=336613224 groups=["terrain"]]
+position = Vector2(-17060, -3030)
+collision_mask = 0
+
+[node name="Deck" type="CollisionShape2D" parent="SummitPier" unique_id=1493579080]
+position = Vector2(200, 8)
+shape = SubResource("deck_400")
+one_way_collision = true
+one_way_collision_margin = 8.0
+
+[node name="Stone1" type="Sprite2D" parent="SummitPier" unique_id=196118937]
+z_index = -9
+position = Vector2(-2, -4)
+scale = Vector2(0.5478, 0.68)
+texture = ExtResource("deck")
+centered = false
+
+[node name="Stone2" type="Sprite2D" parent="SummitPier" unique_id=1207551712]
+z_index = -9
+position = Vector2(198, -4)
+scale = Vector2(0.5478, 0.68)
+texture = ExtResource("deck")
+centered = false
+
+[node name="PathLamp" type="Sprite2D" parent="SummitPier" unique_id=5074997]
+modulate = Color(0.9, 0.94, 1, 1)
+z_index = -7
+position = Vector2(176.74, -130.2)
+scale = Vector2(0.42, 0.42)
+texture = ExtResource("lamp")
+centered = false
+
+[node name="PathLampHaloL" type="Sprite2D" parent="SummitPier" unique_id=1619389654]
+z_index = -12
+position = Vector2(198.16, -82.74)
+scale = Vector2(0.336, 0.336)
+texture = SubResource("Glow")
+
+[node name="PathLampHaloR" type="Sprite2D" parent="SummitPier" unique_id=809600548]
+z_index = -12
+position = Vector2(241.84, -82.74)
+scale = Vector2(0.336, 0.336)
+texture = SubResource("Glow")
+
+[node name="SummitCauseway" type="StaticBody2D" parent="." unique_id=596748654 groups=["terrain"]]
+position = Vector2(-19600, -3390)
+collision_mask = 0
+
+[node name="Deck" type="CollisionShape2D" parent="SummitCauseway" unique_id=1873248720]
+position = Vector2(770, 8)
+shape = SubResource("deck_1540")
+one_way_collision = true
+one_way_collision_margin = 8.0
+
+[node name="Stone1" type="Sprite2D" parent="SummitCauseway" unique_id=1403500946]
+z_index = -9
+position = Vector2(-2, -4)
+scale = Vector2(0.6942, 0.85)
+texture = ExtResource("deck")
+centered = false
+
+[node name="Stone2" type="Sprite2D" parent="SummitCauseway" unique_id=1867580902]
+z_index = -9
+position = Vector2(254.6667, -4)
+scale = Vector2(0.6942, 0.85)
+texture = ExtResource("deck")
+centered = false
+
+[node name="Stone3" type="Sprite2D" parent="SummitCauseway" unique_id=959521394]
+z_index = -9
+position = Vector2(511.3333, -4)
+scale = Vector2(0.6942, 0.85)
+texture = ExtResource("deck")
+centered = false
+
+[node name="Stone4" type="Sprite2D" parent="SummitCauseway" unique_id=2024976649]
+z_index = -9
+position = Vector2(768, -4)
+scale = Vector2(0.6942, 0.85)
+texture = ExtResource("deck")
+centered = false
+
+[node name="Stone5" type="Sprite2D" parent="SummitCauseway" unique_id=96234249]
+z_index = -9
+position = Vector2(1024.6667, -4)
+scale = Vector2(0.6942, 0.85)
+texture = ExtResource("deck")
+centered = false
+
+[node name="Stone6" type="Sprite2D" parent="SummitCauseway" unique_id=470708891]
+z_index = -9
+position = Vector2(1281.3333, -4)
+scale = Vector2(0.6942, 0.85)
+texture = ExtResource("deck")
+centered = false
+
+[node name="EastLamp" type="Sprite2D" parent="SummitCauseway" unique_id=794089671]
+modulate = Color(0.9, 0.94, 1, 1)
+z_index = -7
+position = Vector2(1376.14, -192.2)
+scale = Vector2(0.62, 0.62)
+texture = ExtResource("lamp")
+centered = false
+
+[node name="EastLampHaloL" type="Sprite2D" parent="SummitCauseway" unique_id=393315359]
+z_index = -12
+position = Vector2(1407.76, -122.14)
+scale = Vector2(0.496, 0.496)
+texture = SubResource("Glow")
+
+[node name="EastLampHaloR" type="Sprite2D" parent="SummitCauseway" unique_id=1334781377]
+z_index = -12
+position = Vector2(1472.24, -122.14)
+scale = Vector2(0.496, 0.496)
+texture = SubResource("Glow")
+
+[node name="WestLamp" type="Sprite2D" parent="SummitCauseway" unique_id=1679189284]
+modulate = Color(0.9, 0.94, 1, 1)
+z_index = -7
+position = Vector2(42.17, -189.1)
+scale = Vector2(0.61, 0.61)
+texture = ExtResource("lamp")
+centered = false
+
+[node name="WestLampHaloL" type="Sprite2D" parent="SummitCauseway" unique_id=1991412605]
+z_index = -12
+position = Vector2(73.28, -120.17)
+scale = Vector2(0.488, 0.488)
+texture = SubResource("Glow")
+
+[node name="WestLampHaloR" type="Sprite2D" parent="SummitCauseway" unique_id=1617049901]
+z_index = -12
+position = Vector2(136.72, -120.17)
+scale = Vector2(0.488, 0.488)
+texture = SubResource("Glow")
+
+[node name="MidLamp" type="Sprite2D" parent="SummitCauseway" unique_id=932889936]
+modulate = Color(0.9, 0.94, 1, 1)
+z_index = -7
+position = Vector2(738.02, -142.6)
+scale = Vector2(0.46, 0.46)
+texture = ExtResource("lamp")
+centered = false
+
+[node name="MidLampHaloL" type="Sprite2D" parent="SummitCauseway" unique_id=2128152384]
+z_index = -12
+position = Vector2(761.48, -90.62)
+scale = Vector2(0.368, 0.368)
+texture = SubResource("Glow")
+
+[node name="MidLampHaloR" type="Sprite2D" parent="SummitCauseway" unique_id=638725272]
+z_index = -12
+position = Vector2(809.32, -90.62)
+scale = Vector2(0.368, 0.368)
+texture = SubResource("Glow")
+
+[node name="NailCrossings" type="Node2D" parent="." unique_id=1676917923]
+
+[node name="BellwalkCrossing" type="Marker2D" parent="NailCrossings" unique_id=438403743]
+position = Vector2(-3950, -477)
+
+[node name="Anchor" type="Marker2D" parent="NailCrossings/BellwalkCrossing" unique_id=363203034]
+position = Vector2(-1120, -401)
+
+[node name="Receiver" type="StaticBody2D" parent="NailCrossings/BellwalkCrossing/Anchor" unique_id=1114470930 groups=["terrain"]]
+collision_layer = 64
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape2D" parent="NailCrossings/BellwalkCrossing/Anchor/Receiver" unique_id=1672552965]
+position = Vector2(0, 10)
+shape = SubResource("anchor")
+
+[node name="Post" type="Polygon2D" parent="NailCrossings/BellwalkCrossing/Anchor" unique_id=1643567823]
+z_index = -6
+color = Color(0.073, 0.123, 0.203, 1)
+polygon = PackedVector2Array(-32, 118, 32, 118, 23, 90, 21, -45, 0, -78, -21, -45, -23, 90)
+
+[node name="Rim" type="Line2D" parent="NailCrossings/BellwalkCrossing/Anchor" unique_id=1036341488]
+z_index = -5
+points = PackedVector2Array(-24, 87, -23, -43, 0, -74, 22, -43, 23, 87)
+width = 3.0
+default_color = Color(0.41, 0.59, 0.8, 1)
+
+[node name="Halo" type="Sprite2D" parent="NailCrossings/BellwalkCrossing/Anchor" unique_id=673601879]
+z_index = -5
+scale = Vector2(1.28, 1.28)
+texture = SubResource("Glow")
+
+[node name="NailMark" type="Polygon2D" parent="NailCrossings/BellwalkCrossing/Anchor" unique_id=1465460431]
+z_index = -4
+color = Color(0.69, 0.9, 1, 1)
+polygon = PackedVector2Array(0, -17, 13, 0, 0, 17, -13, 0)
+
+[node name="Railing" type="Line2D" parent="NailCrossings/BellwalkCrossing" unique_id=1212266800]
+z_index = -6
+points = PackedVector2Array(65, 71, 65, 16, 4, 16, 4, 71)
+width = 5.0
+default_color = Color(0.11, 0.205, 0.337, 1)
+
+[node name="Arrow1" type="Line2D" parent="NailCrossings/BellwalkCrossing" unique_id=423309043]
+z_index = -4
+points = PackedVector2Array(37, -5, 20, -10, 25, 7)
+width = 3.0
+default_color = Color(0.58, 0.81, 1, 1)
+
+[node name="Arrow2" type="Line2D" parent="NailCrossings/BellwalkCrossing" unique_id=579575068]
+z_index = -4
+points = PackedVector2Array(19, -17, 2, -22, 7, -5)
+width = 3.0
+default_color = Color(0.58, 0.81, 1, 1)
+
+[node name="Arrow3" type="Line2D" parent="NailCrossings/BellwalkCrossing" unique_id=1603095674]
+z_index = -4
+points = PackedVector2Array(1, -29, -16, -34, -11, -17)
+width = 3.0
+default_color = Color(0.58, 0.81, 1, 1)
+
+[node name="AqueductCrossing" type="Marker2D" parent="NailCrossings" unique_id=1977000102]
+position = Vector2(-8400, -1392)
+
+[node name="Anchor" type="Marker2D" parent="NailCrossings/AqueductCrossing" unique_id=1866786091]
+position = Vector2(-1150, -426)
+
+[node name="Receiver" type="StaticBody2D" parent="NailCrossings/AqueductCrossing/Anchor" unique_id=179269656 groups=["terrain"]]
+collision_layer = 64
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape2D" parent="NailCrossings/AqueductCrossing/Anchor/Receiver" unique_id=1737328668]
+position = Vector2(0, 10)
+shape = SubResource("anchor")
+
+[node name="Post" type="Polygon2D" parent="NailCrossings/AqueductCrossing/Anchor" unique_id=2031033643]
+z_index = -6
+color = Color(0.073, 0.123, 0.203, 1)
+polygon = PackedVector2Array(-32, 118, 32, 118, 23, 90, 21, -45, 0, -78, -21, -45, -23, 90)
+
+[node name="Rim" type="Line2D" parent="NailCrossings/AqueductCrossing/Anchor" unique_id=1731593800]
+z_index = -5
+points = PackedVector2Array(-24, 87, -23, -43, 0, -74, 22, -43, 23, 87)
+width = 3.0
+default_color = Color(0.41, 0.59, 0.8, 1)
+
+[node name="Halo" type="Sprite2D" parent="NailCrossings/AqueductCrossing/Anchor" unique_id=1545121472]
+z_index = -5
+scale = Vector2(1.28, 1.28)
+texture = SubResource("Glow")
+
+[node name="NailMark" type="Polygon2D" parent="NailCrossings/AqueductCrossing/Anchor" unique_id=1044312424]
+z_index = -4
+color = Color(0.69, 0.9, 1, 1)
+polygon = PackedVector2Array(0, -17, 13, 0, 0, 17, -13, 0)
+
+[node name="Railing" type="Line2D" parent="NailCrossings/AqueductCrossing" unique_id=236850173]
+z_index = -6
+points = PackedVector2Array(65, 71, 65, 16, 4, 16, 4, 71)
+width = 5.0
+default_color = Color(0.11, 0.205, 0.337, 1)
+
+[node name="Arrow1" type="Line2D" parent="NailCrossings/AqueductCrossing" unique_id=1035495986]
+z_index = -4
+points = PackedVector2Array(37, -5, 20, -10, 25, 7)
+width = 3.0
+default_color = Color(0.58, 0.81, 1, 1)
+
+[node name="Arrow2" type="Line2D" parent="NailCrossings/AqueductCrossing" unique_id=882011885]
+z_index = -4
+points = PackedVector2Array(19, -17, 2, -22, 7, -5)
+width = 3.0
+default_color = Color(0.58, 0.81, 1, 1)
+
+[node name="Arrow3" type="Line2D" parent="NailCrossings/AqueductCrossing" unique_id=1553233042]
+z_index = -4
+points = PackedVector2Array(1, -29, -16, -34, -11, -17)
+width = 3.0
+default_color = Color(0.58, 0.81, 1, 1)
+
+[node name="SummitCrossing" type="Marker2D" parent="NailCrossings" unique_id=887754340]
+position = Vector2(-17000, -3102)
+
+[node name="Anchor" type="Marker2D" parent="NailCrossings/SummitCrossing" unique_id=2023086384]
+position = Vector2(-1240, -406)
+
+[node name="Receiver" type="StaticBody2D" parent="NailCrossings/SummitCrossing/Anchor" unique_id=142911327 groups=["terrain"]]
+collision_layer = 64
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape2D" parent="NailCrossings/SummitCrossing/Anchor/Receiver" unique_id=842596330]
+position = Vector2(0, 10)
+shape = SubResource("anchor")
+
+[node name="Post" type="Polygon2D" parent="NailCrossings/SummitCrossing/Anchor" unique_id=2118153195]
+z_index = -6
+color = Color(0.073, 0.123, 0.203, 1)
+polygon = PackedVector2Array(-32, 118, 32, 118, 23, 90, 21, -45, 0, -78, -21, -45, -23, 90)
+
+[node name="Rim" type="Line2D" parent="NailCrossings/SummitCrossing/Anchor" unique_id=610423078]
+z_index = -5
+points = PackedVector2Array(-24, 87, -23, -43, 0, -74, 22, -43, 23, 87)
+width = 3.0
+default_color = Color(0.41, 0.59, 0.8, 1)
+
+[node name="Halo" type="Sprite2D" parent="NailCrossings/SummitCrossing/Anchor" unique_id=740005472]
+z_index = -5
+scale = Vector2(1.28, 1.28)
+texture = SubResource("Glow")
+
+[node name="NailMark" type="Polygon2D" parent="NailCrossings/SummitCrossing/Anchor" unique_id=650349765]
+z_index = -4
+color = Color(0.69, 0.9, 1, 1)
+polygon = PackedVector2Array(0, -17, 13, 0, 0, 17, -13, 0)
+
+[node name="Railing" type="Line2D" parent="NailCrossings/SummitCrossing" unique_id=1167931319]
+z_index = -6
+points = PackedVector2Array(65, 71, 65, 16, 4, 16, 4, 71)
+width = 5.0
+default_color = Color(0.11, 0.205, 0.337, 1)
+
+[node name="Arrow1" type="Line2D" parent="NailCrossings/SummitCrossing" unique_id=666116293]
+z_index = -4
+points = PackedVector2Array(37, -5, 20, -10, 25, 7)
+width = 3.0
+default_color = Color(0.58, 0.81, 1, 1)
+
+[node name="Arrow2" type="Line2D" parent="NailCrossings/SummitCrossing" unique_id=694948503]
+z_index = -4
+points = PackedVector2Array(19, -17, 2, -22, 7, -5)
+width = 3.0
+default_color = Color(0.58, 0.81, 1, 1)
+
+[node name="Arrow3" type="Line2D" parent="NailCrossings/SummitCrossing" unique_id=143636960]
+z_index = -4
+points = PackedVector2Array(1, -29, -16, -34, -11, -17)
+width = 3.0
+default_color = Color(0.58, 0.81, 1, 1)
+
+[node name="HegemolArena" type="Node2D" parent="." unique_id=2140492643]
+position = Vector2(-21300, -3390)
+script = ExtResource("arena")
+
+[node name="HallBackdrop" type="Node2D" parent="HegemolArena" unique_id=1857519617]
+
+[node name="Recess" type="Polygon2D" parent="HegemolArena/HallBackdrop" unique_id=1397040573]
+z_index = -47
+color = Color(0.035, 0.073, 0.145, 0.88)
+polygon = PackedVector2Array(15, 0, 15, -728, 282, -924, 1400, -924, 1738, -723, 1738, 0)
+
+[node name="Arcade1" type="Sprite2D" parent="HegemolArena/HallBackdrop" unique_id=965980672]
+modulate = Color(0.63, 0.72, 1, 0.48)
+z_index = -45
+position = Vector2(74, -190)
+scale = Vector2(1.62, 1.48)
+texture = ExtResource("arches")
+centered = false
+
+[node name="Arcade2" type="Sprite2D" parent="HegemolArena/HallBackdrop" unique_id=420565468]
+modulate = Color(0.63, 0.72, 1, 0.48)
+z_index = -45
+position = Vector2(479, -190)
+scale = Vector2(1.62, 1.48)
+texture = ExtResource("arches")
+centered = false
+
+[node name="Arcade3" type="Sprite2D" parent="HegemolArena/HallBackdrop" unique_id=1063129589]
+modulate = Color(0.63, 0.72, 1, 0.48)
+z_index = -45
+position = Vector2(884, -190)
+scale = Vector2(1.62, 1.48)
+texture = ExtResource("arches")
+centered = false
+
+[node name="Arcade4" type="Sprite2D" parent="HegemolArena/HallBackdrop" unique_id=18943766]
+modulate = Color(0.63, 0.72, 1, 0.48)
+z_index = -45
+position = Vector2(1289, -190)
+scale = Vector2(1.62, 1.48)
+texture = ExtResource("arches")
+centered = false
+
+[node name="WindowFrame1" type="Polygon2D" parent="HegemolArena/HallBackdrop" unique_id=2141580164]
+z_index = -44
+color = Color(0.075, 0.132, 0.238, 0.98)
+polygon = PackedVector2Array(167, -207, 167, -590, 216, -696, 284, -758, 352, -696, 401, -590, 401, -207)
+
+[node name="WindowGlass1" type="Polygon2D" parent="HegemolArena/HallBackdrop" unique_id=2287136]
+z_index = -43
+color = Color(0.11, 0.235, 0.4, 0.78)
+polygon = PackedVector2Array(188, -224, 188, -584, 230, -676, 284, -726, 338, -676, 380, -584, 380, -224)
+
+[node name="WindowTrim1" type="Line2D" parent="HegemolArena/HallBackdrop" unique_id=1706408561]
+z_index = -42
+points = PackedVector2Array(167, -207, 167, -590, 216, -696, 284, -758, 352, -696, 401, -590, 401, -207, 167, -207)
+width = 3.0
+default_color = Color(0.21, 0.35, 0.52, 0.78)
+
+[node name="WindowMullion1" type="Line2D" parent="HegemolArena/HallBackdrop" unique_id=497931784]
+z_index = -42
+points = PackedVector2Array(284, -714, 284, -224)
+width = 7.0
+default_color = Color(0.07, 0.16, 0.29, 1)
+
+[node name="WindowLead1_0" type="Line2D" parent="HegemolArena/HallBackdrop" unique_id=846480342]
+z_index = -42
+points = PackedVector2Array(190, -592, 284, -567, 378, -592)
+width = 4.0
+default_color = Color(0.08, 0.18, 0.31, 1)
+
+[node name="WindowLead1_1" type="Line2D" parent="HegemolArena/HallBackdrop" unique_id=737943953]
+z_index = -42
+points = PackedVector2Array(190, -484, 284, -459, 378, -484)
+width = 4.0
+default_color = Color(0.08, 0.18, 0.31, 1)
+
+[node name="WindowLead1_2" type="Line2D" parent="HegemolArena/HallBackdrop" unique_id=566948482]
+z_index = -42
+points = PackedVector2Array(190, -365, 284, -340, 378, -365)
+width = 4.0
+default_color = Color(0.08, 0.18, 0.31, 1)
+
+[node name="WindowFrame2" type="Polygon2D" parent="HegemolArena/HallBackdrop" unique_id=2110008288]
+z_index = -44
+color = Color(0.075, 0.132, 0.238, 0.98)
+polygon = PackedVector2Array(518, -207, 518, -590, 567, -696, 635, -758, 703, -696, 752, -590, 752, -207)
+
+[node name="WindowGlass2" type="Polygon2D" parent="HegemolArena/HallBackdrop" unique_id=2011479215]
+z_index = -43
+color = Color(0.11, 0.235, 0.4, 0.78)
+polygon = PackedVector2Array(539, -224, 539, -584, 581, -676, 635, -726, 689, -676, 731, -584, 731, -224)
+
+[node name="WindowTrim2" type="Line2D" parent="HegemolArena/HallBackdrop" unique_id=2060015018]
+z_index = -42
+points = PackedVector2Array(518, -207, 518, -590, 567, -696, 635, -758, 703, -696, 752, -590, 752, -207, 518, -207)
+width = 3.0
+default_color = Color(0.21, 0.35, 0.52, 0.78)
+
+[node name="WindowMullion2" type="Line2D" parent="HegemolArena/HallBackdrop" unique_id=1941404393]
+z_index = -42
+points = PackedVector2Array(635, -714, 635, -224)
+width = 7.0
+default_color = Color(0.07, 0.16, 0.29, 1)
+
+[node name="WindowLead2_0" type="Line2D" parent="HegemolArena/HallBackdrop" unique_id=1909807615]
+z_index = -42
+points = PackedVector2Array(541, -592, 635, -567, 729, -592)
+width = 4.0
+default_color = Color(0.08, 0.18, 0.31, 1)
+
+[node name="WindowLead2_1" type="Line2D" parent="HegemolArena/HallBackdrop" unique_id=1557028026]
+z_index = -42
+points = PackedVector2Array(541, -484, 635, -459, 729, -484)
+width = 4.0
+default_color = Color(0.08, 0.18, 0.31, 1)
+
+[node name="WindowLead2_2" type="Line2D" parent="HegemolArena/HallBackdrop" unique_id=903880624]
+z_index = -42
+points = PackedVector2Array(541, -365, 635, -340, 729, -365)
+width = 4.0
+default_color = Color(0.08, 0.18, 0.31, 1)
+
+[node name="WindowFrame3" type="Polygon2D" parent="HegemolArena/HallBackdrop" unique_id=1955676894]
+z_index = -44
+color = Color(0.075, 0.132, 0.238, 0.98)
+polygon = PackedVector2Array(869, -207, 869, -590, 918, -696, 986, -758, 1054, -696, 1103, -590, 1103, -207)
+
+[node name="WindowGlass3" type="Polygon2D" parent="HegemolArena/HallBackdrop" unique_id=1334887188]
+z_index = -43
+color = Color(0.11, 0.235, 0.4, 0.78)
+polygon = PackedVector2Array(890, -224, 890, -584, 932, -676, 986, -726, 1040, -676, 1082, -584, 1082, -224)
+
+[node name="WindowTrim3" type="Line2D" parent="HegemolArena/HallBackdrop" unique_id=1415356742]
+z_index = -42
+points = PackedVector2Array(869, -207, 869, -590, 918, -696, 986, -758, 1054, -696, 1103, -590, 1103, -207, 869, -207)
+width = 3.0
+default_color = Color(0.21, 0.35, 0.52, 0.78)
+
+[node name="WindowMullion3" type="Line2D" parent="HegemolArena/HallBackdrop" unique_id=262432867]
+z_index = -42
+points = PackedVector2Array(986, -714, 986, -224)
+width = 7.0
+default_color = Color(0.07, 0.16, 0.29, 1)
+
+[node name="WindowLead3_0" type="Line2D" parent="HegemolArena/HallBackdrop" unique_id=896271431]
+z_index = -42
+points = PackedVector2Array(892, -592, 986, -567, 1080, -592)
+width = 4.0
+default_color = Color(0.08, 0.18, 0.31, 1)
+
+[node name="WindowLead3_1" type="Line2D" parent="HegemolArena/HallBackdrop" unique_id=1788467493]
+z_index = -42
+points = PackedVector2Array(892, -484, 986, -459, 1080, -484)
+width = 4.0
+default_color = Color(0.08, 0.18, 0.31, 1)
+
+[node name="WindowLead3_2" type="Line2D" parent="HegemolArena/HallBackdrop" unique_id=1171047490]
+z_index = -42
+points = PackedVector2Array(892, -365, 986, -340, 1080, -365)
+width = 4.0
+default_color = Color(0.08, 0.18, 0.31, 1)
+
+[node name="WindowFrame4" type="Polygon2D" parent="HegemolArena/HallBackdrop" unique_id=979233835]
+z_index = -44
+color = Color(0.075, 0.132, 0.238, 0.98)
+polygon = PackedVector2Array(1220, -207, 1220, -590, 1269, -696, 1337, -758, 1405, -696, 1454, -590, 1454, -207)
+
+[node name="WindowGlass4" type="Polygon2D" parent="HegemolArena/HallBackdrop" unique_id=1156668230]
+z_index = -43
+color = Color(0.11, 0.235, 0.4, 0.78)
+polygon = PackedVector2Array(1241, -224, 1241, -584, 1283, -676, 1337, -726, 1391, -676, 1433, -584, 1433, -224)
+
+[node name="WindowTrim4" type="Line2D" parent="HegemolArena/HallBackdrop" unique_id=1209423998]
+z_index = -42
+points = PackedVector2Array(1220, -207, 1220, -590, 1269, -696, 1337, -758, 1405, -696, 1454, -590, 1454, -207, 1220, -207)
+width = 3.0
+default_color = Color(0.21, 0.35, 0.52, 0.78)
+
+[node name="WindowMullion4" type="Line2D" parent="HegemolArena/HallBackdrop" unique_id=1815631389]
+z_index = -42
+points = PackedVector2Array(1337, -714, 1337, -224)
+width = 7.0
+default_color = Color(0.07, 0.16, 0.29, 1)
+
+[node name="WindowLead4_0" type="Line2D" parent="HegemolArena/HallBackdrop" unique_id=1231389170]
+z_index = -42
+points = PackedVector2Array(1243, -592, 1337, -567, 1431, -592)
+width = 4.0
+default_color = Color(0.08, 0.18, 0.31, 1)
+
+[node name="WindowLead4_1" type="Line2D" parent="HegemolArena/HallBackdrop" unique_id=611547128]
+z_index = -42
+points = PackedVector2Array(1243, -484, 1337, -459, 1431, -484)
+width = 4.0
+default_color = Color(0.08, 0.18, 0.31, 1)
+
+[node name="WindowLead4_2" type="Line2D" parent="HegemolArena/HallBackdrop" unique_id=463103467]
+z_index = -42
+points = PackedVector2Array(1243, -365, 1337, -340, 1431, -365)
+width = 4.0
+default_color = Color(0.08, 0.18, 0.31, 1)
+
+[node name="HallLamp1" type="Sprite2D" parent="HegemolArena/HallBackdrop" unique_id=857079346]
+modulate = Color(0.9, 0.94, 1, 1)
+z_index = -7
+position = Vector2(96.29, -176.7)
+scale = Vector2(0.57, 0.57)
+texture = ExtResource("lamp")
+centered = false
+
+[node name="HallLamp1HaloL" type="Sprite2D" parent="HegemolArena/HallBackdrop" unique_id=1820063828]
+z_index = -12
+position = Vector2(125.36, -112.29)
+scale = Vector2(0.456, 0.456)
+texture = SubResource("Glow")
+
+[node name="HallLamp1HaloR" type="Sprite2D" parent="HegemolArena/HallBackdrop" unique_id=984838951]
+z_index = -12
+position = Vector2(184.64, -112.29)
+scale = Vector2(0.456, 0.456)
+texture = SubResource("Glow")
+
+[node name="HallLamp2" type="Sprite2D" parent="HegemolArena/HallBackdrop" unique_id=1939141800]
+modulate = Color(0.9, 0.94, 1, 1)
+z_index = -7
+position = Vector2(391.29, -176.7)
+scale = Vector2(0.57, 0.57)
+texture = ExtResource("lamp")
+centered = false
+
+[node name="HallLamp2HaloL" type="Sprite2D" parent="HegemolArena/HallBackdrop" unique_id=258301869]
+z_index = -12
+position = Vector2(420.36, -112.29)
+scale = Vector2(0.456, 0.456)
+texture = SubResource("Glow")
+
+[node name="HallLamp2HaloR" type="Sprite2D" parent="HegemolArena/HallBackdrop" unique_id=323149587]
+z_index = -12
+position = Vector2(479.64, -112.29)
+scale = Vector2(0.456, 0.456)
+texture = SubResource("Glow")
+
+[node name="HallLamp3" type="Sprite2D" parent="HegemolArena/HallBackdrop" unique_id=2108704047]
+modulate = Color(0.9, 0.94, 1, 1)
+z_index = -7
+position = Vector2(1171.29, -176.7)
+scale = Vector2(0.57, 0.57)
+texture = ExtResource("lamp")
+centered = false
+
+[node name="HallLamp3HaloL" type="Sprite2D" parent="HegemolArena/HallBackdrop" unique_id=1398933047]
+z_index = -12
+position = Vector2(1200.36, -112.29)
+scale = Vector2(0.456, 0.456)
+texture = SubResource("Glow")
+
+[node name="HallLamp3HaloR" type="Sprite2D" parent="HegemolArena/HallBackdrop" unique_id=1229140658]
+z_index = -12
+position = Vector2(1259.64, -112.29)
+scale = Vector2(0.456, 0.456)
+texture = SubResource("Glow")
+
+[node name="HallLamp4" type="Sprite2D" parent="HegemolArena/HallBackdrop" unique_id=479544509]
+modulate = Color(0.9, 0.94, 1, 1)
+z_index = -7
+position = Vector2(1476.29, -176.7)
+scale = Vector2(0.57, 0.57)
+texture = ExtResource("lamp")
+centered = false
+
+[node name="HallLamp4HaloL" type="Sprite2D" parent="HegemolArena/HallBackdrop" unique_id=356329659]
+z_index = -12
+position = Vector2(1505.36, -112.29)
+scale = Vector2(0.456, 0.456)
+texture = SubResource("Glow")
+
+[node name="HallLamp4HaloR" type="Sprite2D" parent="HegemolArena/HallBackdrop" unique_id=403570076]
+z_index = -12
+position = Vector2(1564.64, -112.29)
+scale = Vector2(0.456, 0.456)
+texture = SubResource("Glow")
+
+[node name="HallMist" type="Sprite2D" parent="HegemolArena/HallBackdrop" unique_id=1541872076]
+modulate = Color(0.49, 0.64, 1, 0.34)
+z_index = -14
+position = Vector2(843, -229)
+scale = Vector2(12, 5.3)
+texture = ExtResource("mist")
+
+[node name="HallFloor" type="StaticBody2D" parent="HegemolArena" unique_id=613074271 groups=["terrain"]]
+collision_mask = 0
+
+[node name="WalkableDeck" type="CollisionShape2D" parent="HegemolArena/HallFloor" unique_id=603540673]
+position = Vector2(850, 20)
+shape = SubResource("arena_floor")
+
+[node name="Stone1" type="Sprite2D" parent="HegemolArena/HallFloor" unique_id=872195988]
+z_index = -9
+position = Vector2(-2, -4)
+scale = Vector2(0.6585, 0.85)
+texture = ExtResource("deck")
+centered = false
+
+[node name="Stone2" type="Sprite2D" parent="HegemolArena/HallFloor" unique_id=474609726]
+z_index = -9
+position = Vector2(240.8571, -4)
+scale = Vector2(0.6585, 0.85)
+texture = ExtResource("deck")
+centered = false
+
+[node name="Stone3" type="Sprite2D" parent="HegemolArena/HallFloor" unique_id=869229728]
+z_index = -9
+position = Vector2(483.7143, -4)
+scale = Vector2(0.6585, 0.85)
+texture = ExtResource("deck")
+centered = false
+
+[node name="Stone4" type="Sprite2D" parent="HegemolArena/HallFloor" unique_id=685580197]
+z_index = -9
+position = Vector2(726.5714, -4)
+scale = Vector2(0.6585, 0.85)
+texture = ExtResource("deck")
+centered = false
+
+[node name="Stone5" type="Sprite2D" parent="HegemolArena/HallFloor" unique_id=1238080877]
+z_index = -9
+position = Vector2(969.4286, -4)
+scale = Vector2(0.6585, 0.85)
+texture = ExtResource("deck")
+centered = false
+
+[node name="Stone6" type="Sprite2D" parent="HegemolArena/HallFloor" unique_id=11332804]
+z_index = -9
+position = Vector2(1212.2856, -4)
+scale = Vector2(0.6585, 0.85)
+texture = ExtResource("deck")
+centered = false
+
+[node name="Stone7" type="Sprite2D" parent="HegemolArena/HallFloor" unique_id=332051810]
+z_index = -9
+position = Vector2(1455.143, -4)
+scale = Vector2(0.6585, 0.85)
+texture = ExtResource("deck")
+centered = false
+
+[node name="Walls" type="StaticBody2D" parent="HegemolArena" unique_id=649096030 groups=["terrain"]]
+collision_mask = 0
+
+[node name="WestButtress" type="CollisionShape2D" parent="HegemolArena/Walls" unique_id=98597278]
+position = Vector2(0, -485)
+shape = SubResource("west_wall")
+
+[node name="GateHeader" type="CollisionShape2D" parent="HegemolArena/Walls" unique_id=946139891]
+position = Vector2(1700, -752)
+shape = SubResource("upper_east_wall")
+
+[node name="VaultCeiling" type="CollisionShape2D" parent="HegemolArena/Walls" unique_id=1792376810]
+position = Vector2(850, -943)
+shape = SubResource("roof")
+
+[node name="WestPierBlock1" type="Sprite2D" parent="HegemolArena/Walls" unique_id=1850450998]
+modulate = Color(0.66, 0.73, 0.94, 1)
+z_index = 9
+position = Vector2(-71, -965)
+scale = Vector2(0.7409, 0.9971)
+texture = ExtResource("tower")
+centered = false
+
+[node name="WestPierBlock2" type="Sprite2D" parent="HegemolArena/Walls" unique_id=1780012217]
+modulate = Color(0.66, 0.73, 0.94, 1)
+z_index = 9
+position = Vector2(-71, -716.75)
+scale = Vector2(0.7409, 0.9971)
+texture = ExtResource("tower")
+centered = false
+
+[node name="WestPierBlock3" type="Sprite2D" parent="HegemolArena/Walls" unique_id=1120475204]
+modulate = Color(0.66, 0.73, 0.94, 1)
+z_index = 9
+position = Vector2(-71, -468.5)
+scale = Vector2(0.7409, 0.9971)
+texture = ExtResource("tower")
+centered = false
+
+[node name="WestPierBlock4" type="Sprite2D" parent="HegemolArena/Walls" unique_id=677268156]
+modulate = Color(0.66, 0.73, 0.94, 1)
+z_index = 9
+position = Vector2(-71, -220.25)
+scale = Vector2(0.7409, 0.9971)
+texture = ExtResource("tower")
+centered = false
+
+[node name="WestTrimWestEdge" type="Line2D" parent="HegemolArena/Walls" unique_id=259301608]
+z_index = 10
+points = PackedVector2Array(-42, -965, -42, 28)
+width = 5.0
+default_color = Color(0.13, 0.22, 0.39, 1)
+
+[node name="WestTrimEastEdge" type="Line2D" parent="HegemolArena/Walls" unique_id=1500644744]
+z_index = 10
+points = PackedVector2Array(42, -965, 42, 28)
+width = 5.0
+default_color = Color(0.13, 0.22, 0.39, 1)
+
+[node name="EastPierBlock1" type="Sprite2D" parent="HegemolArena/Walls" unique_id=271996579]
+modulate = Color(0.66, 0.73, 0.94, 1)
+z_index = 9
+position = Vector2(1629, -965)
+scale = Vector2(0.7409, 0.873)
+texture = ExtResource("tower")
+centered = false
+
+[node name="EastPierBlock2" type="Sprite2D" parent="HegemolArena/Walls" unique_id=985586140]
+modulate = Color(0.66, 0.73, 0.94, 1)
+z_index = 9
+position = Vector2(1629, -748.5)
+scale = Vector2(0.7409, 0.873)
+texture = ExtResource("tower")
+centered = false
+
+[node name="EastTrimWestEdge" type="Line2D" parent="HegemolArena/Walls" unique_id=1226787613]
+z_index = 10
+points = PackedVector2Array(1658, -965, 1658, -532)
+width = 5.0
+default_color = Color(0.13, 0.22, 0.39, 1)
+
+[node name="EastTrimEastEdge" type="Line2D" parent="HegemolArena/Walls" unique_id=989545097]
+z_index = 10
+points = PackedVector2Array(1742, -965, 1742, -532)
+width = 5.0
+default_color = Color(0.13, 0.22, 0.39, 1)
+
+[node name="VaultMasonry1" type="Sprite2D" parent="HegemolArena/Walls" unique_id=1569507355]
+modulate = Color(0.65, 0.71, 0.88, 1)
+z_index = 9
+position = Vector2(-25, -971)
+scale = Vector2(0.68, 0.72)
+texture = ExtResource("deck")
+centered = false
+
+[node name="VaultMasonry2" type="Sprite2D" parent="HegemolArena/Walls" unique_id=1031110232]
+modulate = Color(0.65, 0.71, 0.88, 1)
+z_index = 9
+position = Vector2(223, -971)
+scale = Vector2(0.68, 0.72)
+texture = ExtResource("deck")
+centered = false
+
+[node name="VaultMasonry3" type="Sprite2D" parent="HegemolArena/Walls" unique_id=54552650]
+modulate = Color(0.65, 0.71, 0.88, 1)
+z_index = 9
+position = Vector2(471, -971)
+scale = Vector2(0.68, 0.72)
+texture = ExtResource("deck")
+centered = false
+
+[node name="VaultMasonry4" type="Sprite2D" parent="HegemolArena/Walls" unique_id=207057350]
+modulate = Color(0.65, 0.71, 0.88, 1)
+z_index = 9
+position = Vector2(719, -971)
+scale = Vector2(0.68, 0.72)
+texture = ExtResource("deck")
+centered = false
+
+[node name="VaultMasonry5" type="Sprite2D" parent="HegemolArena/Walls" unique_id=785842207]
+modulate = Color(0.65, 0.71, 0.88, 1)
+z_index = 9
+position = Vector2(967, -971)
+scale = Vector2(0.68, 0.72)
+texture = ExtResource("deck")
+centered = false
+
+[node name="VaultMasonry6" type="Sprite2D" parent="HegemolArena/Walls" unique_id=363351601]
+modulate = Color(0.65, 0.71, 0.88, 1)
+z_index = 9
+position = Vector2(1215, -971)
+scale = Vector2(0.68, 0.72)
+texture = ExtResource("deck")
+centered = false
+
+[node name="VaultMasonry7" type="Sprite2D" parent="HegemolArena/Walls" unique_id=2025965785]
+modulate = Color(0.65, 0.71, 0.88, 1)
+z_index = 9
+position = Vector2(1463, -971)
+scale = Vector2(0.68, 0.72)
+texture = ExtResource("deck")
+centered = false
+
+[node name="GateSpringer" type="Line2D" parent="HegemolArena/Walls" unique_id=2010704589]
+z_index = 8
+points = PackedVector2Array(1634, -474, 1634, -520, 1700, -584, 1766, -520, 1766, -474)
+width = 27.0
+default_color = Color(0.13, 0.23, 0.38, 1)
+
+[node name="GateCoping" type="Line2D" parent="HegemolArena/Walls" unique_id=1836529031]
+z_index = 10
+points = PackedVector2Array(1634, -474, 1634, -520, 1700, -584, 1766, -520, 1766, -474)
+width = 4.0
+default_color = Color(0.32, 0.46, 0.65, 1)
+
+[node name="Gate" type="StaticBody2D" parent="HegemolArena" unique_id=600301853 groups=["terrain"]]
+position = Vector2(1700, 0)
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="HegemolArena/Gate" unique_id=2089089347]
+position = Vector2(0, -266)
+shape = SubResource("gate")
+disabled = true
+
+[node name="Art" type="Node2D" parent="HegemolArena/Gate" unique_id=936703657]
+z_index = 8
+position = Vector2(0, -532)
+
+[node name="GateBar1" type="Polygon2D" parent="HegemolArena/Gate/Art" unique_id=1447763157]
+color = Color(0.065, 0.1, 0.19, 1)
+polygon = PackedVector2Array(-43, -528, -31, -528, -31, -21, -37, 0, -43, -21)
+
+[node name="GateHighlight1" type="Line2D" parent="HegemolArena/Gate/Art" unique_id=1309803998]
+points = PackedVector2Array(-33, -516, -33, -21)
+width = 2.5
+default_color = Color(0.32, 0.48, 0.69, 0.9)
+
+[node name="GateBar2" type="Polygon2D" parent="HegemolArena/Gate/Art" unique_id=883451550]
+color = Color(0.065, 0.1, 0.19, 1)
+polygon = PackedVector2Array(-24, -528, -12, -528, -12, -21, -18, 0, -24, -21)
+
+[node name="GateHighlight2" type="Line2D" parent="HegemolArena/Gate/Art" unique_id=1358116468]
+points = PackedVector2Array(-14, -516, -14, -21)
+width = 2.5
+default_color = Color(0.32, 0.48, 0.69, 0.9)
+
+[node name="GateBar3" type="Polygon2D" parent="HegemolArena/Gate/Art" unique_id=211677264]
+color = Color(0.065, 0.1, 0.19, 1)
+polygon = PackedVector2Array(-6, -528, 6, -528, 6, -21, 0, 0, -6, -21)
+
+[node name="GateHighlight3" type="Line2D" parent="HegemolArena/Gate/Art" unique_id=1424067407]
+points = PackedVector2Array(4, -516, 4, -21)
+width = 2.5
+default_color = Color(0.32, 0.48, 0.69, 0.9)
+
+[node name="GateBar4" type="Polygon2D" parent="HegemolArena/Gate/Art" unique_id=1985275821]
+color = Color(0.065, 0.1, 0.19, 1)
+polygon = PackedVector2Array(12, -528, 24, -528, 24, -21, 18, 0, 12, -21)
+
+[node name="GateHighlight4" type="Line2D" parent="HegemolArena/Gate/Art" unique_id=247740266]
+points = PackedVector2Array(22, -516, 22, -21)
+width = 2.5
+default_color = Color(0.32, 0.48, 0.69, 0.9)
+
+[node name="GateBar5" type="Polygon2D" parent="HegemolArena/Gate/Art" unique_id=545939656]
+color = Color(0.065, 0.1, 0.19, 1)
+polygon = PackedVector2Array(31, -528, 43, -528, 43, -21, 37, 0, 31, -21)
+
+[node name="GateHighlight5" type="Line2D" parent="HegemolArena/Gate/Art" unique_id=1142563082]
+points = PackedVector2Array(41, -516, 41, -21)
+width = 2.5
+default_color = Color(0.32, 0.48, 0.69, 0.9)
+
+[node name="GateBrace1" type="Line2D" parent="HegemolArena/Gate/Art" unique_id=1767295992]
+points = PackedVector2Array(-46, -490, 46, -490)
+width = 12.0
+default_color = Color(0.08, 0.12, 0.21, 1)
+
+[node name="GateBraceRim1" type="Line2D" parent="HegemolArena/Gate/Art" unique_id=276905426]
+points = PackedVector2Array(-46, -494, 46, -494)
+width = 2.0
+default_color = Color(0.38, 0.46, 0.61, 1)
+
+[node name="Rivet1_1" type="Polygon2D" parent="HegemolArena/Gate/Art" unique_id=86503033]
+color = Color(0.6, 0.69, 0.78, 1)
+polygon = PackedVector2Array(-35, -490, -32, -493, -29, -490, -32, -487)
+
+[node name="Rivet1_2" type="Polygon2D" parent="HegemolArena/Gate/Art" unique_id=1179671819]
+color = Color(0.6, 0.69, 0.78, 1)
+polygon = PackedVector2Array(-3, -490, 0, -493, 3, -490, 0, -487)
+
+[node name="Rivet1_3" type="Polygon2D" parent="HegemolArena/Gate/Art" unique_id=373982053]
+color = Color(0.6, 0.69, 0.78, 1)
+polygon = PackedVector2Array(29, -490, 32, -493, 35, -490, 32, -487)
+
+[node name="GateBrace2" type="Line2D" parent="HegemolArena/Gate/Art" unique_id=1442794231]
+points = PackedVector2Array(-46, -337, 46, -337)
+width = 12.0
+default_color = Color(0.08, 0.12, 0.21, 1)
+
+[node name="GateBraceRim2" type="Line2D" parent="HegemolArena/Gate/Art" unique_id=1961172952]
+points = PackedVector2Array(-46, -341, 46, -341)
+width = 2.0
+default_color = Color(0.38, 0.46, 0.61, 1)
+
+[node name="Rivet2_1" type="Polygon2D" parent="HegemolArena/Gate/Art" unique_id=926386488]
+color = Color(0.6, 0.69, 0.78, 1)
+polygon = PackedVector2Array(-35, -337, -32, -340, -29, -337, -32, -334)
+
+[node name="Rivet2_2" type="Polygon2D" parent="HegemolArena/Gate/Art" unique_id=1316627718]
+color = Color(0.6, 0.69, 0.78, 1)
+polygon = PackedVector2Array(-3, -337, 0, -340, 3, -337, 0, -334)
+
+[node name="Rivet2_3" type="Polygon2D" parent="HegemolArena/Gate/Art" unique_id=1956685735]
+color = Color(0.6, 0.69, 0.78, 1)
+polygon = PackedVector2Array(29, -337, 32, -340, 35, -337, 32, -334)
+
+[node name="GateBrace3" type="Line2D" parent="HegemolArena/Gate/Art" unique_id=608857735]
+points = PackedVector2Array(-46, -174, 46, -174)
+width = 12.0
+default_color = Color(0.08, 0.12, 0.21, 1)
+
+[node name="GateBraceRim3" type="Line2D" parent="HegemolArena/Gate/Art" unique_id=1694181365]
+points = PackedVector2Array(-46, -178, 46, -178)
+width = 2.0
+default_color = Color(0.38, 0.46, 0.61, 1)
+
+[node name="Rivet3_1" type="Polygon2D" parent="HegemolArena/Gate/Art" unique_id=498822397]
+color = Color(0.6, 0.69, 0.78, 1)
+polygon = PackedVector2Array(-35, -174, -32, -177, -29, -174, -32, -171)
+
+[node name="Rivet3_2" type="Polygon2D" parent="HegemolArena/Gate/Art" unique_id=16368299]
+color = Color(0.6, 0.69, 0.78, 1)
+polygon = PackedVector2Array(-3, -174, 0, -177, 3, -174, 0, -171)
+
+[node name="Rivet3_3" type="Polygon2D" parent="HegemolArena/Gate/Art" unique_id=1363689578]
+color = Color(0.6, 0.69, 0.78, 1)
+polygon = PackedVector2Array(29, -174, 32, -177, 35, -174, 32, -171)
+
+[node name="GateBrace4" type="Line2D" parent="HegemolArena/Gate/Art" unique_id=1692488861]
+points = PackedVector2Array(-46, -36, 46, -36)
+width = 12.0
+default_color = Color(0.08, 0.12, 0.21, 1)
+
+[node name="GateBraceRim4" type="Line2D" parent="HegemolArena/Gate/Art" unique_id=640166939]
+points = PackedVector2Array(-46, -40, 46, -40)
+width = 2.0
+default_color = Color(0.38, 0.46, 0.61, 1)
+
+[node name="Rivet4_1" type="Polygon2D" parent="HegemolArena/Gate/Art" unique_id=269366483]
+color = Color(0.6, 0.69, 0.78, 1)
+polygon = PackedVector2Array(-35, -36, -32, -39, -29, -36, -32, -33)
+
+[node name="Rivet4_2" type="Polygon2D" parent="HegemolArena/Gate/Art" unique_id=1920132755]
+color = Color(0.6, 0.69, 0.78, 1)
+polygon = PackedVector2Array(-3, -36, 0, -39, 3, -36, 0, -33)
+
+[node name="Rivet4_3" type="Polygon2D" parent="HegemolArena/Gate/Art" unique_id=353380070]
+color = Color(0.6, 0.69, 0.78, 1)
+polygon = PackedVector2Array(29, -36, 32, -39, 35, -36, 32, -33)
+
+[node name="EntryTrigger" type="Area2D" parent="HegemolArena" unique_id=1913740762]
+collision_layer = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="HegemolArena/EntryTrigger" unique_id=747325824]
+position = Vector2(860, -431)
+shape = SubResource("trigger")
+
+[node name="HealthFog" type="Node2D" parent="HegemolArena"]
+visible = false
+z_index = -6
+
+[node name="Capture" type="BackBufferCopy" parent="HegemolArena/HealthFog"]
+copy_mode = 2
+
+[node name="Mist" type="Polygon2D" parent="HegemolArena/HealthFog"]
+material = SubResource("ArenaFog")
+polygon = PackedVector2Array(0, -970, 1700, -970, 1700, 180, 0, 180)
+
+[node name="FightHUD" type="CanvasLayer" parent="HegemolArena" unique_id=1101837111]
+visible = false
+
+[node name="Bar" type="ProgressBar" parent="HegemolArena/FightHUD" unique_id=2103076370]
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -200.0
+offset_top = 20.0
+offset_right = 200.0
+offset_bottom = 40.0
+mouse_filter = 2
+show_percentage = false
+
+[node name="Title" type="Label" parent="HegemolArena/FightHUD" unique_id=858799123]
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -250.0
+offset_top = 42.0
+offset_right = 250.0
+offset_bottom = 64.0
+text = "Hegemol"
+horizontal_alignment = 1
+
+[node name="Music" type="AudioStreamPlayer" parent="HegemolArena" unique_id=595665785]
+stream = ExtResource("ost")
+volume_db = -7.0

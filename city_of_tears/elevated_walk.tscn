@@ -1,0 +1,2639 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://city_of_tears/art/ruin_plat_float_05_wide.png" id="stone"]
+[ext_resource type="Texture2D" path="res://city_of_tears/art/outdoor_viaduct.png" id="viaduct"]
+[ext_resource type="Texture2D" path="res://city_of_tears/art/plaza_lamp_clean.png" id="lamp"]
+[ext_resource type="Texture2D" path="res://city_of_tears/art/ruins_fog_sprite.png" id="mist"]
+[ext_resource type="Shader" path="res://city_of_tears/viaduct_stone.gdshader" id="viaduct_stone"]
+[ext_resource type="Shader" path="res://city_of_tears/platform_haze.gdshader" id="platform_haze"]
+[ext_resource type="Shader" path="res://city_of_tears/wall_fog.gdshader" id="wall_fog"]
+[ext_resource type="Texture2D" path="res://city_of_tears/art/ruins_bg_building_mid.png" id="tower"]
+
+[sub_resource type="Gradient" id="lamp_halo"]
+offsets = PackedFloat32Array(0, 0.25, 0.58, 1)
+colors = PackedColorArray(0.93, 0.96, 1, 0.68, 0.68, 0.79, 1, 0.37, 0.44, 0.65, 1, 0.12, 0.36, 0.55, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="lamp_glow"]
+gradient = SubResource("lamp_halo")
+width = 84
+height = 84
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[sub_resource type="RectangleShape2D" id="deck_645"]
+size = Vector2(645, 16)
+
+[sub_resource type="RectangleShape2D" id="deck_660"]
+size = Vector2(660, 16)
+
+[sub_resource type="RectangleShape2D" id="deck_1875"]
+size = Vector2(1875, 16)
+
+[sub_resource type="RectangleShape2D" id="deck_600"]
+size = Vector2(600, 16)
+
+[sub_resource type="RectangleShape2D" id="deck_540"]
+size = Vector2(540, 16)
+
+[sub_resource type="RectangleShape2D" id="deck_555"]
+size = Vector2(555, 16)
+
+[sub_resource type="RectangleShape2D" id="deck_735"]
+size = Vector2(735, 16)
+
+[sub_resource type="RectangleShape2D" id="deck_570"]
+size = Vector2(570, 16)
+
+[sub_resource type="RectangleShape2D" id="deck_2850"]
+size = Vector2(2850, 16)
+
+[sub_resource type="RectangleShape2D" id="deck_4980"]
+size = Vector2(4980, 16)
+
+[sub_resource type="RectangleShape2D" id="deck_2880"]
+size = Vector2(2880, 16)
+
+[sub_resource type="RectangleShape2D" id="deck_630"]
+size = Vector2(630, 16)
+
+[sub_resource type="RectangleShape2D" id="deck_3360"]
+size = Vector2(3360, 16)
+
+[sub_resource type="RectangleShape2D" id="deck_585"]
+size = Vector2(585, 16)
+
+[sub_resource type="RectangleShape2D" id="deck_1080"]
+size = Vector2(1080, 16)
+
+[sub_resource type="RectangleShape2D" id="deck_3660"]
+size = Vector2(3660, 16)
+
+[sub_resource type="RectangleShape2D" id="deck_405"]
+size = Vector2(405, 16)
+
+[sub_resource type="RectangleShape2D" id="deck_840"]
+size = Vector2(840, 16)
+
+[sub_resource type="RectangleShape2D" id="deck_720"]
+size = Vector2(720, 16)
+
+[sub_resource type="RectangleShape2D" id="deck_3540"]
+size = Vector2(3540, 16)
+
+[sub_resource type="RectangleShape2D" id="deck_3600"]
+size = Vector2(3600, 16)
+
+[sub_resource type="RectangleShape2D" id="deck_650"]
+size = Vector2(650, 16)
+
+[sub_resource type="RectangleShape2D" id="deck_850"]
+size = Vector2(850, 16)
+
+[sub_resource type="RectangleShape2D" id="deck_490"]
+size = Vector2(490, 16)
+
+[sub_resource type="RectangleShape2D" id="deck_1200"]
+size = Vector2(1200, 16)
+
+[sub_resource type="RectangleShape2D" id="deck_760"]
+size = Vector2(760, 16)
+
+[sub_resource type="RectangleShape2D" id="deck_710"]
+size = Vector2(710, 16)
+
+[sub_resource type="RectangleShape2D" id="deck_2760"]
+size = Vector2(2760, 16)
+
+[sub_resource type="ShaderMaterial" id="DarkViaductStone"]
+shader = ExtResource("viaduct_stone")
+
+[sub_resource type="ShaderMaterial" id="PlatformHaze"]
+shader = ExtResource("platform_haze")
+
+[sub_resource type="ShaderMaterial" id="ViaductTower"]
+shader = ExtResource("wall_fog")
+shader_parameter/haze = -0.32
+
+[node name="ElevatedWalk" type="Node2D"]
+z_index = -16
+
+[node name="ViaductBackdrop" type="Parallax2D" parent="."]
+z_index = -9
+scroll_scale = Vector2(0.94, 1)
+scroll_offset = Vector2(-913, 0)
+
+[node name="Span1" type="Sprite2D" parent="ViaductBackdrop"]
+material = SubResource("DarkViaductStone")
+position = Vector2(11588, -36)
+scale = Vector2(4.2, 4.3)
+texture = ExtResource("viaduct")
+
+[node name="Span2" type="Sprite2D" parent="ViaductBackdrop"]
+material = SubResource("DarkViaductStone")
+position = Vector2(12624, -36)
+scale = Vector2(4.2, 4.3)
+texture = ExtResource("viaduct")
+
+[node name="Span3" type="Sprite2D" parent="ViaductBackdrop"]
+material = SubResource("DarkViaductStone")
+position = Vector2(13660, -36)
+scale = Vector2(4.2, 4.3)
+texture = ExtResource("viaduct")
+
+[node name="Span4" type="Sprite2D" parent="ViaductBackdrop"]
+material = SubResource("DarkViaductStone")
+position = Vector2(14696, -36)
+scale = Vector2(4.2, 4.3)
+texture = ExtResource("viaduct")
+
+[node name="Span5" type="Sprite2D" parent="ViaductBackdrop"]
+material = SubResource("DarkViaductStone")
+position = Vector2(15732, -36)
+scale = Vector2(4.2, 4.3)
+texture = ExtResource("viaduct")
+
+[node name="Span6" type="Sprite2D" parent="ViaductBackdrop"]
+material = SubResource("DarkViaductStone")
+position = Vector2(16768, -36)
+scale = Vector2(4.2, 4.3)
+texture = ExtResource("viaduct")
+
+[node name="Span7" type="Sprite2D" parent="ViaductBackdrop"]
+material = SubResource("DarkViaductStone")
+position = Vector2(17804, -36)
+scale = Vector2(4.2, 4.3)
+texture = ExtResource("viaduct")
+
+[node name="Span8" type="Sprite2D" parent="ViaductBackdrop"]
+material = SubResource("DarkViaductStone")
+position = Vector2(18840, -36)
+scale = Vector2(4.2, 4.3)
+texture = ExtResource("viaduct")
+
+[node name="WestTower" type="Sprite2D" parent="ViaductBackdrop"]
+z_index = 1
+material = SubResource("ViaductTower")
+position = Vector2(11045, -95)
+scale = Vector2(4.6, 8.3)
+texture = ExtResource("tower")
+flip_h = true
+
+[node name="EastTower" type="Sprite2D" parent="ViaductBackdrop"]
+z_index = 1
+material = SubResource("ViaductTower")
+position = Vector2(19384, -95)
+scale = Vector2(4.9, 8.65)
+texture = ExtResource("tower")
+
+[node name="LowStep" type="StaticBody2D" parent="." groups=["terrain"]]
+position = Vector2(1060, 112)
+collision_mask = 0
+
+[node name="WalkableDeck" type="CollisionShape2D" parent="LowStep"]
+position = Vector2(322.5, 8)
+shape = SubResource("deck_645")
+
+[node name="Stone1" type="Sprite2D" parent="LowStep"]
+material = SubResource("PlatformHaze")
+position = Vector2(-2.000000, -4)
+scale = Vector2(0.583979, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone2" type="Sprite2D" parent="LowStep"]
+material = SubResource("PlatformHaze")
+position = Vector2(206.000000, -4)
+scale = Vector2(0.602067, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone3" type="Sprite2D" parent="LowStep"]
+material = SubResource("PlatformHaze")
+position = Vector2(421.000000, -4)
+scale = Vector2(0.583979, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="UpperStep" type="StaticBody2D" parent="." groups=["terrain"]]
+position = Vector2(1895, -62)
+collision_mask = 0
+
+[node name="WalkableDeck" type="CollisionShape2D" parent="UpperStep"]
+position = Vector2(330, 8)
+shape = SubResource("deck_660")
+one_way_collision = true
+
+[node name="Stone1" type="Sprite2D" parent="UpperStep"]
+material = SubResource("PlatformHaze")
+position = Vector2(-2.000000, -4)
+scale = Vector2(0.596899, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone2" type="Sprite2D" parent="UpperStep"]
+material = SubResource("PlatformHaze")
+position = Vector2(211.000000, -4)
+scale = Vector2(0.614987, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone3" type="Sprite2D" parent="UpperStep"]
+material = SubResource("PlatformHaze")
+position = Vector2(431.000000, -4)
+scale = Vector2(0.596899, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="LowerLanding" type="StaticBody2D" parent="." groups=["terrain"]]
+position = Vector2(2935, -210)
+collision_mask = 0
+
+[node name="WalkableDeck" type="CollisionShape2D" parent="LowerLanding"]
+position = Vector2(937.5, 8)
+shape = SubResource("deck_1875")
+one_way_collision = true
+
+[node name="Stone1" type="Sprite2D" parent="LowerLanding"]
+material = SubResource("PlatformHaze")
+position = Vector2(-2.000000, -4)
+scale = Vector2(0.566753, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone2" type="Sprite2D" parent="LowerLanding"]
+material = SubResource("PlatformHaze")
+position = Vector2(199.333333, -4)
+scale = Vector2(0.584841, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone3" type="Sprite2D" parent="LowerLanding"]
+material = SubResource("PlatformHaze")
+position = Vector2(407.666667, -4)
+scale = Vector2(0.584841, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone4" type="Sprite2D" parent="LowerLanding"]
+material = SubResource("PlatformHaze")
+position = Vector2(616.000000, -4)
+scale = Vector2(0.584841, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone5" type="Sprite2D" parent="LowerLanding"]
+material = SubResource("PlatformHaze")
+position = Vector2(824.333333, -4)
+scale = Vector2(0.584841, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone6" type="Sprite2D" parent="LowerLanding"]
+material = SubResource("PlatformHaze")
+position = Vector2(1032.666667, -4)
+scale = Vector2(0.584841, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone7" type="Sprite2D" parent="LowerLanding"]
+material = SubResource("PlatformHaze")
+position = Vector2(1241.000000, -4)
+scale = Vector2(0.584841, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone8" type="Sprite2D" parent="LowerLanding"]
+material = SubResource("PlatformHaze")
+position = Vector2(1449.333333, -4)
+scale = Vector2(0.584841, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone9" type="Sprite2D" parent="LowerLanding"]
+material = SubResource("PlatformHaze")
+position = Vector2(1657.666667, -4)
+scale = Vector2(0.566753, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Lamp" type="Sprite2D" parent="LowerLanding"]
+position = Vector2(440, -76)
+scale = Vector2(0.53, 0.53)
+texture = ExtResource("lamp")
+
+[node name="LeftGlow" type="Sprite2D" parent="LowerLanding/Lamp"]
+position = Vector2(-80, -37)
+scale = Vector2(1.35, 1.35)
+texture = SubResource("lamp_glow")
+
+[node name="RightGlow" type="Sprite2D" parent="LowerLanding/Lamp"]
+position = Vector2(80, -37)
+scale = Vector2(1.35, 1.35)
+texture = SubResource("lamp_glow")
+
+[node name="Lamp2" type="Sprite2D" parent="LowerLanding"]
+position = Vector2(1530, -76)
+scale = Vector2(0.53, 0.53)
+texture = ExtResource("lamp")
+
+[node name="LeftGlow" type="Sprite2D" parent="LowerLanding/Lamp2"]
+position = Vector2(-80, -37)
+scale = Vector2(1.35, 1.35)
+texture = SubResource("lamp_glow")
+
+[node name="RightGlow" type="Sprite2D" parent="LowerLanding/Lamp2"]
+position = Vector2(80, -37)
+scale = Vector2(1.35, 1.35)
+texture = SubResource("lamp_glow")
+
+[node name="Rise1" type="StaticBody2D" parent="." groups=["terrain"]]
+position = Vector2(5120, -140)
+collision_mask = 0
+
+[node name="WalkableDeck" type="CollisionShape2D" parent="Rise1"]
+position = Vector2(355, 8)
+shape = SubResource("deck_710")
+one_way_collision = true
+
+[node name="Stone1" type="Sprite2D" parent="Rise1"]
+material = SubResource("PlatformHaze")
+position = Vector2(-2.000000, -4)
+scale = Vector2(0.639966, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone2" type="Sprite2D" parent="Rise1"]
+material = SubResource("PlatformHaze")
+position = Vector2(227.666667, -4)
+scale = Vector2(0.658053, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone3" type="Sprite2D" parent="Rise1"]
+material = SubResource("PlatformHaze")
+position = Vector2(464.333333, -4)
+scale = Vector2(0.639966, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Rise2" type="StaticBody2D" parent="." groups=["terrain"]]
+position = Vector2(6260, -255)
+collision_mask = 0
+
+[node name="WalkableDeck" type="CollisionShape2D" parent="Rise2"]
+position = Vector2(270, 8)
+shape = SubResource("deck_540")
+one_way_collision = true
+
+[node name="Stone1" type="Sprite2D" parent="Rise2"]
+material = SubResource("PlatformHaze")
+position = Vector2(-2.000000, -4)
+scale = Vector2(0.493540, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone2" type="Sprite2D" parent="Rise2"]
+material = SubResource("PlatformHaze")
+position = Vector2(171.000000, -4)
+scale = Vector2(0.511628, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone3" type="Sprite2D" parent="Rise2"]
+material = SubResource("PlatformHaze")
+position = Vector2(351.000000, -4)
+scale = Vector2(0.493540, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Rise3" type="StaticBody2D" parent="." groups=["terrain"]]
+position = Vector2(7060, -365)
+collision_mask = 0
+
+[node name="WalkableDeck" type="CollisionShape2D" parent="Rise3"]
+position = Vector2(277.5, 8)
+shape = SubResource("deck_555")
+one_way_collision = true
+
+[node name="Stone1" type="Sprite2D" parent="Rise3"]
+material = SubResource("PlatformHaze")
+position = Vector2(-2.000000, -4)
+scale = Vector2(0.506460, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone2" type="Sprite2D" parent="Rise3"]
+material = SubResource("PlatformHaze")
+position = Vector2(176.000000, -4)
+scale = Vector2(0.524548, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone3" type="Sprite2D" parent="Rise3"]
+material = SubResource("PlatformHaze")
+position = Vector2(361.000000, -4)
+scale = Vector2(0.506460, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Rise4" type="StaticBody2D" parent="." groups=["terrain"]]
+position = Vector2(8065, -480)
+collision_mask = 0
+
+[node name="WalkableDeck" type="CollisionShape2D" parent="Rise4"]
+position = Vector2(367.5, 8)
+shape = SubResource("deck_735")
+one_way_collision = true
+
+[node name="Stone1" type="Sprite2D" parent="Rise4"]
+material = SubResource("PlatformHaze")
+position = Vector2(-2.000000, -4)
+scale = Vector2(0.503230, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone2" type="Sprite2D" parent="Rise4"]
+material = SubResource("PlatformHaze")
+position = Vector2(174.750000, -4)
+scale = Vector2(0.521318, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone3" type="Sprite2D" parent="Rise4"]
+material = SubResource("PlatformHaze")
+position = Vector2(358.500000, -4)
+scale = Vector2(0.521318, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone4" type="Sprite2D" parent="Rise4"]
+material = SubResource("PlatformHaze")
+position = Vector2(542.250000, -4)
+scale = Vector2(0.503230, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Rise5" type="StaticBody2D" parent="." groups=["terrain"]]
+position = Vector2(9235, -585)
+collision_mask = 0
+
+[node name="WalkableDeck" type="CollisionShape2D" parent="Rise5"]
+position = Vector2(285, 8)
+shape = SubResource("deck_570")
+one_way_collision = true
+
+[node name="Stone1" type="Sprite2D" parent="Rise5"]
+material = SubResource("PlatformHaze")
+position = Vector2(-2.000000, -4)
+scale = Vector2(0.519380, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone2" type="Sprite2D" parent="Rise5"]
+material = SubResource("PlatformHaze")
+position = Vector2(181.000000, -4)
+scale = Vector2(0.537468, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone3" type="Sprite2D" parent="Rise5"]
+material = SubResource("PlatformHaze")
+position = Vector2(371.000000, -4)
+scale = Vector2(0.519380, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Rise6" type="StaticBody2D" parent="." groups=["terrain"]]
+position = Vector2(10035, -695)
+collision_mask = 0
+
+[node name="WalkableDeck" type="CollisionShape2D" parent="Rise6"]
+position = Vector2(300, 8)
+shape = SubResource("deck_600")
+one_way_collision = true
+
+[node name="Stone1" type="Sprite2D" parent="Rise6"]
+material = SubResource("PlatformHaze")
+position = Vector2(-2.000000, -4)
+scale = Vector2(0.545220, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone2" type="Sprite2D" parent="Rise6"]
+material = SubResource("PlatformHaze")
+position = Vector2(191.000000, -4)
+scale = Vector2(0.563307, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone3" type="Sprite2D" parent="Rise6"]
+material = SubResource("PlatformHaze")
+position = Vector2(391.000000, -4)
+scale = Vector2(0.545220, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="WestLanding" type="StaticBody2D" parent="." groups=["terrain"]]
+position = Vector2(11075, -810)
+collision_mask = 0
+
+[node name="WalkableDeck" type="CollisionShape2D" parent="WestLanding"]
+position = Vector2(1425, 8)
+shape = SubResource("deck_2850")
+one_way_collision = true
+
+[node name="Stone1" type="Sprite2D" parent="WestLanding"]
+material = SubResource("PlatformHaze")
+position = Vector2(-2.000000, -4)
+scale = Vector2(0.554448, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone2" type="Sprite2D" parent="WestLanding"]
+material = SubResource("PlatformHaze")
+position = Vector2(194.571429, -4)
+scale = Vector2(0.572536, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone3" type="Sprite2D" parent="WestLanding"]
+material = SubResource("PlatformHaze")
+position = Vector2(398.142857, -4)
+scale = Vector2(0.572536, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone4" type="Sprite2D" parent="WestLanding"]
+material = SubResource("PlatformHaze")
+position = Vector2(601.714286, -4)
+scale = Vector2(0.572536, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone5" type="Sprite2D" parent="WestLanding"]
+material = SubResource("PlatformHaze")
+position = Vector2(805.285714, -4)
+scale = Vector2(0.572536, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone6" type="Sprite2D" parent="WestLanding"]
+material = SubResource("PlatformHaze")
+position = Vector2(1008.857143, -4)
+scale = Vector2(0.572536, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone7" type="Sprite2D" parent="WestLanding"]
+material = SubResource("PlatformHaze")
+position = Vector2(1212.428571, -4)
+scale = Vector2(0.572536, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone8" type="Sprite2D" parent="WestLanding"]
+material = SubResource("PlatformHaze")
+position = Vector2(1416.000000, -4)
+scale = Vector2(0.572536, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone9" type="Sprite2D" parent="WestLanding"]
+material = SubResource("PlatformHaze")
+position = Vector2(1619.571429, -4)
+scale = Vector2(0.572536, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone10" type="Sprite2D" parent="WestLanding"]
+material = SubResource("PlatformHaze")
+position = Vector2(1823.142857, -4)
+scale = Vector2(0.572536, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone11" type="Sprite2D" parent="WestLanding"]
+material = SubResource("PlatformHaze")
+position = Vector2(2026.714286, -4)
+scale = Vector2(0.572536, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone12" type="Sprite2D" parent="WestLanding"]
+material = SubResource("PlatformHaze")
+position = Vector2(2230.285714, -4)
+scale = Vector2(0.572536, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone13" type="Sprite2D" parent="WestLanding"]
+material = SubResource("PlatformHaze")
+position = Vector2(2433.857143, -4)
+scale = Vector2(0.572536, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone14" type="Sprite2D" parent="WestLanding"]
+material = SubResource("PlatformHaze")
+position = Vector2(2637.428571, -4)
+scale = Vector2(0.554448, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Lamp" type="Sprite2D" parent="WestLanding"]
+position = Vector2(875, -76)
+scale = Vector2(0.53, 0.53)
+texture = ExtResource("lamp")
+
+[node name="LeftGlow" type="Sprite2D" parent="WestLanding/Lamp"]
+position = Vector2(-80, -37)
+scale = Vector2(1.35, 1.35)
+texture = SubResource("lamp_glow")
+
+[node name="RightGlow" type="Sprite2D" parent="WestLanding/Lamp"]
+position = Vector2(80, -37)
+scale = Vector2(1.35, 1.35)
+texture = SubResource("lamp_glow")
+
+[node name="Lamp2" type="Sprite2D" parent="WestLanding"]
+position = Vector2(2180, -76)
+scale = Vector2(0.53, 0.53)
+texture = ExtResource("lamp")
+
+[node name="LeftGlow" type="Sprite2D" parent="WestLanding/Lamp2"]
+position = Vector2(-80, -37)
+scale = Vector2(1.35, 1.35)
+texture = SubResource("lamp_glow")
+
+[node name="RightGlow" type="Sprite2D" parent="WestLanding/Lamp2"]
+position = Vector2(80, -37)
+scale = Vector2(1.35, 1.35)
+texture = SubResource("lamp_glow")
+
+[node name="EastTerrace" type="StaticBody2D" parent="." groups=["terrain"]]
+position = Vector2(14375, -810)
+collision_mask = 0
+
+[node name="WalkableDeck" type="CollisionShape2D" parent="EastTerrace"]
+position = Vector2(2490, 8)
+shape = SubResource("deck_4980")
+one_way_collision = true
+
+[node name="Stone1" type="Sprite2D" parent="EastTerrace"]
+material = SubResource("PlatformHaze")
+position = Vector2(-2.000000, -4)
+scale = Vector2(0.564599, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone2" type="Sprite2D" parent="EastTerrace"]
+material = SubResource("PlatformHaze")
+position = Vector2(198.500000, -4)
+scale = Vector2(0.582687, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone3" type="Sprite2D" parent="EastTerrace"]
+material = SubResource("PlatformHaze")
+position = Vector2(406.000000, -4)
+scale = Vector2(0.582687, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone4" type="Sprite2D" parent="EastTerrace"]
+material = SubResource("PlatformHaze")
+position = Vector2(613.500000, -4)
+scale = Vector2(0.582687, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone5" type="Sprite2D" parent="EastTerrace"]
+material = SubResource("PlatformHaze")
+position = Vector2(821.000000, -4)
+scale = Vector2(0.582687, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone6" type="Sprite2D" parent="EastTerrace"]
+material = SubResource("PlatformHaze")
+position = Vector2(1028.500000, -4)
+scale = Vector2(0.582687, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone7" type="Sprite2D" parent="EastTerrace"]
+material = SubResource("PlatformHaze")
+position = Vector2(1236.000000, -4)
+scale = Vector2(0.582687, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone8" type="Sprite2D" parent="EastTerrace"]
+material = SubResource("PlatformHaze")
+position = Vector2(1443.500000, -4)
+scale = Vector2(0.582687, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone9" type="Sprite2D" parent="EastTerrace"]
+material = SubResource("PlatformHaze")
+position = Vector2(1651.000000, -4)
+scale = Vector2(0.582687, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone10" type="Sprite2D" parent="EastTerrace"]
+material = SubResource("PlatformHaze")
+position = Vector2(1858.500000, -4)
+scale = Vector2(0.582687, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone11" type="Sprite2D" parent="EastTerrace"]
+material = SubResource("PlatformHaze")
+position = Vector2(2066.000000, -4)
+scale = Vector2(0.582687, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone12" type="Sprite2D" parent="EastTerrace"]
+material = SubResource("PlatformHaze")
+position = Vector2(2273.500000, -4)
+scale = Vector2(0.582687, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone13" type="Sprite2D" parent="EastTerrace"]
+material = SubResource("PlatformHaze")
+position = Vector2(2481.000000, -4)
+scale = Vector2(0.582687, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone14" type="Sprite2D" parent="EastTerrace"]
+material = SubResource("PlatformHaze")
+position = Vector2(2688.500000, -4)
+scale = Vector2(0.582687, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone15" type="Sprite2D" parent="EastTerrace"]
+material = SubResource("PlatformHaze")
+position = Vector2(2896.000000, -4)
+scale = Vector2(0.582687, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone16" type="Sprite2D" parent="EastTerrace"]
+material = SubResource("PlatformHaze")
+position = Vector2(3103.500000, -4)
+scale = Vector2(0.582687, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone17" type="Sprite2D" parent="EastTerrace"]
+material = SubResource("PlatformHaze")
+position = Vector2(3311.000000, -4)
+scale = Vector2(0.582687, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone18" type="Sprite2D" parent="EastTerrace"]
+material = SubResource("PlatformHaze")
+position = Vector2(3518.500000, -4)
+scale = Vector2(0.582687, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone19" type="Sprite2D" parent="EastTerrace"]
+material = SubResource("PlatformHaze")
+position = Vector2(3726.000000, -4)
+scale = Vector2(0.582687, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone20" type="Sprite2D" parent="EastTerrace"]
+material = SubResource("PlatformHaze")
+position = Vector2(3933.500000, -4)
+scale = Vector2(0.582687, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone21" type="Sprite2D" parent="EastTerrace"]
+material = SubResource("PlatformHaze")
+position = Vector2(4141.000000, -4)
+scale = Vector2(0.582687, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone22" type="Sprite2D" parent="EastTerrace"]
+material = SubResource("PlatformHaze")
+position = Vector2(4348.500000, -4)
+scale = Vector2(0.582687, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone23" type="Sprite2D" parent="EastTerrace"]
+material = SubResource("PlatformHaze")
+position = Vector2(4556.000000, -4)
+scale = Vector2(0.582687, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone24" type="Sprite2D" parent="EastTerrace"]
+material = SubResource("PlatformHaze")
+position = Vector2(4763.500000, -4)
+scale = Vector2(0.564599, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Lamp" type="Sprite2D" parent="EastTerrace"]
+position = Vector2(1050, -76)
+scale = Vector2(0.53, 0.53)
+texture = ExtResource("lamp")
+
+[node name="LeftGlow" type="Sprite2D" parent="EastTerrace/Lamp"]
+position = Vector2(-80, -37)
+scale = Vector2(1.35, 1.35)
+texture = SubResource("lamp_glow")
+
+[node name="RightGlow" type="Sprite2D" parent="EastTerrace/Lamp"]
+position = Vector2(80, -37)
+scale = Vector2(1.35, 1.35)
+texture = SubResource("lamp_glow")
+
+[node name="Lamp2" type="Sprite2D" parent="EastTerrace"]
+position = Vector2(3405, -76)
+scale = Vector2(0.53, 0.53)
+texture = ExtResource("lamp")
+
+[node name="LeftGlow" type="Sprite2D" parent="EastTerrace/Lamp2"]
+position = Vector2(-80, -37)
+scale = Vector2(1.35, 1.35)
+texture = SubResource("lamp_glow")
+
+[node name="RightGlow" type="Sprite2D" parent="EastTerrace/Lamp2"]
+position = Vector2(80, -37)
+scale = Vector2(1.35, 1.35)
+texture = SubResource("lamp_glow")
+
+[node name="Lamp3" type="Sprite2D" parent="EastTerrace"]
+position = Vector2(4610, -76)
+scale = Vector2(0.53, 0.53)
+texture = ExtResource("lamp")
+
+[node name="LeftGlow" type="Sprite2D" parent="EastTerrace/Lamp3"]
+position = Vector2(-80, -37)
+scale = Vector2(1.35, 1.35)
+texture = SubResource("lamp_glow")
+
+[node name="RightGlow" type="Sprite2D" parent="EastTerrace/Lamp3"]
+position = Vector2(80, -37)
+scale = Vector2(1.35, 1.35)
+texture = SubResource("lamp_glow")
+
+[node name="LowerGallery" type="StaticBody2D" parent="." groups=["terrain"]]
+position = Vector2(4990, 30)
+collision_mask = 0
+
+[node name="WalkableDeck" type="CollisionShape2D" parent="LowerGallery"]
+position = Vector2(1380, 8)
+shape = SubResource("deck_2760")
+one_way_collision = true
+
+[node name="Stone1" type="Sprite2D" parent="LowerGallery"]
+material = SubResource("PlatformHaze")
+position = Vector2(-2.000000, -4)
+scale = Vector2(0.577022, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone2" type="Sprite2D" parent="LowerGallery"]
+material = SubResource("PlatformHaze")
+position = Vector2(203.307692, -4)
+scale = Vector2(0.595110, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone3" type="Sprite2D" parent="LowerGallery"]
+material = SubResource("PlatformHaze")
+position = Vector2(415.615385, -4)
+scale = Vector2(0.595110, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone4" type="Sprite2D" parent="LowerGallery"]
+material = SubResource("PlatformHaze")
+position = Vector2(627.923077, -4)
+scale = Vector2(0.595110, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone5" type="Sprite2D" parent="LowerGallery"]
+material = SubResource("PlatformHaze")
+position = Vector2(840.230769, -4)
+scale = Vector2(0.595110, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone6" type="Sprite2D" parent="LowerGallery"]
+material = SubResource("PlatformHaze")
+position = Vector2(1052.538462, -4)
+scale = Vector2(0.595110, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone7" type="Sprite2D" parent="LowerGallery"]
+material = SubResource("PlatformHaze")
+position = Vector2(1264.846154, -4)
+scale = Vector2(0.595110, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone8" type="Sprite2D" parent="LowerGallery"]
+material = SubResource("PlatformHaze")
+position = Vector2(1477.153846, -4)
+scale = Vector2(0.595110, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone9" type="Sprite2D" parent="LowerGallery"]
+material = SubResource("PlatformHaze")
+position = Vector2(1689.461538, -4)
+scale = Vector2(0.595110, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone10" type="Sprite2D" parent="LowerGallery"]
+material = SubResource("PlatformHaze")
+position = Vector2(1901.769231, -4)
+scale = Vector2(0.595110, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone11" type="Sprite2D" parent="LowerGallery"]
+material = SubResource("PlatformHaze")
+position = Vector2(2114.076923, -4)
+scale = Vector2(0.595110, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone12" type="Sprite2D" parent="LowerGallery"]
+material = SubResource("PlatformHaze")
+position = Vector2(2326.384615, -4)
+scale = Vector2(0.595110, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone13" type="Sprite2D" parent="LowerGallery"]
+material = SubResource("PlatformHaze")
+position = Vector2(2538.692308, -4)
+scale = Vector2(0.577022, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="GalleryStep" type="StaticBody2D" parent="." groups=["terrain"]]
+position = Vector2(8145, -90)
+collision_mask = 0
+
+[node name="WalkableDeck" type="CollisionShape2D" parent="GalleryStep"]
+position = Vector2(285, 8)
+shape = SubResource("deck_570")
+one_way_collision = true
+
+[node name="Stone1" type="Sprite2D" parent="GalleryStep"]
+material = SubResource("PlatformHaze")
+position = Vector2(-2.000000, -4)
+scale = Vector2(0.519380, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone2" type="Sprite2D" parent="GalleryStep"]
+material = SubResource("PlatformHaze")
+position = Vector2(181.000000, -4)
+scale = Vector2(0.537468, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone3" type="Sprite2D" parent="GalleryStep"]
+material = SubResource("PlatformHaze")
+position = Vector2(371.000000, -4)
+scale = Vector2(0.519380, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="MiddleWalk" type="StaticBody2D" parent="." groups=["terrain"]]
+position = Vector2(8965, -205)
+collision_mask = 0
+
+[node name="WalkableDeck" type="CollisionShape2D" parent="MiddleWalk"]
+position = Vector2(1440, 8)
+shape = SubResource("deck_2880")
+one_way_collision = true
+
+[node name="Stone1" type="Sprite2D" parent="MiddleWalk"]
+material = SubResource("PlatformHaze")
+position = Vector2(-2.000000, -4)
+scale = Vector2(0.559985, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone2" type="Sprite2D" parent="MiddleWalk"]
+material = SubResource("PlatformHaze")
+position = Vector2(196.714286, -4)
+scale = Vector2(0.578073, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone3" type="Sprite2D" parent="MiddleWalk"]
+material = SubResource("PlatformHaze")
+position = Vector2(402.428571, -4)
+scale = Vector2(0.578073, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone4" type="Sprite2D" parent="MiddleWalk"]
+material = SubResource("PlatformHaze")
+position = Vector2(608.142857, -4)
+scale = Vector2(0.578073, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone5" type="Sprite2D" parent="MiddleWalk"]
+material = SubResource("PlatformHaze")
+position = Vector2(813.857143, -4)
+scale = Vector2(0.578073, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone6" type="Sprite2D" parent="MiddleWalk"]
+material = SubResource("PlatformHaze")
+position = Vector2(1019.571429, -4)
+scale = Vector2(0.578073, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone7" type="Sprite2D" parent="MiddleWalk"]
+material = SubResource("PlatformHaze")
+position = Vector2(1225.285714, -4)
+scale = Vector2(0.578073, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone8" type="Sprite2D" parent="MiddleWalk"]
+material = SubResource("PlatformHaze")
+position = Vector2(1431.000000, -4)
+scale = Vector2(0.578073, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone9" type="Sprite2D" parent="MiddleWalk"]
+material = SubResource("PlatformHaze")
+position = Vector2(1636.714286, -4)
+scale = Vector2(0.578073, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone10" type="Sprite2D" parent="MiddleWalk"]
+material = SubResource("PlatformHaze")
+position = Vector2(1842.428571, -4)
+scale = Vector2(0.578073, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone11" type="Sprite2D" parent="MiddleWalk"]
+material = SubResource("PlatformHaze")
+position = Vector2(2048.142857, -4)
+scale = Vector2(0.578073, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone12" type="Sprite2D" parent="MiddleWalk"]
+material = SubResource("PlatformHaze")
+position = Vector2(2253.857143, -4)
+scale = Vector2(0.578073, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone13" type="Sprite2D" parent="MiddleWalk"]
+material = SubResource("PlatformHaze")
+position = Vector2(2459.571429, -4)
+scale = Vector2(0.578073, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone14" type="Sprite2D" parent="MiddleWalk"]
+material = SubResource("PlatformHaze")
+position = Vector2(2665.285714, -4)
+scale = Vector2(0.559985, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Lamp" type="Sprite2D" parent="MiddleWalk"]
+position = Vector2(1500, -76)
+scale = Vector2(0.53, 0.53)
+texture = ExtResource("lamp")
+
+[node name="LeftGlow" type="Sprite2D" parent="MiddleWalk/Lamp"]
+position = Vector2(-80, -37)
+scale = Vector2(1.35, 1.35)
+texture = SubResource("lamp_glow")
+
+[node name="RightGlow" type="Sprite2D" parent="MiddleWalk/Lamp"]
+position = Vector2(80, -37)
+scale = Vector2(1.35, 1.35)
+texture = SubResource("lamp_glow")
+
+[node name="MiddleStep" type="StaticBody2D" parent="." groups=["terrain"]]
+position = Vector2(12260, -312)
+collision_mask = 0
+
+[node name="WalkableDeck" type="CollisionShape2D" parent="MiddleStep"]
+position = Vector2(315, 8)
+shape = SubResource("deck_630")
+one_way_collision = true
+
+[node name="Stone1" type="Sprite2D" parent="MiddleStep"]
+material = SubResource("PlatformHaze")
+position = Vector2(-2.000000, -4)
+scale = Vector2(0.571059, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone2" type="Sprite2D" parent="MiddleStep"]
+material = SubResource("PlatformHaze")
+position = Vector2(201.000000, -4)
+scale = Vector2(0.589147, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone3" type="Sprite2D" parent="MiddleStep"]
+material = SubResource("PlatformHaze")
+position = Vector2(411.000000, -4)
+scale = Vector2(0.571059, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="EastGallery" type="StaticBody2D" parent="." groups=["terrain"]]
+position = Vector2(13310, -432)
+collision_mask = 0
+
+[node name="WalkableDeck" type="CollisionShape2D" parent="EastGallery"]
+position = Vector2(1680, 8)
+shape = SubResource("deck_3360")
+one_way_collision = true
+
+[node name="Stone1" type="Sprite2D" parent="EastGallery"]
+material = SubResource("PlatformHaze")
+position = Vector2(-2.000000, -4)
+scale = Vector2(0.571059, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone2" type="Sprite2D" parent="EastGallery"]
+material = SubResource("PlatformHaze")
+position = Vector2(201.000000, -4)
+scale = Vector2(0.589147, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone3" type="Sprite2D" parent="EastGallery"]
+material = SubResource("PlatformHaze")
+position = Vector2(411.000000, -4)
+scale = Vector2(0.589147, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone4" type="Sprite2D" parent="EastGallery"]
+material = SubResource("PlatformHaze")
+position = Vector2(621.000000, -4)
+scale = Vector2(0.589147, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone5" type="Sprite2D" parent="EastGallery"]
+material = SubResource("PlatformHaze")
+position = Vector2(831.000000, -4)
+scale = Vector2(0.589147, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone6" type="Sprite2D" parent="EastGallery"]
+material = SubResource("PlatformHaze")
+position = Vector2(1041.000000, -4)
+scale = Vector2(0.589147, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone7" type="Sprite2D" parent="EastGallery"]
+material = SubResource("PlatformHaze")
+position = Vector2(1251.000000, -4)
+scale = Vector2(0.589147, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone8" type="Sprite2D" parent="EastGallery"]
+material = SubResource("PlatformHaze")
+position = Vector2(1461.000000, -4)
+scale = Vector2(0.589147, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone9" type="Sprite2D" parent="EastGallery"]
+material = SubResource("PlatformHaze")
+position = Vector2(1671.000000, -4)
+scale = Vector2(0.589147, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone10" type="Sprite2D" parent="EastGallery"]
+material = SubResource("PlatformHaze")
+position = Vector2(1881.000000, -4)
+scale = Vector2(0.589147, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone11" type="Sprite2D" parent="EastGallery"]
+material = SubResource("PlatformHaze")
+position = Vector2(2091.000000, -4)
+scale = Vector2(0.589147, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone12" type="Sprite2D" parent="EastGallery"]
+material = SubResource("PlatformHaze")
+position = Vector2(2301.000000, -4)
+scale = Vector2(0.589147, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone13" type="Sprite2D" parent="EastGallery"]
+material = SubResource("PlatformHaze")
+position = Vector2(2511.000000, -4)
+scale = Vector2(0.589147, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone14" type="Sprite2D" parent="EastGallery"]
+material = SubResource("PlatformHaze")
+position = Vector2(2721.000000, -4)
+scale = Vector2(0.589147, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone15" type="Sprite2D" parent="EastGallery"]
+material = SubResource("PlatformHaze")
+position = Vector2(2931.000000, -4)
+scale = Vector2(0.589147, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone16" type="Sprite2D" parent="EastGallery"]
+material = SubResource("PlatformHaze")
+position = Vector2(3141.000000, -4)
+scale = Vector2(0.571059, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Lamp" type="Sprite2D" parent="EastGallery"]
+position = Vector2(620, -76)
+scale = Vector2(0.53, 0.53)
+texture = ExtResource("lamp")
+
+[node name="LeftGlow" type="Sprite2D" parent="EastGallery/Lamp"]
+position = Vector2(-80, -37)
+scale = Vector2(1.35, 1.35)
+texture = SubResource("lamp_glow")
+
+[node name="RightGlow" type="Sprite2D" parent="EastGallery/Lamp"]
+position = Vector2(80, -37)
+scale = Vector2(1.35, 1.35)
+texture = SubResource("lamp_glow")
+
+[node name="Lamp2" type="Sprite2D" parent="EastGallery"]
+position = Vector2(2450, -76)
+scale = Vector2(0.53, 0.53)
+texture = ExtResource("lamp")
+
+[node name="LeftGlow" type="Sprite2D" parent="EastGallery/Lamp2"]
+position = Vector2(-80, -37)
+scale = Vector2(1.35, 1.35)
+texture = SubResource("lamp_glow")
+
+[node name="RightGlow" type="Sprite2D" parent="EastGallery/Lamp2"]
+position = Vector2(80, -37)
+scale = Vector2(1.35, 1.35)
+texture = SubResource("lamp_glow")
+
+[node name="HighStep" type="StaticBody2D" parent="." groups=["terrain"]]
+position = Vector2(16920, -560)
+collision_mask = 0
+
+[node name="WalkableDeck" type="CollisionShape2D" parent="HighStep"]
+position = Vector2(292.5, 8)
+shape = SubResource("deck_585")
+one_way_collision = true
+
+[node name="Stone1" type="Sprite2D" parent="HighStep"]
+material = SubResource("PlatformHaze")
+position = Vector2(-2.000000, -4)
+scale = Vector2(0.532300, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone2" type="Sprite2D" parent="HighStep"]
+material = SubResource("PlatformHaze")
+position = Vector2(186.000000, -4)
+scale = Vector2(0.550388, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone3" type="Sprite2D" parent="HighStep"]
+material = SubResource("PlatformHaze")
+position = Vector2(381.000000, -4)
+scale = Vector2(0.532300, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="EastLookout" type="StaticBody2D" parent="." groups=["terrain"]]
+position = Vector2(17740, -678)
+collision_mask = 0
+
+[node name="WalkableDeck" type="CollisionShape2D" parent="EastLookout"]
+position = Vector2(540, 8)
+shape = SubResource("deck_1080")
+one_way_collision = true
+
+[node name="Stone1" type="Sprite2D" parent="EastLookout"]
+material = SubResource("PlatformHaze")
+position = Vector2(-2.000000, -4)
+scale = Vector2(0.586563, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone2" type="Sprite2D" parent="EastLookout"]
+material = SubResource("PlatformHaze")
+position = Vector2(207.000000, -4)
+scale = Vector2(0.604651, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone3" type="Sprite2D" parent="EastLookout"]
+material = SubResource("PlatformHaze")
+position = Vector2(423.000000, -4)
+scale = Vector2(0.604651, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone4" type="Sprite2D" parent="EastLookout"]
+material = SubResource("PlatformHaze")
+position = Vector2(639.000000, -4)
+scale = Vector2(0.604651, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone5" type="Sprite2D" parent="EastLookout"]
+material = SubResource("PlatformHaze")
+position = Vector2(855.000000, -4)
+scale = Vector2(0.586563, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Return1" type="StaticBody2D" parent="." groups=["terrain"]]
+position = Vector2(16770, -270)
+collision_mask = 0
+
+[node name="WalkableDeck" type="CollisionShape2D" parent="Return1"]
+position = Vector2(292.5, 8)
+shape = SubResource("deck_585")
+one_way_collision = true
+
+[node name="Stone1" type="Sprite2D" parent="Return1"]
+material = SubResource("PlatformHaze")
+position = Vector2(-2.000000, -4)
+scale = Vector2(0.532300, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone2" type="Sprite2D" parent="Return1"]
+material = SubResource("PlatformHaze")
+position = Vector2(186.000000, -4)
+scale = Vector2(0.550388, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone3" type="Sprite2D" parent="Return1"]
+material = SubResource("PlatformHaze")
+position = Vector2(381.000000, -4)
+scale = Vector2(0.532300, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Return2" type="StaticBody2D" parent="." groups=["terrain"]]
+position = Vector2(17710, -145)
+collision_mask = 0
+
+[node name="WalkableDeck" type="CollisionShape2D" parent="Return2"]
+position = Vector2(315, 8)
+shape = SubResource("deck_630")
+one_way_collision = true
+
+[node name="Stone1" type="Sprite2D" parent="Return2"]
+material = SubResource("PlatformHaze")
+position = Vector2(-2.000000, -4)
+scale = Vector2(0.571059, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone2" type="Sprite2D" parent="Return2"]
+material = SubResource("PlatformHaze")
+position = Vector2(201.000000, -4)
+scale = Vector2(0.589147, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone3" type="Sprite2D" parent="Return2"]
+material = SubResource("PlatformHaze")
+position = Vector2(411.000000, -4)
+scale = Vector2(0.571059, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Return3" type="StaticBody2D" parent="." groups=["terrain"]]
+position = Vector2(18690, -55)
+collision_mask = 0
+
+[node name="WalkableDeck" type="CollisionShape2D" parent="Return3"]
+position = Vector2(270, 8)
+shape = SubResource("deck_540")
+one_way_collision = true
+
+[node name="Stone1" type="Sprite2D" parent="Return3"]
+material = SubResource("PlatformHaze")
+position = Vector2(-2.000000, -4)
+scale = Vector2(0.493540, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone2" type="Sprite2D" parent="Return3"]
+material = SubResource("PlatformHaze")
+position = Vector2(171.000000, -4)
+scale = Vector2(0.511628, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone3" type="Sprite2D" parent="Return3"]
+material = SubResource("PlatformHaze")
+position = Vector2(351.000000, -4)
+scale = Vector2(0.493540, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Return4" type="StaticBody2D" parent="." groups=["terrain"]]
+position = Vector2(19540, 15)
+collision_mask = 0
+
+[node name="WalkableDeck" type="CollisionShape2D" parent="Return4"]
+position = Vector2(300, 8)
+shape = SubResource("deck_600")
+one_way_collision = true
+
+[node name="Stone1" type="Sprite2D" parent="Return4"]
+material = SubResource("PlatformHaze")
+position = Vector2(-2.000000, -4)
+scale = Vector2(0.545220, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone2" type="Sprite2D" parent="Return4"]
+material = SubResource("PlatformHaze")
+position = Vector2(191.000000, -4)
+scale = Vector2(0.563307, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone3" type="Sprite2D" parent="Return4"]
+material = SubResource("PlatformHaze")
+position = Vector2(391.000000, -4)
+scale = Vector2(0.545220, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Return5" type="StaticBody2D" parent="." groups=["terrain"]]
+position = Vector2(20500, 112)
+collision_mask = 0
+
+[node name="WalkableDeck" type="CollisionShape2D" parent="Return5"]
+position = Vector2(315, 8)
+shape = SubResource("deck_630")
+
+[node name="Stone1" type="Sprite2D" parent="Return5"]
+material = SubResource("PlatformHaze")
+position = Vector2(-2.000000, -4)
+scale = Vector2(0.571059, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone2" type="Sprite2D" parent="Return5"]
+material = SubResource("PlatformHaze")
+position = Vector2(201.000000, -4)
+scale = Vector2(0.589147, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone3" type="Sprite2D" parent="Return5"]
+material = SubResource("PlatformHaze")
+position = Vector2(411.000000, -4)
+scale = Vector2(0.571059, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="ServiceWalk" type="StaticBody2D" parent="." groups=["terrain"]]
+position = Vector2(4390, -560)
+collision_mask = 0
+
+[node name="WalkableDeck" type="CollisionShape2D" parent="ServiceWalk"]
+position = Vector2(1830, 8)
+shape = SubResource("deck_3660")
+one_way_collision = true
+
+[node name="Stone1" type="Sprite2D" parent="ServiceWalk"]
+material = SubResource("PlatformHaze")
+position = Vector2(-2.000000, -4)
+scale = Vector2(0.553833, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone2" type="Sprite2D" parent="ServiceWalk"]
+material = SubResource("PlatformHaze")
+position = Vector2(194.333333, -4)
+scale = Vector2(0.571921, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone3" type="Sprite2D" parent="ServiceWalk"]
+material = SubResource("PlatformHaze")
+position = Vector2(397.666667, -4)
+scale = Vector2(0.571921, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone4" type="Sprite2D" parent="ServiceWalk"]
+material = SubResource("PlatformHaze")
+position = Vector2(601.000000, -4)
+scale = Vector2(0.571921, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone5" type="Sprite2D" parent="ServiceWalk"]
+material = SubResource("PlatformHaze")
+position = Vector2(804.333333, -4)
+scale = Vector2(0.571921, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone6" type="Sprite2D" parent="ServiceWalk"]
+material = SubResource("PlatformHaze")
+position = Vector2(1007.666667, -4)
+scale = Vector2(0.571921, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone7" type="Sprite2D" parent="ServiceWalk"]
+material = SubResource("PlatformHaze")
+position = Vector2(1211.000000, -4)
+scale = Vector2(0.571921, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone8" type="Sprite2D" parent="ServiceWalk"]
+material = SubResource("PlatformHaze")
+position = Vector2(1414.333333, -4)
+scale = Vector2(0.571921, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone9" type="Sprite2D" parent="ServiceWalk"]
+material = SubResource("PlatformHaze")
+position = Vector2(1617.666667, -4)
+scale = Vector2(0.571921, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone10" type="Sprite2D" parent="ServiceWalk"]
+material = SubResource("PlatformHaze")
+position = Vector2(1821.000000, -4)
+scale = Vector2(0.571921, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone11" type="Sprite2D" parent="ServiceWalk"]
+material = SubResource("PlatformHaze")
+position = Vector2(2024.333333, -4)
+scale = Vector2(0.571921, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone12" type="Sprite2D" parent="ServiceWalk"]
+material = SubResource("PlatformHaze")
+position = Vector2(2227.666667, -4)
+scale = Vector2(0.571921, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone13" type="Sprite2D" parent="ServiceWalk"]
+material = SubResource("PlatformHaze")
+position = Vector2(2431.000000, -4)
+scale = Vector2(0.571921, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone14" type="Sprite2D" parent="ServiceWalk"]
+material = SubResource("PlatformHaze")
+position = Vector2(2634.333333, -4)
+scale = Vector2(0.571921, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone15" type="Sprite2D" parent="ServiceWalk"]
+material = SubResource("PlatformHaze")
+position = Vector2(2837.666667, -4)
+scale = Vector2(0.571921, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone16" type="Sprite2D" parent="ServiceWalk"]
+material = SubResource("PlatformHaze")
+position = Vector2(3041.000000, -4)
+scale = Vector2(0.571921, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone17" type="Sprite2D" parent="ServiceWalk"]
+material = SubResource("PlatformHaze")
+position = Vector2(3244.333333, -4)
+scale = Vector2(0.571921, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone18" type="Sprite2D" parent="ServiceWalk"]
+material = SubResource("PlatformHaze")
+position = Vector2(3447.666667, -4)
+scale = Vector2(0.553833, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Lamp" type="Sprite2D" parent="ServiceWalk"]
+position = Vector2(2100, -76)
+scale = Vector2(0.53, 0.53)
+texture = ExtResource("lamp")
+
+[node name="LeftGlow" type="Sprite2D" parent="ServiceWalk/Lamp"]
+position = Vector2(-80, -37)
+scale = Vector2(1.35, 1.35)
+texture = SubResource("lamp_glow")
+
+[node name="RightGlow" type="Sprite2D" parent="ServiceWalk/Lamp"]
+position = Vector2(80, -37)
+scale = Vector2(1.35, 1.35)
+texture = SubResource("lamp_glow")
+
+[node name="ServiceSpur" type="StaticBody2D" parent="." groups=["terrain"]]
+position = Vector2(8150, -405)
+collision_mask = 0
+
+[node name="WalkableDeck" type="CollisionShape2D" parent="ServiceSpur"]
+position = Vector2(202.5, 8)
+shape = SubResource("deck_405")
+one_way_collision = true
+
+[node name="Stone1" type="Sprite2D" parent="ServiceSpur"]
+material = SubResource("PlatformHaze")
+position = Vector2(-2.000000, -4)
+scale = Vector2(0.551680, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone2" type="Sprite2D" parent="ServiceSpur"]
+material = SubResource("PlatformHaze")
+position = Vector2(193.500000, -4)
+scale = Vector2(0.551680, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="ServiceReturn" type="StaticBody2D" parent="." groups=["terrain"]]
+position = Vector2(3320, -440)
+collision_mask = 0
+
+[node name="WalkableDeck" type="CollisionShape2D" parent="ServiceReturn"]
+position = Vector2(420, 8)
+shape = SubResource("deck_840")
+one_way_collision = true
+
+[node name="Stone1" type="Sprite2D" parent="ServiceReturn"]
+material = SubResource("PlatformHaze")
+position = Vector2(-2.000000, -4)
+scale = Vector2(0.571059, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone2" type="Sprite2D" parent="ServiceReturn"]
+material = SubResource("PlatformHaze")
+position = Vector2(201.000000, -4)
+scale = Vector2(0.589147, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone3" type="Sprite2D" parent="ServiceReturn"]
+material = SubResource("PlatformHaze")
+position = Vector2(411.000000, -4)
+scale = Vector2(0.589147, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone4" type="Sprite2D" parent="ServiceReturn"]
+material = SubResource("PlatformHaze")
+position = Vector2(621.000000, -4)
+scale = Vector2(0.571059, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="HighWestStep" type="StaticBody2D" parent="." groups=["terrain"]]
+position = Vector2(9930, -965)
+collision_mask = 0
+
+[node name="WalkableDeck" type="CollisionShape2D" parent="HighWestStep"]
+position = Vector2(360, 8)
+shape = SubResource("deck_720")
+one_way_collision = true
+
+[node name="Stone1" type="Sprite2D" parent="HighWestStep"]
+material = SubResource("PlatformHaze")
+position = Vector2(-2.000000, -4)
+scale = Vector2(0.648579, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone2" type="Sprite2D" parent="HighWestStep"]
+material = SubResource("PlatformHaze")
+position = Vector2(231.000000, -4)
+scale = Vector2(0.666667, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone3" type="Sprite2D" parent="HighWestStep"]
+material = SubResource("PlatformHaze")
+position = Vector2(471.000000, -4)
+scale = Vector2(0.648579, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="HighWestGallery" type="StaticBody2D" parent="." groups=["terrain"]]
+position = Vector2(5980, -1110)
+collision_mask = 0
+
+[node name="WalkableDeck" type="CollisionShape2D" parent="HighWestGallery"]
+position = Vector2(1770, 8)
+shape = SubResource("deck_3540")
+one_way_collision = true
+
+[node name="Stone1" type="Sprite2D" parent="HighWestGallery"]
+material = SubResource("PlatformHaze")
+position = Vector2(-2.000000, -4)
+scale = Vector2(0.566499, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone2" type="Sprite2D" parent="HighWestGallery"]
+material = SubResource("PlatformHaze")
+position = Vector2(199.235294, -4)
+scale = Vector2(0.584587, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone3" type="Sprite2D" parent="HighWestGallery"]
+material = SubResource("PlatformHaze")
+position = Vector2(407.470588, -4)
+scale = Vector2(0.584587, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone4" type="Sprite2D" parent="HighWestGallery"]
+material = SubResource("PlatformHaze")
+position = Vector2(615.705882, -4)
+scale = Vector2(0.584587, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone5" type="Sprite2D" parent="HighWestGallery"]
+material = SubResource("PlatformHaze")
+position = Vector2(823.941176, -4)
+scale = Vector2(0.584587, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone6" type="Sprite2D" parent="HighWestGallery"]
+material = SubResource("PlatformHaze")
+position = Vector2(1032.176471, -4)
+scale = Vector2(0.584587, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone7" type="Sprite2D" parent="HighWestGallery"]
+material = SubResource("PlatformHaze")
+position = Vector2(1240.411765, -4)
+scale = Vector2(0.584587, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone8" type="Sprite2D" parent="HighWestGallery"]
+material = SubResource("PlatformHaze")
+position = Vector2(1448.647059, -4)
+scale = Vector2(0.584587, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone9" type="Sprite2D" parent="HighWestGallery"]
+material = SubResource("PlatformHaze")
+position = Vector2(1656.882353, -4)
+scale = Vector2(0.584587, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone10" type="Sprite2D" parent="HighWestGallery"]
+material = SubResource("PlatformHaze")
+position = Vector2(1865.117647, -4)
+scale = Vector2(0.584587, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone11" type="Sprite2D" parent="HighWestGallery"]
+material = SubResource("PlatformHaze")
+position = Vector2(2073.352941, -4)
+scale = Vector2(0.584587, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone12" type="Sprite2D" parent="HighWestGallery"]
+material = SubResource("PlatformHaze")
+position = Vector2(2281.588235, -4)
+scale = Vector2(0.584587, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone13" type="Sprite2D" parent="HighWestGallery"]
+material = SubResource("PlatformHaze")
+position = Vector2(2489.823529, -4)
+scale = Vector2(0.584587, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone14" type="Sprite2D" parent="HighWestGallery"]
+material = SubResource("PlatformHaze")
+position = Vector2(2698.058824, -4)
+scale = Vector2(0.584587, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone15" type="Sprite2D" parent="HighWestGallery"]
+material = SubResource("PlatformHaze")
+position = Vector2(2906.294118, -4)
+scale = Vector2(0.584587, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone16" type="Sprite2D" parent="HighWestGallery"]
+material = SubResource("PlatformHaze")
+position = Vector2(3114.529412, -4)
+scale = Vector2(0.584587, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone17" type="Sprite2D" parent="HighWestGallery"]
+material = SubResource("PlatformHaze")
+position = Vector2(3322.764706, -4)
+scale = Vector2(0.566499, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Lamp" type="Sprite2D" parent="HighWestGallery"]
+position = Vector2(2500, -76)
+scale = Vector2(0.53, 0.53)
+texture = ExtResource("lamp")
+
+[node name="LeftGlow" type="Sprite2D" parent="HighWestGallery/Lamp"]
+position = Vector2(-80, -37)
+scale = Vector2(1.35, 1.35)
+texture = SubResource("lamp_glow")
+
+[node name="RightGlow" type="Sprite2D" parent="HighWestGallery/Lamp"]
+position = Vector2(80, -37)
+scale = Vector2(1.35, 1.35)
+texture = SubResource("lamp_glow")
+
+[node name="SkylineRidge" type="StaticBody2D" parent="." groups=["terrain"]]
+position = Vector2(1955, -1245)
+collision_mask = 0
+
+[node name="WalkableDeck" type="CollisionShape2D" parent="SkylineRidge"]
+position = Vector2(1800, 8)
+shape = SubResource("deck_3600")
+one_way_collision = true
+
+[node name="Stone1" type="Sprite2D" parent="SkylineRidge"]
+material = SubResource("PlatformHaze")
+position = Vector2(-2.000000, -4)
+scale = Vector2(0.575619, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone2" type="Sprite2D" parent="SkylineRidge"]
+material = SubResource("PlatformHaze")
+position = Vector2(202.764706, -4)
+scale = Vector2(0.593707, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone3" type="Sprite2D" parent="SkylineRidge"]
+material = SubResource("PlatformHaze")
+position = Vector2(414.529412, -4)
+scale = Vector2(0.593707, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone4" type="Sprite2D" parent="SkylineRidge"]
+material = SubResource("PlatformHaze")
+position = Vector2(626.294118, -4)
+scale = Vector2(0.593707, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone5" type="Sprite2D" parent="SkylineRidge"]
+material = SubResource("PlatformHaze")
+position = Vector2(838.058824, -4)
+scale = Vector2(0.593707, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone6" type="Sprite2D" parent="SkylineRidge"]
+material = SubResource("PlatformHaze")
+position = Vector2(1049.823529, -4)
+scale = Vector2(0.593707, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone7" type="Sprite2D" parent="SkylineRidge"]
+material = SubResource("PlatformHaze")
+position = Vector2(1261.588235, -4)
+scale = Vector2(0.593707, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone8" type="Sprite2D" parent="SkylineRidge"]
+material = SubResource("PlatformHaze")
+position = Vector2(1473.352941, -4)
+scale = Vector2(0.593707, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone9" type="Sprite2D" parent="SkylineRidge"]
+material = SubResource("PlatformHaze")
+position = Vector2(1685.117647, -4)
+scale = Vector2(0.593707, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone10" type="Sprite2D" parent="SkylineRidge"]
+material = SubResource("PlatformHaze")
+position = Vector2(1896.882353, -4)
+scale = Vector2(0.593707, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone11" type="Sprite2D" parent="SkylineRidge"]
+material = SubResource("PlatformHaze")
+position = Vector2(2108.647059, -4)
+scale = Vector2(0.593707, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone12" type="Sprite2D" parent="SkylineRidge"]
+material = SubResource("PlatformHaze")
+position = Vector2(2320.411765, -4)
+scale = Vector2(0.593707, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone13" type="Sprite2D" parent="SkylineRidge"]
+material = SubResource("PlatformHaze")
+position = Vector2(2532.176471, -4)
+scale = Vector2(0.593707, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone14" type="Sprite2D" parent="SkylineRidge"]
+material = SubResource("PlatformHaze")
+position = Vector2(2743.941176, -4)
+scale = Vector2(0.593707, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone15" type="Sprite2D" parent="SkylineRidge"]
+material = SubResource("PlatformHaze")
+position = Vector2(2955.705882, -4)
+scale = Vector2(0.593707, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone16" type="Sprite2D" parent="SkylineRidge"]
+material = SubResource("PlatformHaze")
+position = Vector2(3167.470588, -4)
+scale = Vector2(0.593707, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone17" type="Sprite2D" parent="SkylineRidge"]
+material = SubResource("PlatformHaze")
+position = Vector2(3379.235294, -4)
+scale = Vector2(0.575619, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Lamp" type="Sprite2D" parent="SkylineRidge"]
+position = Vector2(750, -76)
+scale = Vector2(0.53, 0.53)
+texture = ExtResource("lamp")
+
+[node name="LeftGlow" type="Sprite2D" parent="SkylineRidge/Lamp"]
+position = Vector2(-80, -37)
+scale = Vector2(1.35, 1.35)
+texture = SubResource("lamp_glow")
+
+[node name="RightGlow" type="Sprite2D" parent="SkylineRidge/Lamp"]
+position = Vector2(80, -37)
+scale = Vector2(1.35, 1.35)
+texture = SubResource("lamp_glow")
+
+[node name="Lamp2" type="Sprite2D" parent="SkylineRidge"]
+position = Vector2(2590, -76)
+scale = Vector2(0.53, 0.53)
+texture = ExtResource("lamp")
+
+[node name="LeftGlow" type="Sprite2D" parent="SkylineRidge/Lamp2"]
+position = Vector2(-80, -37)
+scale = Vector2(1.35, 1.35)
+texture = SubResource("lamp_glow")
+
+[node name="RightGlow" type="Sprite2D" parent="SkylineRidge/Lamp2"]
+position = Vector2(80, -37)
+scale = Vector2(1.35, 1.35)
+texture = SubResource("lamp_glow")
+
+[node name="WestOverlook" type="StaticBody2D" parent="." groups=["terrain"]]
+position = Vector2(-1075, -1110)
+collision_mask = 0
+
+[node name="WalkableDeck" type="CollisionShape2D" parent="WestOverlook"]
+position = Vector2(1380, 8)
+shape = SubResource("deck_2760")
+one_way_collision = true
+
+[node name="Stone1" type="Sprite2D" parent="WestOverlook"]
+material = SubResource("PlatformHaze")
+position = Vector2(-2.000000, -4)
+scale = Vector2(0.577022, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone2" type="Sprite2D" parent="WestOverlook"]
+material = SubResource("PlatformHaze")
+position = Vector2(203.307692, -4)
+scale = Vector2(0.595110, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone3" type="Sprite2D" parent="WestOverlook"]
+material = SubResource("PlatformHaze")
+position = Vector2(415.615385, -4)
+scale = Vector2(0.595110, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone4" type="Sprite2D" parent="WestOverlook"]
+material = SubResource("PlatformHaze")
+position = Vector2(627.923077, -4)
+scale = Vector2(0.595110, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone5" type="Sprite2D" parent="WestOverlook"]
+material = SubResource("PlatformHaze")
+position = Vector2(840.230769, -4)
+scale = Vector2(0.595110, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone6" type="Sprite2D" parent="WestOverlook"]
+material = SubResource("PlatformHaze")
+position = Vector2(1052.538462, -4)
+scale = Vector2(0.595110, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone7" type="Sprite2D" parent="WestOverlook"]
+material = SubResource("PlatformHaze")
+position = Vector2(1264.846154, -4)
+scale = Vector2(0.595110, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone8" type="Sprite2D" parent="WestOverlook"]
+material = SubResource("PlatformHaze")
+position = Vector2(1477.153846, -4)
+scale = Vector2(0.595110, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone9" type="Sprite2D" parent="WestOverlook"]
+material = SubResource("PlatformHaze")
+position = Vector2(1689.461538, -4)
+scale = Vector2(0.595110, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone10" type="Sprite2D" parent="WestOverlook"]
+material = SubResource("PlatformHaze")
+position = Vector2(1901.769231, -4)
+scale = Vector2(0.595110, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone11" type="Sprite2D" parent="WestOverlook"]
+material = SubResource("PlatformHaze")
+position = Vector2(2114.076923, -4)
+scale = Vector2(0.595110, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone12" type="Sprite2D" parent="WestOverlook"]
+material = SubResource("PlatformHaze")
+position = Vector2(2326.384615, -4)
+scale = Vector2(0.595110, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone13" type="Sprite2D" parent="WestOverlook"]
+material = SubResource("PlatformHaze")
+position = Vector2(2538.692308, -4)
+scale = Vector2(0.577022, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="WestDescent1" type="StaticBody2D" parent="." groups=["terrain"]]
+position = Vector2(-2070, -955)
+collision_mask = 0
+
+[node name="WalkableDeck" type="CollisionShape2D" parent="WestDescent1"]
+position = Vector2(325, 8)
+shape = SubResource("deck_650")
+one_way_collision = true
+
+[node name="Stone1" type="Sprite2D" parent="WestDescent1"]
+material = SubResource("PlatformHaze")
+position = Vector2(-2.000000, -4)
+scale = Vector2(0.588286, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone2" type="Sprite2D" parent="WestDescent1"]
+material = SubResource("PlatformHaze")
+position = Vector2(207.666667, -4)
+scale = Vector2(0.606374, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone3" type="Sprite2D" parent="WestDescent1"]
+material = SubResource("PlatformHaze")
+position = Vector2(424.333333, -4)
+scale = Vector2(0.588286, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="WestDescent2" type="StaticBody2D" parent="." groups=["terrain"]]
+position = Vector2(-3290, -825)
+collision_mask = 0
+
+[node name="WalkableDeck" type="CollisionShape2D" parent="WestDescent2"]
+position = Vector2(425, 8)
+shape = SubResource("deck_850")
+one_way_collision = true
+
+[node name="Stone1" type="Sprite2D" parent="WestDescent2"]
+material = SubResource("PlatformHaze")
+position = Vector2(-2.000000, -4)
+scale = Vector2(0.577519, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone2" type="Sprite2D" parent="WestDescent2"]
+material = SubResource("PlatformHaze")
+position = Vector2(203.500000, -4)
+scale = Vector2(0.595607, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone3" type="Sprite2D" parent="WestDescent2"]
+material = SubResource("PlatformHaze")
+position = Vector2(416.000000, -4)
+scale = Vector2(0.595607, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone4" type="Sprite2D" parent="WestDescent2"]
+material = SubResource("PlatformHaze")
+position = Vector2(628.500000, -4)
+scale = Vector2(0.577519, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="WestDescent3" type="StaticBody2D" parent="." groups=["terrain"]]
+position = Vector2(-4150, -640)
+collision_mask = 0
+
+[node name="WalkableDeck" type="CollisionShape2D" parent="WestDescent3"]
+position = Vector2(245, 8)
+shape = SubResource("deck_490")
+one_way_collision = true
+
+[node name="Stone1" type="Sprite2D" parent="WestDescent3"]
+material = SubResource("PlatformHaze")
+position = Vector2(-2.000000, -4)
+scale = Vector2(0.661499, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone2" type="Sprite2D" parent="WestDescent3"]
+material = SubResource("PlatformHaze")
+position = Vector2(236.000000, -4)
+scale = Vector2(0.661499, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="WestDescent4" type="StaticBody2D" parent="." groups=["terrain"]]
+position = Vector2(-5720, -480)
+collision_mask = 0
+
+[node name="WalkableDeck" type="CollisionShape2D" parent="WestDescent4"]
+position = Vector2(600, 8)
+shape = SubResource("deck_1200")
+one_way_collision = true
+
+[node name="Stone1" type="Sprite2D" parent="WestDescent4"]
+material = SubResource("PlatformHaze")
+position = Vector2(-2.000000, -4)
+scale = Vector2(0.545220, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone2" type="Sprite2D" parent="WestDescent4"]
+material = SubResource("PlatformHaze")
+position = Vector2(191.000000, -4)
+scale = Vector2(0.563307, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone3" type="Sprite2D" parent="WestDescent4"]
+material = SubResource("PlatformHaze")
+position = Vector2(391.000000, -4)
+scale = Vector2(0.563307, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone4" type="Sprite2D" parent="WestDescent4"]
+material = SubResource("PlatformHaze")
+position = Vector2(591.000000, -4)
+scale = Vector2(0.563307, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone5" type="Sprite2D" parent="WestDescent4"]
+material = SubResource("PlatformHaze")
+position = Vector2(791.000000, -4)
+scale = Vector2(0.563307, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone6" type="Sprite2D" parent="WestDescent4"]
+material = SubResource("PlatformHaze")
+position = Vector2(991.000000, -4)
+scale = Vector2(0.545220, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="WestDescent5" type="StaticBody2D" parent="." groups=["terrain"]]
+position = Vector2(-6710, -280)
+collision_mask = 0
+
+[node name="WalkableDeck" type="CollisionShape2D" parent="WestDescent5"]
+position = Vector2(325, 8)
+shape = SubResource("deck_650")
+one_way_collision = true
+
+[node name="Stone1" type="Sprite2D" parent="WestDescent5"]
+material = SubResource("PlatformHaze")
+position = Vector2(-2.000000, -4)
+scale = Vector2(0.588286, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone2" type="Sprite2D" parent="WestDescent5"]
+material = SubResource("PlatformHaze")
+position = Vector2(207.666667, -4)
+scale = Vector2(0.606374, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone3" type="Sprite2D" parent="WestDescent5"]
+material = SubResource("PlatformHaze")
+position = Vector2(424.333333, -4)
+scale = Vector2(0.588286, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="WestDescent6" type="StaticBody2D" parent="." groups=["terrain"]]
+position = Vector2(-7870, -40)
+collision_mask = 0
+
+[node name="WalkableDeck" type="CollisionShape2D" parent="WestDescent6"]
+position = Vector2(380, 8)
+shape = SubResource("deck_760")
+one_way_collision = true
+
+[node name="Stone1" type="Sprite2D" parent="WestDescent6"]
+material = SubResource("PlatformHaze")
+position = Vector2(-2.000000, -4)
+scale = Vector2(0.519380, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone2" type="Sprite2D" parent="WestDescent6"]
+material = SubResource("PlatformHaze")
+position = Vector2(181.000000, -4)
+scale = Vector2(0.537468, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone3" type="Sprite2D" parent="WestDescent6"]
+material = SubResource("PlatformHaze")
+position = Vector2(371.000000, -4)
+scale = Vector2(0.537468, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="Stone4" type="Sprite2D" parent="WestDescent6"]
+material = SubResource("PlatformHaze")
+position = Vector2(561.000000, -4)
+scale = Vector2(0.519380, 0.68)
+texture = ExtResource("stone")
+centered = false
+
+[node name="ChoirLanding" type="Marker2D" parent="."]
+position = Vector2(17780, -890)
+
+[node name="BlueVeil" type="Sprite2D" parent="ChoirLanding"]
+modulate = Color(0.21, 0.43, 0.76, 0.26)
+scale = Vector2(4.4, 2.1)
+texture = ExtResource("mist")
+
+[node name="LookoutBench" type="Node2D" parent="ChoirLanding"]
+position = Vector2(0, 80)
+scale = Vector2(0.81, 0.81)
+
+[node name="Backrest" type="Line2D" parent="ChoirLanding/LookoutBench"]
+points = PackedVector2Array(-83, -67, -78, -72, -68, -72, -43, -66, -22, -66, 0, -70, 22, -66, 43, -66, 68, -72, 78, -72, 83, -67)
+width = 6.0
+default_color = Color(0.042, 0.069, 0.118, 1)
+joint_mode = 2
+begin_cap_mode = 2
+end_cap_mode = 2
+antialiased = true
+
+[node name="Backrail" type="Line2D" parent="ChoirLanding/LookoutBench"]
+points = PackedVector2Array(-69, -50, -45, -48, 0, -51, 45, -48, 69, -50)
+width = 4.0
+default_color = Color(0.047, 0.077, 0.128, 1)
+antialiased = true
+
+[node name="Posts" type="Line2D" parent="ChoirLanding/LookoutBench"]
+points = PackedVector2Array(-72, -69, -63, -31, -91, -28, -70, -23, -48, -12, -55, -3, -67, -1)
+width = 7.0
+default_color = Color(0.025, 0.043, 0.079, 1)
+antialiased = true
+
+[node name="RightPost" type="Line2D" parent="ChoirLanding/LookoutBench"]
+scale = Vector2(-1, 1)
+points = PackedVector2Array(-72, -69, -63, -31, -91, -28, -70, -23, -48, -12, -55, -3, -67, -1)
+width = 7.0
+default_color = Color(0.025, 0.043, 0.079, 1)
+antialiased = true
+
+[node name="Seat" type="Polygon2D" parent="ChoirLanding/LookoutBench"]
+color = Color(0.033, 0.057, 0.105, 1)
+polygon = PackedVector2Array(-88, -33, 88, -33, 91, -29, 81, -22, -81, -22, -91, -29)
+
+[node name="WetIron" type="Line2D" parent="ChoirLanding/LookoutBench"]
+points = PackedVector2Array(-81, -31, -39, -30, 47, -30, 80, -31)
+width = 2.0
+default_color = Color(0.16, 0.28, 0.43, 1)
+antialiased = true
+
+[node name="ForegroundMist" type="Sprite2D" parent="ChoirLanding"]
+z_index = 20
+modulate = Color(0.26, 0.50, 0.80, 0.18)
+position = Vector2(20, 44)
+scale = Vector2(3.3, 0.82)
+texture = ExtResource("mist")
+
+[node name="BellAlcove" type="Marker2D" parent="."]
+position = Vector2(15010, -512)
+
+[node name="BlueVeil" type="Sprite2D" parent="BellAlcove"]
+modulate = Color(0.23, 0.45, 0.79, 0.28)
+scale = Vector2(4.2, 2)
+texture = ExtResource("mist")
+
+[node name="StoneShelter" type="Polygon2D" parent="BellAlcove"]
+color = Color(0.047, 0.087, 0.15, 1)
+polygon = PackedVector2Array(-117, 80, -106, 55, -95, 55, -95, -64, -112, -72, -84, -81, -58, -111, -28, -122, 0, -147, 28, -122, 58, -111, 84, -81, 112, -72, 95, -64, 95, 55, 106, 55, 117, 80, 65, 80, 61, -49, 44, -76, 0, -109, -44, -76, -61, -49, -65, 80)
+
+[node name="StoneTrim" type="Line2D" parent="BellAlcove"]
+points = PackedVector2Array(-82, 56, -83, -65, -58, -92, -27, -105, 0, -129, 27, -105, 58, -92, 83, -65, 82, 56)
+width = 3.0
+default_color = Color(0.15, 0.25, 0.39, 1)
+antialiased = true
+
+[node name="StoneCourses" type="Line2D" parent="BellAlcove"]
+points = PackedVector2Array(-94, 40, -68, 40, -68, 12, -93, 12, -93, -14, -65, -14, -65, -38, -94, -38)
+width = 2.0
+default_color = Color(0.09, 0.16, 0.26, 1)
+antialiased = true
+
+[node name="OppositeStoneCourses" type="Line2D" parent="BellAlcove"]
+scale = Vector2(-1, 1)
+points = PackedVector2Array(-94, 40, -68, 40, -68, 12, -93, 12, -93, -14, -65, -14, -65, -38, -94, -38)
+width = 2.0
+default_color = Color(0.09, 0.16, 0.26, 1)
+antialiased = true
+
+[node name="Bell" type="Polygon2D" parent="BellAlcove"]
+color = Color(0.075, 0.13, 0.22, 1)
+polygon = PackedVector2Array(-4, -103, 4, -103, 4, -77, 16, -68, 25, -51, 28, -25, 36, -16, 36, -10, 4, -10, 4, -1, -4, -1, -4, -10, -36, -10, -36, -16, -28, -25, -25, -51, -16, -68, -4, -77)
+
+[node name="BellLip" type="Line2D" parent="BellAlcove"]
+points = PackedVector2Array(-35, -14, -21, -17, 21, -17, 35, -14)
+width = 2.0
+default_color = Color(0.27, 0.40, 0.54, 1)
+antialiased = true
+
+[node name="Lamp" type="Sprite2D" parent="BellAlcove"]
+position = Vector2(-162, 11)
+scale = Vector2(0.46, 0.46)
+texture = ExtResource("lamp")
+
+[node name="LeftGlow" type="Sprite2D" parent="BellAlcove/Lamp"]
+position = Vector2(-80, -37)
+scale = Vector2(1.35, 1.35)
+texture = SubResource("lamp_glow")
+
+[node name="RightGlow" type="Sprite2D" parent="BellAlcove/Lamp"]
+position = Vector2(80, -37)
+scale = Vector2(1.35, 1.35)
+texture = SubResource("lamp_glow")
+
+[node name="ForegroundMist" type="Sprite2D" parent="BellAlcove"]
+z_index = 20
+modulate = Color(0.26, 0.50, 0.80, 0.18)
+position = Vector2(20, 44)
+scale = Vector2(3.3, 0.82)
+texture = ExtResource("mist")
+
+[node name="WayfarerPost" type="Marker2D" parent="."]
+position = Vector2(3855, -290)
+
+[node name="BlueVeil" type="Sprite2D" parent="WayfarerPost"]
+modulate = Color(0.23, 0.45, 0.79, 0.3)
+scale = Vector2(7, 2.5)
+texture = ExtResource("mist")
+
+[node name="Post" type="Polygon2D" parent="WayfarerPost"]
+color = Color(0.05, 0.085, 0.14, 1)
+polygon = PackedVector2Array(-10, 80, -10, -42, 0, -58, 10, -42, 10, 32, 22, 32, 22, 80)
+
+[node name="PostTrim" type="Line2D" parent="WayfarerPost"]
+points = PackedVector2Array(10, -20, 65, -20, 76, -8, 65, 4, 10, 4)
+width = 3.0
+default_color = Color(0.14, 0.25, 0.39, 1)
+antialiased = true
+
+[node name="Lamp" type="Sprite2D" parent="WayfarerPost"]
+position = Vector2(-113, 11)
+scale = Vector2(0.46, 0.46)
+texture = ExtResource("lamp")
+
+[node name="LeftGlow" type="Sprite2D" parent="WayfarerPost/Lamp"]
+position = Vector2(-80, -37)
+scale = Vector2(1.35, 1.35)
+texture = SubResource("lamp_glow")
+
+[node name="RightGlow" type="Sprite2D" parent="WayfarerPost/Lamp"]
+position = Vector2(80, -37)
+scale = Vector2(1.35, 1.35)
+texture = SubResource("lamp_glow")
+
+[node name="ForegroundMist" type="Sprite2D" parent="WayfarerPost"]
+z_index = 20
+modulate = Color(0.24, 0.48, 0.80, 0.17)
+position = Vector2(20, 44)
+scale = Vector2(6.2, 1)
+texture = ExtResource("mist")
+
+[node name="ServiceShelter" type="Marker2D" parent="."]
+position = Vector2(6985, -640)
+
+[node name="BlueVeil" type="Sprite2D" parent="ServiceShelter"]
+modulate = Color(0.23, 0.45, 0.79, 0.3)
+scale = Vector2(7, 2.5)
+texture = ExtResource("mist")
+
+[node name="Shelter" type="Polygon2D" parent="ServiceShelter"]
+color = Color(0.05, 0.085, 0.14, 1)
+polygon = PackedVector2Array(-133, 80, -119, 80, -119, -3, 119, -3, 119, 80, 133, 80, 133, -4, 154, -4, 87, -45, -87, -45, -154, -4, -133, -4)
+
+[node name="ShelterTrim" type="Line2D" parent="ServiceShelter"]
+points = PackedVector2Array(-147, -6, -87, -40, 87, -40, 147, -6)
+width = 3.0
+default_color = Color(0.14, 0.25, 0.39, 1)
+antialiased = true
+
+[node name="Lamp" type="Sprite2D" parent="ServiceShelter"]
+position = Vector2(-113, 11)
+scale = Vector2(0.46, 0.46)
+texture = ExtResource("lamp")
+
+[node name="LeftGlow" type="Sprite2D" parent="ServiceShelter/Lamp"]
+position = Vector2(-80, -37)
+scale = Vector2(1.35, 1.35)
+texture = SubResource("lamp_glow")
+
+[node name="RightGlow" type="Sprite2D" parent="ServiceShelter/Lamp"]
+position = Vector2(80, -37)
+scale = Vector2(1.35, 1.35)
+texture = SubResource("lamp_glow")
+
+[node name="ForegroundMist" type="Sprite2D" parent="ServiceShelter"]
+z_index = 20
+modulate = Color(0.24, 0.48, 0.80, 0.17)
+position = Vector2(20, 44)
+scale = Vector2(6.2, 1)
+texture = ExtResource("mist")
+
+[node name="WesternLookout" type="Marker2D" parent="."]
+position = Vector2(12180, -890)
+
+[node name="BlueVeil" type="Sprite2D" parent="WesternLookout"]
+modulate = Color(0.23, 0.45, 0.79, 0.3)
+scale = Vector2(7, 2.5)
+texture = ExtResource("mist")
+
+[node name="Rail" type="Polygon2D" parent="WesternLookout"]
+color = Color(0.05, 0.085, 0.14, 1)
+polygon = PackedVector2Array(-94, 80, -85, 80, -85, 42, 85, 42, 85, 80, 94, 80, 94, 36, -94, 36)
+
+[node name="RailTrim" type="Line2D" parent="WesternLookout"]
+points = PackedVector2Array(-90, 71, -73, 53, -53, 72, -35, 53, -17, 72, 0, 53, 17, 72, 35, 53, 53, 72, 73, 53, 90, 71)
+width = 3.0
+default_color = Color(0.14, 0.25, 0.39, 1)
+antialiased = true
+
+[node name="Lamp" type="Sprite2D" parent="WesternLookout"]
+position = Vector2(-113, 11)
+scale = Vector2(0.46, 0.46)
+texture = ExtResource("lamp")
+
+[node name="LeftGlow" type="Sprite2D" parent="WesternLookout/Lamp"]
+position = Vector2(-80, -37)
+scale = Vector2(1.35, 1.35)
+texture = SubResource("lamp_glow")
+
+[node name="RightGlow" type="Sprite2D" parent="WesternLookout/Lamp"]
+position = Vector2(80, -37)
+scale = Vector2(1.35, 1.35)
+texture = SubResource("lamp_glow")
+
+[node name="ForegroundMist" type="Sprite2D" parent="WesternLookout"]
+z_index = 20
+modulate = Color(0.24, 0.48, 0.80, 0.17)
+position = Vector2(20, 44)
+scale = Vector2(6.2, 1)
+texture = ExtResource("mist")

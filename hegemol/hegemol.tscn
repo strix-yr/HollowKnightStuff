@@ -1,0 +1,59 @@
+[gd_scene format=3 uid="uid://cf21e1b5hq1be"]
+
+[ext_resource type="Script" uid="uid://d4flvyv1qk0rb" path="res://hegemol/hegemol.gd" id="controller"]
+[ext_resource type="Texture2D" uid="uid://co14mmvtqkywe" path="res://hegemol/art/mace2.png" id="mace"]
+[ext_resource type="SpriteFrames" path="res://hegemol/poses.tres" id="poses"]
+
+[sub_resource type="RectangleShape2D" id="body"]
+resource_local_to_scene = true
+size = Vector2(131, 156)
+
+[sub_resource type="RectangleShape2D" id="hit"]
+resource_local_to_scene = true
+size = Vector2(200, 100)
+
+[sub_resource type="CircleShape2D" id="head"]
+radius = 38.4
+
+[sub_resource type="RectangleShape2D" id="handle"]
+size = Vector2(218, 8)
+
+[node name="Hegemol" type="CharacterBody2D" unique_id=1792772546 groups=["boss", "enemies", "enemy"]]
+collision_layer = 2
+script = ExtResource("controller")
+
+[node name="Body" type="CollisionShape2D" parent="." unique_id=186074584]
+position = Vector2(6, 94)
+shape = SubResource("body")
+
+[node name="Art" type="AnimatedSprite2D" parent="." unique_id=540743363]
+scale = Vector2(0.624, 0.624)
+sprite_frames = ExtResource("poses")
+animation = &"Idle"
+
+[node name="Hitter" type="Area2D" parent="." unique_id=1806531777]
+collision_layer = 0
+
+[node name="Shape" type="CollisionShape2D" parent="Hitter" unique_id=399435430]
+shape = SubResource("hit")
+
+[node name="Mace" type="Area2D" parent="." unique_id=2035181934]
+visible = false
+top_level = true
+collision_layer = 0
+
+[node name="Art" type="Sprite2D" parent="Mace" unique_id=826396032]
+scale = Vector2(0.48, 0.48)
+texture = ExtResource("mace")
+
+[node name="Head" type="CollisionShape2D" parent="Mace" unique_id=761652537]
+position = Vector2(-91.2, 9.6)
+shape = SubResource("head")
+
+[node name="Handle" type="CollisionShape2D" parent="Mace" unique_id=312651831]
+position = Vector2(66, 48)
+rotation = 0.3
+shape = SubResource("handle")
+
+[node name="Audio" type="AudioStreamPlayer2D" parent="." unique_id=1725412014]
+max_polyphony = 4

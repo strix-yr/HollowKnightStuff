@@ -16,8 +16,12 @@ const CombatFeedback = preload("res://zemer_combat_feedback.gd")
 const MAX_FOCUS := 6
 const ATTACK_BUFFER_SECONDS := 0.30
 const HEAL_FOCUS_COST := 2
+const HEAL_MASK_FRACTION := 0.10
 const HEAL_CAST_TIME := 0.5
-const POGO_HIT_START := 0.44
+const POGO_HIT_START := 0.36
+const POGO_HIT_END := 0.80
+const POGO_PLAYBACK_MULTIPLIER := 1.25
+const POGO_MAX_SWEEP_STEP := 120.0
 const AERIAL_LAUNCH_FRAME := 5
 const AERIAL_LAST_HIT_FRAME := 10
 const PLAYER_AERIAL_WINDUP_FRAME_WEIGHT := 0.94
@@ -29,13 +33,14 @@ const QUICK_WAVE_WALK_SPEED := 0.80
 const WEAPON_CLASH_SECONDS := 0.055
 const PARRY_GUARD_SECONDS := 0.333
 const FOCUS_COSTS := {
-	&"throw_nail": 2, &"small_wave": 2, &"small_wave_ground": 2,
+	&"throw_nail": 2, &"small_wave": 1, &"small_wave_ground": 1,
 	&"air_kick": 2, &"thrust": 2, &"estocada": 2, &"aerial_combo": 2,
-	&"small_wave_air": 3, &"air_wave_dash": 3, &"air_wave_landing": 3, &"air_cut_landing": 3,
-	&"slam": 3, &"spinattack": 3, &"dashingattacks": 3, &"hypercut": 3,
+	&"small_wave_air": 1, &"air_wave_dash": 1, &"air_wave_landing": 1, &"air_cut_landing": 3,
+	&"air_wave_dive": 1, &"large_wave_dive": 2, &"air_cut_chase": 3, &"air_cut_dive": 3,
+	&"slam": 3, &"spinattack": 3, &"dashingattacks": 3, &"hypercut": 4,
 	&"sprite_disappear": 3, &"aerial_strike": 3,
 	&"lock_kick": 3, &"kick_wave": 3, &"kick_airattack": 3,
-	&"counter": 3, &"counterattack": 3, &"large_wave": 3, &"hyper_dash": 3,
+	&"counter": 3, &"counterattack": 3, &"large_wave": 2, &"hyper_dash": 3,
 	&"long_combo": 4, &"petal_guard": 4,
 }
 const HURTBOX_HEIGHT_SCALE := 0.85
@@ -183,10 +188,11 @@ const PLAYER_CROSSING_SPEED_MULTIPLIER := 1.15
 @export var aerial_damage: int = 45
 @export var playable_retreating_aerial_damage: int = 65
 @export var playable_landing_cut_damage: int = 80
-@export var playable_nail_followup_damage: int = 60
+@export var playable_nail_followup_damage: int = 90
 @export var counter_damage: int = 55
+@export var playable_counter_damage: int = 130
 @export var hypercut_damage: int = 50
-@export var playable_hypercut_damage: int = 105
+@export var playable_hypercut_damage: int = 220
 @export var estocada_damage: int = 48
 @export var playable_estocada_damage: int = 70
 @export_range(0, 20, 1) var estocada_hit_frame: int = 2
@@ -198,7 +204,7 @@ const PLAYER_CROSSING_SPEED_MULTIPLIER := 1.15
 @export var quick_ground_wave_damage: int = 55
 @export var quick_ground_wave_speed: float = 1100.0
 @export var large_shockwave_damage: int = 65
-@export var playable_large_shockwave_damage: int = 95
+@export var playable_large_shockwave_damage: int = 120
 @export var shockwave_release_frame: int = 7
 @export var shockwave_recovery: float = 0.45
 @export var shockwave_animation_hold_time: float = 1.30
@@ -333,15 +339,15 @@ var shown_low_health_bonus := 0
 # ability uses the independent settings below instead of V47's 0.26s burst.
 @export var slash_petal_visual_scale: float = 0.55
 @export var slash_petal_duration: float = 0.26
-@export var petal_guard_duration: float = 10.0
+@export var petal_guard_duration: float = 4.5
 # Petal guard uses the exact V47 art layout (same sprite, position, angle,
 # and transparency). Its size is twice the original slash_petal_visual_scale.
 @export var petal_guard_visual_scale: float = 1.10 # Legacy V48 setting.
 @export_range(1.0, 5.0, 0.1) var petal_original_art_size_multiplier: float = 2.0
 @export var petal_guard_orbit_radius: float = 85.0 # Legacy, NOT used.
 @export var petal_guard_orbit_angular_speed: float = 3.1 # Legacy, NOT used.
-@export var petal_guard_contact_damage: int = 45
-@export var petal_guard_hit_interval: float = 0.42
+@export var petal_guard_contact_damage: int = 24
+@export var petal_guard_hit_interval: float = 0.50
 @export var parry_hold_duration: float = 0.48
 @export var parry_cooldown: float = 0.75
 @export_group("Frame-fitted body collision")
@@ -404,6 +410,7 @@ const ANIM_HEAL: StringName = &"heal_bow"
 const ANIM_IDLE_ALT: StringName = &"standidle(herantennaschangethatsall)"
 const ANIM_WALK: StringName = &"walk"
 const ANIM_FALLING: StringName = &"falling"
+const ANIM_CHILL: StringName = &"chill"
 const ANIM_TURN: StringName = &"turn"
 const ANIM_BASIC: StringName = &"attackcombo"
 const PRIMARY_SLASHES: Array[StringName] = [&"mainattackvariation", &"mainattackvariation2", &"mainattackvariation3"]
@@ -480,10 +487,15 @@ enum MoveState {
 	NAIL_AIRATTACK,
 	AIR_WAVE_PREPARE,
 	AIR_WAVE_DASH,
-	HEAL
+	HEAL,
+	BOSS_CHILL,
+	BOSS_COUNTER_KNOCKOUT,
+	AIR_CUT_CHASE,
+	AIR_CUT_ARRIVAL
 }
 
 const PLAYER_MOVEMENT_STATES := [MoveState.FREE, MoveState.PRIMARY_SLASH, MoveState.POGO]
+const FRAME_FITTED_SLASH_STATES := [MoveState.PRIMARY_SLASH, MoveState.SPIN, MoveState.STANDING_COUNTER]
 
 const COMBAT_CUES := {
 	&"slash_alt": preload("res://zemer/sounds/AudBasicSlash2.wav"),
@@ -523,6 +535,7 @@ var attack_guard_time := 0.0
 var pogo_guard_start := POGO_HIT_START
 var clash_used := false
 var clash_source: Node2D
+var parry_damage_source: Node
 var parry_guard_remaining := 0.0
 var parried_attack_targets: Dictionary = {}
 var focus := 1
@@ -549,6 +562,10 @@ var base_jump_braking := false
 var base_jump_time := 0.0
 var counter_cooldown_time: float = 0.0
 var current_action_time: float = 0.0
+var boss_first_attack_after_chill := false
+var boss_knockout_remaining := 0.0
+var boss_knockout_provoked := false
+var boss_cautious_after_knockout := false
 var boss_windup_remaining := 0.0
 var boss_windup_frame := -1
 var boss_windup_seconds := 0.0
@@ -566,6 +583,11 @@ var scripted_hits: Array[Dictionary] = []
 var percentage_slash_hitbox: String = ""
 var slash_area: Area2D = null
 var slash_hitboxes: Dictionary = {}
+var slash_gap_shapes: Dictionary = {}
+var last_slash_damage_frame := -1
+var last_slash_damage_hits: Dictionary = {}
+var last_slash_gap: CollisionShape2D
+var enabled_slash_shape: CollisionShape2D
 var slash_original_scale: Vector2 = Vector2.ONE
 var aerial_waiting_for_landing: bool = false
 var aerial_strike_landed: bool = false
@@ -636,6 +658,7 @@ var nail_flight_direction: float = 1.0
 var nail_flight_velocity: Vector2 = Vector2.RIGHT
 var nail_throw_aim_position: Vector2 = Vector2.ZERO
 var nail_dash_aim_position: Vector2 = Vector2.ZERO
+var boss_nail_followup_target := Vector2.ZERO
 var nail_outbound_distance: float = 0.0
 var nail_max_range_fall_elapsed: float = 0.0
 var nail_post_range_active: bool = false
@@ -666,6 +689,7 @@ var nail_ballistic_animation_done := false
 var body_original_shape: Shape2D = null
 var body_original_position: Vector2 = Vector2.ZERO
 var sprite_original_offset: Vector2 = Vector2.ZERO
+var sprite_original_x := 0.0
 var sprite_original_material: Material
 var shockwave_floor_clip: ShaderMaterial
 var lookout_mist_material: ShaderMaterial
@@ -777,11 +801,19 @@ func _ready() -> void:
 		_set_nail_throw_windup(own_frames)
 		if not register_as_player:
 			_set_boss_aerial_windup(own_frames)
+			if own_frames.has_animation(ANIM_STAB):
+				# ZSlamNew repeats the fourth drawing before the ground impact.
+				own_frames.set_frame(ANIM_STAB, 3, own_frames.get_frame_texture(ANIM_STAB, 3), 3.0)
 			if ai_phase_two:
 				_add_boss_dash_clip(own_frames, BOSS_COMBO_DASH_SOURCE, ANIM_BOSS_COMBO_DASH, BOSS_COMBO_DASH_START, 25)
 		if register_as_player or ai_phase_two:
 			_add_boss_dash_clip(own_frames, ANIM_HYPERCUT, ANIM_BOSS_HYPER_DASH, 0, BOSS_HYPER_DASH_FRAME_COUNT)
 		if register_as_player:
+			if own_frames.has_animation(ANIM_HYPERCUT) and own_frames.get_frame_count(ANIM_HYPERCUT) > 1:
+				var anticipation := clampi(hypercut_hit_frame - 1, 0, own_frames.get_frame_count(ANIM_HYPERCUT) - 2)
+				var duration := own_frames.get_frame_duration(ANIM_HYPERCUT, anticipation)
+				duration += own_frames.get_animation_speed(ANIM_HYPERCUT) * 0.26
+				own_frames.set_frame(ANIM_HYPERCUT, anticipation, own_frames.get_frame_texture(ANIM_HYPERCUT, anticipation), duration)
 			_build_heal_animation(own_frames)
 			if own_frames.has_animation(ANIM_AERIAL):
 				for index in mini(AERIAL_LAUNCH_FRAME, own_frames.get_frame_count(ANIM_AERIAL)):
@@ -804,6 +836,7 @@ func _ready() -> void:
 		body_original_position = body_collision.position
 		_setup_damage_hurtbox()
 	sprite_original_offset = zemer_sprite.offset
+	sprite_original_x = zemer_sprite.position.x
 	sprite_original_material = zemer_sprite.material
 	var wave_floor := get_tree().get_first_node_in_group(&"shockwave_floor") as CollisionPolygon2D
 	if wave_floor != null and not wave_floor.polygon.is_empty():
@@ -850,8 +883,14 @@ func _ready() -> void:
 			if child is CollisionShape2D:
 				var shape: CollisionShape2D = child as CollisionShape2D
 				slash_hitboxes[String(shape.name).to_lower()] = shape
+				if register_as_player and shape.has_meta(&"gap_frames"):
+					var frames: Vector2i = shape.get_meta(&"gap_frames")
+					var key := "%s:%d" % [shape.get_meta(&"gap_animation"), frames.y]
+					slash_gap_shapes[key] = shape
 				shape.set_deferred("disabled", true)
 		for required_name: String in ["counter", "attackthendissapear", "aerialattack1", "airkick", "pogo"]:
+			if required_name == "pogo" and not register_as_player:
+				continue
 			if not slash_hitboxes.has(required_name):
 				push_warning("Ze'mer: missing zemerslashes hitbox: " + required_name)
 
@@ -876,8 +915,12 @@ func _ready() -> void:
 	else:
 		push_warning("Ze'mer Q: missing Area2D named 'nail' in zemer.tscn")
 
-	_apply_facing()
-	_play_locomotion()
+	if ai_enabled and not register_as_player and _has_animation(ANIM_CHILL):
+		_begin_action(MoveState.BOSS_CHILL, ANIM_CHILL)
+		zemer_sprite.pause()
+	else:
+		_apply_facing()
+		_play_locomotion()
 
 
 func _update_cast_floor_clip() -> void:
@@ -1071,6 +1114,8 @@ func _physics_process(delta: float) -> void:
 		if boss_windup_remaining > 0.0:
 			return
 		zemer_sprite.play()
+		if state == MoveState.ESTOCADA:
+			zemer_sprite.set_frame_and_progress(zemer_sprite.frame, 1.0)
 	if state == MoveState.MOVEMENT_DASH:
 		if movement_dash_remaining <= 0.00001:
 			var jump_after_dash := dash_jump_buffered
@@ -1102,7 +1147,7 @@ func _physics_process(delta: float) -> void:
 	_apply_gravity(delta)
 	move_and_slide()
 	if is_on_floor():
-		if register_as_player and state in [MoveState.AERIAL, MoveState.JUMP_STRIKE] and not aerial_strike_launch_pending:
+		if (state == MoveState.AERIAL or (register_as_player and state == MoveState.JUMP_STRIKE)) and not aerial_strike_launch_pending:
 			aerial_strike_landed = true
 			velocity.x = 0.0
 		base_jump_active = false
@@ -1110,6 +1155,10 @@ func _physics_process(delta: float) -> void:
 		double_jump_used = false
 		if state != MoveState.MOVEMENT_DASH:
 			air_dash_used = false
+	if state == MoveState.POGO:
+		_update_attack_frame()
+		if _update_attack_hits():
+			return
 	if not ai_enabled or register_as_player:
 		_update_enemy_contact()
 	if state == MoveState.AIR_REENTRY and is_on_floor() and velocity.y >= 0.0 and (manual_air_diving or not zemer_sprite.is_playing()):
@@ -1117,7 +1166,8 @@ func _physics_process(delta: float) -> void:
 	if state == MoveState.HYPER_DASH and not _is_boss_hyper_dash() and hyper_dash_pause_left <= 0.0 and zemer_sprite.frame >= 5:
 		if absf(global_position.x - hyper_dash_pass_start_x) >= hyper_dash_pass_distance - 0.5 or is_on_wall():
 			_update_attack_frame()
-			_update_attack_hits()
+			if _update_attack_hits():
+				return
 			velocity.x = 0.0
 			_disable_all_attack_areas()
 			current_attack_area = null
@@ -1159,7 +1209,8 @@ func _physics_process(delta: float) -> void:
 	# straight to the four-frame airattack, even when still above the floor.
 	if state == MoveState.AIR_KICK and kick_chain_mode != 0 and zemer_sprite.frame >= kick_hit_frame:
 		_update_attack_frame()
-		_update_attack_hits()
+		if _update_attack_hits():
+			return
 		if kick_chain_mode == 2:
 			pass # animation_finished starts the follow-up after the full kick.
 		elif kick_chain_mode == 3:
@@ -1185,8 +1236,9 @@ func _physics_process(delta: float) -> void:
 		else:
 			_end_action()
 	if state != MoveState.FREE:
-		_update_attack_frame()
-		_update_attack_hits()
+		if state != MoveState.POGO:
+			_update_attack_frame()
+			_update_attack_hits()
 		if state == MoveState.LONG_COMBO:
 			_finish_long_combo_crossing_if_ready()
 		_try_buffered_dash_vanish()
@@ -1204,7 +1256,7 @@ func _attack_playback_scale() -> float:
 		move_scale = nail_windup_speed_multiplier if register_as_player else 1.0
 	elif state == MoveState.SHOCKWAVE and quick_ground_wave:
 		move_scale = QUICK_WAVE_PLAYBACK
-	var pogo_speed := maxf(1.0, attack_animation_speed_multiplier) if state == MoveState.POGO else 1.0
+	var pogo_speed := maxf(1.0, attack_animation_speed_multiplier) * POGO_PLAYBACK_MULTIPLIER if state == MoveState.POGO else 1.0
 	return original_sprite_speed_scale * pogo_speed * move_scale * low_health_action_speed
 
 
@@ -1254,7 +1306,7 @@ func _input(event: InputEvent) -> void:
 		return
 	if ai_enabled:
 		return
-	# Nail controls and R chords are handled before GUI input.
+	# Nail and combat chords are handled before GUI input.
 	if not controls_enabled or dead or zemer_sprite == null:
 		return
 	if event is not InputEventKey:
@@ -1263,7 +1315,7 @@ func _input(event: InputEvent) -> void:
 	if not press.pressed or press.echo:
 		return
 	var key: Key = press.physical_keycode if press.physical_keycode != 0 else press.keycode
-	if state == MoveState.HEAL and key in [KEY_A, KEY_D, KEY_LEFT, KEY_RIGHT, KEY_SPACE, KEY_SHIFT, KEY_Q, KEY_E, KEY_R, KEY_F, KEY_V, KEY_H, KEY_K, KEY_J, KEY_L, KEY_O, KEY_T, KEY_X, KEY_Y, KEY_N, KEY_Z]:
+	if state == MoveState.HEAL and key in [KEY_A, KEY_D, KEY_LEFT, KEY_RIGHT, KEY_SPACE, KEY_SHIFT, KEY_Q, KEY_E, KEY_R, KEY_F, KEY_H, KEY_K, KEY_J, KEY_X, KEY_Y, KEY_N, KEY_Z]:
 		_end_heal()
 	if key == KEY_SHIFT and _manual_dash_cancel():
 		get_viewport().set_input_as_handled()
@@ -1275,11 +1327,6 @@ func _input(event: InputEvent) -> void:
 		if not _petal_guard_active():
 			_request_attack(&"petal_guard")
 		get_viewport().set_input_as_handled()
-		return
-	if _petal_guard_active():
-		# The protective slashes remain lethal, but Ze'mer cannot attack.
-		if key in [KEY_Q, KEY_C, KEY_R]:
-			get_viewport().set_input_as_handled()
 		return
 	match key:
 		KEY_Q:
@@ -1297,22 +1344,32 @@ func _input(event: InputEvent) -> void:
 			else:
 				_start_heal()
 			get_viewport().set_input_as_handled()
-		KEY_R:
-			if Input.is_physical_key_pressed(KEY_W) or Input.is_physical_key_pressed(KEY_UP):
-				_request_attack(&"hyper_dash")
-			elif Input.is_physical_key_pressed(KEY_S) or Input.is_physical_key_pressed(KEY_DOWN):
-				_request_attack(&"hypercut")
-			elif _is_airborne_for_shockwave():
-				# An air R is a new, immediate dash, not the ground-wave
-				# animation buffered until she touches down.
-				if state in [MoveState.NAIL_PREPARE, MoveState.NAIL_AIRATTACK, MoveState.DISAPPEAR_SPRITE]:
-					_request_attack(&"air_wave_dash")
-				elif _can_afford_focus(&"air_wave_dash"):
-					combo_next_attack = &""
-					_perform_attack_request(&"air_wave_dash")
-			else:
-				_request_attack(&"small_wave_ground")
+		KEY_E, KEY_F, KEY_R:
+			_request_combat_chord(key)
 			get_viewport().set_input_as_handled()
+
+
+func _request_combat_chord(key: Key) -> void:
+	var up := Input.is_physical_key_pressed(KEY_W) or Input.is_physical_key_pressed(KEY_UP)
+	var down := Input.is_physical_key_pressed(KEY_S) or Input.is_physical_key_pressed(KEY_DOWN)
+	var airborne := not is_on_floor() or velocity.y < -1.0
+	var move: StringName
+	match key:
+		KEY_E:
+			if down:
+				move = &"slam"
+			elif up:
+				move = &"large_wave_dive" if airborne else &"large_wave"
+			else:
+				move = &"air_wave_dive" if airborne else &"small_wave_ground"
+		KEY_F:
+			move = &"hypercut" if down else &"estocada" if up else &"counter"
+		KEY_R:
+			if down:
+				move = &"air_cut_chase" if airborne else &"air_cut_dive"
+			else:
+				move = &"hyper_dash" if up else &"aerial_combo"
+	_request_attack(move)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -1345,7 +1402,7 @@ func _manual_dash_cancel() -> bool:
 			_start_movement_dash()
 		return true
 	if state == MoveState.FREE:
-		return _petal_guard_active()
+		return false
 	if state == MoveState.DISAPPEAR and not after_departure.is_valid():
 		return true
 	dash_vanish_buffered = true
@@ -1379,7 +1436,7 @@ func _try_buffered_dash_vanish() -> void:
 
 
 func _trigger_primary_attack() -> void:
-	if dead or not controls_enabled or _petal_guard_active():
+	if dead or not controls_enabled:
 		return
 	if manual_vanish_wait and state == MoveState.DISAPPEAR:
 		combo_next_attack = &"primary_slash"
@@ -1392,11 +1449,15 @@ func _trigger_primary_attack() -> void:
 
 func _start_primary_attack() -> void:
 	var airborne := not is_on_floor() or velocity.y < 0.0
-	if airborne and (Input.is_physical_key_pressed(KEY_S) or Input.is_physical_key_pressed(KEY_DOWN)):
-		_begin_action(MoveState.POGO, ANIM_JUMP_STRIKE, aerial_damage, "", [Vector2(POGO_HIT_START, 0.77)])
+	if register_as_player and airborne and (Input.is_physical_key_pressed(KEY_S) or Input.is_physical_key_pressed(KEY_DOWN)):
+		_begin_action(MoveState.POGO, ANIM_JUMP_STRIKE, aerial_damage, "", [Vector2(POGO_HIT_START, POGO_HIT_END)])
 		pogo_guard_start = maxf(0.0, POGO_HIT_START - IMPACT_GUARD_SECONDS / _current_animation_duration())
 		percentage_slash_hitbox = "pogo"
 		pogo_bounced = false
+		pogo_enemy_centers.clear()
+		var pogo_shape := slash_hitboxes.get("pogo") as CollisionShape2D
+		if pogo_shape:
+			pogo_previous_center = pogo_shape.global_position
 		return
 	_play_primary_slash(-1 if airborne else 0)
 
@@ -1428,8 +1489,6 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	if not key_event.pressed or key_event.echo:
 		return
 	var key: Key = key_event.physical_keycode if key_event.physical_keycode != 0 else key_event.keycode
-	if _petal_guard_active() and key != KEY_SPACE:
-		return
 	match key:
 		KEY_SPACE:
 			_try_normal_jump()
@@ -1450,40 +1509,8 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		KEY_N:
 			_toggle_vanish_mode()
 			get_viewport().set_input_as_handled()
-		KEY_O:
-			_request_attack(&"estocada")
-			get_viewport().set_input_as_handled()
-		KEY_T:
-			_request_attack(&"large_wave")
-			get_viewport().set_input_as_handled()
-		KEY_F:
-			if Input.is_physical_key_pressed(KEY_S) or Input.is_physical_key_pressed(KEY_DOWN):
-				_request_attack(&"slam")
-			elif Input.is_physical_key_pressed(KEY_W) or Input.is_physical_key_pressed(KEY_UP):
-				_request_attack(&"aerial_combo")
-			elif not is_zero_approx(_held_horizontal_direction()):
-				_request_attack(&"hypercut")
-			else:
-				_request_attack(&"estocada")
-			get_viewport().set_input_as_handled()
 		KEY_X:
 			_request_attack(&"sprite_disappear")
-			get_viewport().set_input_as_handled()
-		KEY_E:
-			if state == MoveState.FREE:
-				var move := &"air_cut_landing"
-				if Input.is_physical_key_pressed(KEY_S) or Input.is_physical_key_pressed(KEY_DOWN):
-					move = &"air_wave_landing"
-				elif Input.is_physical_key_pressed(KEY_W) or Input.is_physical_key_pressed(KEY_UP):
-					move = &"large_wave"
-				if _can_afford_focus(move):
-					var direction := _held_horizontal_direction()
-					var travel := direction if direction != 0.0 else (facing if move == &"air_cut_landing" else -facing)
-					_change_focus(-_focus_cost(move))
-					_depart_for_air_attack(_manual_air_arrival.bind(move, facing, travel))
-			get_viewport().set_input_as_handled()
-		KEY_V, KEY_L:
-			_request_attack(&"counter")
 			get_viewport().set_input_as_handled()
 		KEY_SHIFT:
 			_request_attack(&"dodge")
@@ -1595,7 +1622,7 @@ func _update_heal(delta: float) -> void:
 		return
 	heal_committed = true
 	_change_focus(-HEAL_FOCUS_COST)
-	heal(1)
+	heal(ceili(max_health * HEAL_MASK_FRACTION))
 	heal_petals.release()
 	heal_petals = null
 	if combat_audio != null:
@@ -1612,7 +1639,7 @@ func _end_heal() -> void:
 
 
 func _request_attack(move_name: StringName) -> void:
-	if dead or not controls_enabled or _petal_guard_active():
+	if dead or not controls_enabled:
 		return
 	if not _can_afford_focus(move_name):
 		return
@@ -1666,17 +1693,15 @@ func _perform_attack_request(move_name: StringName, direction := 0.0) -> bool:
 	var cost := _focus_cost(move_name)
 	if not _execute_attack_request(move_name, direction):
 		return false
-	if cost > 0 and action_generation == previous_generation and state == previous_state and not _petal_guard_active():
+	if cost > 0 and action_generation == previous_generation and state == previous_state and move_name != &"petal_guard":
 		return false
 	_change_focus(-cost)
 	return true
 
 
 func _execute_attack_request(move_name: StringName, direction := 0.0) -> bool:
-	if _petal_guard_active():
-		return false
 	match move_name:
-		&"petal_guard": _activate_slash_petal_guard()
+		&"petal_guard": return _activate_slash_petal_guard()
 		&"spinattack":
 			if not is_on_floor() or not _has_animation(&"spinattack"):
 				return false
@@ -1743,6 +1768,11 @@ func _execute_attack_request(move_name: StringName, direction := 0.0) -> bool:
 			_begin_action(MoveState.STANDING_COUNTER, &"counterattack", counter_damage)
 			_set_scripted_hits([{"first": 1, "last": 2, "shape": "counter"}])
 		&"air_wave_landing": _start_shockwave_attack(false, 1)
+		&"air_wave_dive", &"large_wave_dive":
+			return _start_playable_wave_dive(move_name, direction)
+		&"air_cut_chase": return _start_playable_air_cut_chase()
+		&"air_cut_dive":
+			_depart_for_air_attack(_manual_air_arrival.bind(&"air_cut_landing", facing, direction if direction != 0.0 else facing))
 		&"air_cut_landing": _start_airattack_after_landing()
 		&"counter": _start_counter_wait()
 		&"dodge": _start_dodge()
@@ -1788,7 +1818,7 @@ func _try_combo_transition() -> void:
 			_end_action()
 		return
 	if long_combo_dive or state in [MoveState.LONG_WAVE, MoveState.LONG_COMBO, MoveState.AIR_REENTRY,
-			MoveState.AERIAL, MoveState.AERIAL_RETURN_TURN, MoveState.NAIL_AIRATTACK]:
+			MoveState.AERIAL, MoveState.AERIAL_RETURN_TURN, MoveState.NAIL_AIRATTACK, MoveState.AIR_CUT_CHASE, MoveState.AIR_CUT_ARRIVAL]:
 		return
 	if combo_next_attack == &"" or not instant_attack_chaining or state == MoveState.FREE:
 		return
@@ -1864,6 +1894,9 @@ func _held_horizontal_direction() -> float:
 
 
 func _update_free_movement(delta: float) -> void:
+	if boss_walk_attack_remaining > 0.0:
+		velocity.x = 0.0
+		return
 	var direction: float = _held_horizontal_direction()
 
 	if direction != 0.0:
@@ -1922,7 +1955,7 @@ func _finish_turn() -> void:
 
 
 func _apply_gravity(delta: float) -> void:
-	if state in [MoveState.DISAPPEAR, MoveState.MOVEMENT_DASH]:
+	if state in [MoveState.DISAPPEAR, MoveState.MOVEMENT_DASH, MoveState.AIR_CUT_CHASE]:
 		return
 	if state in [MoveState.LONG_WAVE, MoveState.AIR_REENTRY]:
 		return
@@ -2055,11 +2088,19 @@ func _strike_cue() -> void:
 
 
 func _begin_action(new_state: MoveState, animation_name: StringName, damage: int = 0, area_name: String = "", windows: Array[Vector2] = []) -> void:
+	boss_walk_attack_remaining = 0.0
+	boss_walk_attack = &""
 	boss_windup_remaining = 0.0
 	boss_windup_frame = -1
 	boss_combo_dash_pending = false
 	action_generation += 1
 	parried_attack_targets.clear()
+	parry_damage_source = null
+	rage_finisher = false
+	air_cut_target = null
+	last_slash_damage_frame = -1
+	last_slash_damage_hits = {}
+	last_slash_gap = null
 	low_health_action_speed = 1.0
 	if not ai_enabled and new_state not in [MoveState.FREE, MoveState.POGO, MoveState.HEAL,
 			MoveState.MOVEMENT_DASH, MoveState.DODGE, MoveState.PARRY_WAIT, MoveState.AERIAL_TURN,
@@ -2189,12 +2230,16 @@ func _start_basic_combo() -> void:
 var long_combo_dive := false
 var rage_antic_pending := false
 var rage_landed := false
-# Only the rage/long combo airattack seeks an enemy.
+var rage_finisher := false
+var air_cut_target: Node2D
+var air_cut_destination := Vector2.ZERO
+var nail_outbound_focus_earned := false
 
 var long_combo_passes_left := 0
 var long_combo_crossing_start := Vector2.ZERO
 var long_combo_crossing_direction := 1.0
 var long_combo_crossing_finished := false
+var long_combo_direction_locked := false
 
 
 func _start_long_combo() -> bool:
@@ -2233,6 +2278,12 @@ func _arrive_for_long_combo_wave() -> void:
 
 
 func _start_long_combo_wave() -> void:
+	if register_as_player and rage_landed:
+		var target := _find_long_combo_air_target()
+		if is_instance_valid(target):
+			var toward := signf(target.global_position.x - global_position.x)
+			if not is_zero_approx(toward):
+				facing = toward
 	_begin_action(MoveState.LONG_WAVE, ANIM_SHOCKWAVE, long_combo_damage)
 	var hit_frame := mini(r_air_wave_frame7_corrected, zemer_sprite.sprite_frames.get_frame_count(ANIM_SHOCKWAVE) - 1)
 	_set_scripted_hits([{"first": hit_frame, "last": hit_frame, "shape": "attackcombo"}])
@@ -2299,32 +2350,63 @@ func _arrive_for_long_combo_crossing(first_pass: bool) -> void:
 
 	long_combo_crossing_start = global_position
 	long_combo_crossing_finished = not long_combo_dash_enabled
+	long_combo_direction_locked = false
 	facing = long_combo_crossing_direction
-	_begin_action(MoveState.LONG_COMBO, ANIM_LONG_COMBO, long_combo_damage)
+	var damage := 55 if register_as_player else long_combo_damage
+	_begin_action(MoveState.LONG_COMBO, ANIM_LONG_COMBO, damage)
 	var hits: Array[Dictionary] = []
 	for frame_index in [5, 7, 8, 10, 11]:
-		hits.append({"first": frame_index, "last": frame_index, "shape": "attackcombo"})
+		var hitbox := "combolongdmg%d" % frame_index
+		if not slash_hitboxes.has(hitbox):
+			hitbox = "attackcombo"
+		hits.append({"first": frame_index, "last": frame_index, "shape": hitbox})
 	_set_scripted_hits(hits)
 	velocity = Vector2.ZERO
 
 
+func _long_combo_crossing_speed() -> float:
+	if not register_as_player:
+		return long_combo_dash_speed
+	return long_combo_dash_speed * 2.0 * (1.18 if rage_landed else 1.0)
+
+
 func _update_long_combo_crossing(delta: float) -> void:
 	velocity.x = 0.0
-	if long_combo_crossing_finished or zemer_sprite.frame < 5:
+	if long_combo_crossing_finished:
 		return
+	var speed := _long_combo_crossing_speed()
+	if not long_combo_direction_locked:
+		if register_as_player:
+			var held := _held_horizontal_direction()
+			if not is_zero_approx(held) and held != long_combo_crossing_direction:
+				long_combo_crossing_direction = held
+				facing = held
+				_apply_facing()
+		if zemer_sprite.frame < 5:
+			return
+		long_combo_direction_locked = true
+		if register_as_player:
+			# Fit the seven strike poses into the faster crossing without changing its range.
+			var frames := zemer_sprite.sprite_frames
+			var strike_units := 0.0
+			for frame_index in range(5, 12):
+				strike_units += frames.get_frame_duration(ANIM_LONG_COMBO, frame_index)
+			var travel_time := hyper_dash_pass_distance / maxf(speed, 1.0)
+			var base_fps := frames.get_animation_speed(ANIM_LONG_COMBO)
+			zemer_sprite.speed_scale = maxf(zemer_sprite.speed_scale, strike_units / (base_fps * travel_time))
 	if zemer_sprite.frame >= 11:
 		if zemer_sprite.frame > 11:
 			zemer_sprite.set_frame_and_progress(11, 1.0)
 		zemer_sprite.pause()
 	var distance_left := maxf(0.0, hyper_dash_pass_distance - absf(global_position.x - long_combo_crossing_start.x))
-	velocity.x = facing * minf(long_combo_dash_speed, distance_left / maxf(delta, 0.0001))
+	velocity.x = long_combo_crossing_direction * minf(speed, distance_left / maxf(delta, 0.0001))
 
 
 func _finish_long_combo_crossing_if_ready() -> void:
 	if long_combo_crossing_finished or zemer_sprite.frame < 5:
 		return
 	var repeating := long_combo_passes_left > 1
-	var vanish_lead_distance := minf(hyper_dash_pass_distance * 0.1, long_combo_dash_speed * 0.045) if repeating else 0.5
+	var vanish_lead_distance := minf(hyper_dash_pass_distance * 0.1, long_combo_dash_speed * 0.045) if repeating and not register_as_player else 0.5
 	var reached_end := absf(global_position.x - long_combo_crossing_start.x) >= hyper_dash_pass_distance - vanish_lead_distance
 	if not reached_end and not is_on_wall():
 		return
@@ -2334,7 +2416,7 @@ func _finish_long_combo_crossing_if_ready() -> void:
 	long_combo_crossing_finished = true
 	if repeating:
 		long_combo_passes_left -= 1
-		_depart_for_air_attack(_arrive_for_long_combo_crossing.bind(false), 1.8)
+		_depart_for_air_attack(_arrive_for_long_combo_crossing.bind(false), 3.6 if register_as_player else 1.8)
 	else:
 		zemer_sprite.play(ANIM_LONG_COMBO)
 
@@ -2349,9 +2431,10 @@ func _start_dash_attack() -> void:
 	# The newly edited dashingattacks has only TWO damaging sprites.
 	# Estocada is a separate O move; shockwavebig is the next combo stage.
 	_begin_action(MoveState.DASH, ANIM_DASH, dash_damage, "bigcut")
+	var hitbox := "attackthendissapear" if not register_as_player and slash_hitboxes.has("attackthendissapear") else "counter"
 	_set_scripted_hits([
-		{"first": 4, "last": 4, "shape": "counter"},
-		{"first": 12, "last": 12, "shape": "counter"}
+		{"first": 4, "last": 4, "shape": hitbox},
+		{"first": 12, "last": 12, "shape": hitbox}
 	])
 	dash_burst_index = -1
 	dash_burst_remaining = 0.0
@@ -2364,14 +2447,15 @@ func _start_hypercut_dash(combo_crossing := false) -> void:
 		animation = ANIM_BOSS_COMBO_DASH
 	if not _has_animation(animation):
 		return
-	_begin_action(MoveState.HYPER_DASH, animation, hyper_dash_damage)
+	_begin_action(MoveState.HYPER_DASH, animation, 80 if register_as_player else hyper_dash_damage)
 	var first_hit := HYPER_DASH_HOLD_FRAME if boss_crossing else 5
 	var last_hit := first_hit if boss_crossing else zemer_sprite.sprite_frames.get_frame_count(animation) - 1
 	if combo_crossing:
+		var hitbox := "attackthendissapear" if not register_as_player and slash_hitboxes.has("attackthendissapear") else "attackcombo"
 		_set_scripted_hits([
-			{"first": 4, "last": 5, "shape": "attackcombo"},
-			{"first": 7, "last": 8, "shape": "attackcombo"},
-			{"first": 9, "last": 9, "shape": "attackcombo"},
+			{"first": 4, "last": 5, "shape": hitbox},
+			{"first": 7, "last": 8, "shape": hitbox},
+			{"first": 9, "last": 9, "shape": hitbox},
 		])
 	else:
 		_set_scripted_hits([{"first": first_hit, "last": last_hit, "shape": "attackthendissapear"}])
@@ -2429,7 +2513,7 @@ func _update_boss_hyper_dash(delta: float) -> void:
 
 
 func _start_movement_dash(direction_override := 0.0) -> bool:
-	if dead or not controls_enabled or manual_vanish_wait or _petal_guard_active():
+	if dead or not controls_enabled or manual_vanish_wait:
 		return false
 	var from_released_wave := state == MoveState.SHOCKWAVE and quick_ground_wave and shockwave_fired
 	if state not in PLAYER_MOVEMENT_STATES and not from_released_wave:
@@ -2505,11 +2589,15 @@ func _start_aerial_combo() -> void:
 			velocity.x = 0.0
 			return
 		facing = opposite
+	elif not register_as_player and is_instance_valid(ai_target):
+		var toward_target := signf(ai_target.global_position.x - global_position.x)
+		if not is_zero_approx(toward_target):
+			facing = toward_target
 	_launch_aerial_combo_animation()
 
 
 func _launch_aerial_combo_animation() -> void:
-	# The two-hit aerial winds up in place, then travels opposite her facing.
+	# The two-hit aerial winds up in place before launching.
 	var damage := playable_retreating_aerial_damage if register_as_player else aerial_damage
 	_begin_action(MoveState.AERIAL, ANIM_AERIAL, damage, "", [Vector2(0.34, 0.76)])
 	_start_timed_aerial_attack()
@@ -2564,10 +2652,12 @@ func _launch_diagonal_aerial_attack() -> void:
 	var height: float = maxf(1.0, aerial_strike_arc_height)
 	aerial_strike_gravity = 8.0 * height / (flight_time * flight_time)
 	velocity.y = -4.0 * height / flight_time
-	# I travels in the facing direction. P travels opposite the facing
-	# direction without flipping her attack artwork to face away.
-	var movement_direction: float = -facing if state == MoveState.AERIAL else facing
-	velocity.x = movement_direction * aerial_strike_forward_speed
+	velocity.x = _aerial_travel_direction() * aerial_strike_forward_speed
+
+
+func _aerial_travel_direction() -> float:
+	# Only the playable two-hit aerial is a retreating move.
+	return -facing if register_as_player and state == MoveState.AERIAL else facing
 
 
 func _add_boss_dash_clip(frames: SpriteFrames, source: StringName, clip: StringName, start: int, end: int) -> void:
@@ -2605,10 +2695,15 @@ func _set_boss_aerial_windup(frames: SpriteFrames) -> void:
 
 
 func _configure_boss_windup(clip: StringName) -> void:
-	if register_as_player or not ai_enabled or starting_reentry_followup:
+	if register_as_player or not ai_enabled:
+		return
+	if clip == ANIM_ESTOCADA:
+		boss_windup_frame = 1
+		boss_windup_seconds = 0.40
+	elif starting_reentry_followup:
 		return
 	# ZAtt1Intro holds its second picture. The basic slash uses a shorter edit.
-	if clip == ANIM_DASH or clip == ANIM_BASIC or clip == PRIMARY_SLASHES[0]:
+	elif clip == ANIM_DASH or clip == ANIM_BASIC or clip == PRIMARY_SLASHES[0]:
 		boss_windup_frame = 0 if clip == PRIMARY_SLASHES[0] else 1
 		boss_windup_seconds = 0.40
 	elif clip == ANIM_HYPERCUT and ai_phase_two:
@@ -2620,6 +2715,9 @@ func _configure_boss_windup(clip: StringName) -> void:
 	elif clip == ANIM_AERIAL and not ai_phase_two:
 		boss_windup_frame = 3
 		boss_windup_seconds = 0.25
+	elif clip == ANIM_AIR_DESCENT and state == MoveState.NAIL_PREPARE and ai_phase_two:
+		boss_windup_frame = 4
+		boss_windup_seconds = 0.20
 	_try_hold_boss_windup()
 
 
@@ -2631,7 +2729,21 @@ func _try_hold_boss_windup() -> bool:
 	zemer_sprite.pause()
 	if state == MoveState.HYPERCUT:
 		_combat_cue(&"blade")
+		_flash_hypercut_windup()
 	return true
+
+
+func _flash_hypercut_windup() -> void:
+	var generation := action_generation
+	var flash := func() -> void:
+		if not dead and action_generation == generation and boss_windup_remaining > 0.0:
+			_spawn_vanish_ghost(self, 0.09, 0.78)
+	flash.call()
+	var pulses := create_tween()
+	pulses.tween_interval(0.10)
+	pulses.tween_callback(flash)
+	pulses.tween_interval(0.10)
+	pulses.tween_callback(flash)
 
 
 func _current_animation_duration() -> float:
@@ -2703,6 +2815,27 @@ func _update_camera_shake(delta: float) -> void:
 	camera_shake_remaining = maxf(0.0, camera_shake_remaining - delta)
 	if camera_shake_remaining <= 0.0:
 		zemer_camera.offset = camera_rest_offset
+
+
+func _arrive_for_rage_finisher() -> void:
+	_lift_for_long_combo(reentry_height)
+	var clip := ANIM_STAB if _has_animation(ANIM_STAB) else ANIM_SLAM
+	_begin_action(MoveState.SLAM, clip)
+	rage_finisher = true
+	ground_slam_was_in_air = true
+	airborne_hovering = true
+	velocity = Vector2.ZERO
+
+
+func _update_rage_finisher_movement() -> void:
+	if zemer_sprite.frame < 4:
+		velocity = Vector2.ZERO
+		return
+	if airborne_hovering:
+		airborne_hovering = false
+		zemer_sprite.set_frame_and_progress(4, 0.0)
+		zemer_sprite.pause()
+	velocity = Vector2.ZERO if slam_wave_fired else Vector2.DOWN * 2850.0
 
 
 func _start_ground_slam() -> void:
@@ -2927,6 +3060,7 @@ func _exit_tree() -> void:
 
 
 func _clear_flying_nail() -> void:
+	nail_outbound_focus_earned = false
 	if is_instance_valid(flying_nail):
 		flying_nail.queue_free()
 	flying_nail = null
@@ -3020,6 +3154,8 @@ func _update_flying_nail(delta: float) -> void:
 				return
 			flying_nail.global_position = start.lerp(destination, float(step_index) / float(sample_count))
 			_check_nail_hitboxes(damage_amount)
+			if not is_instance_valid(flying_nail):
+				return
 	if not surface_hit.is_empty():
 		grounded_nail_time = 0.0
 		nail_embedded = true
@@ -3057,7 +3193,7 @@ func _find_nail_lock_target() -> Node2D:
 
 
 func _process_nail_teleport_request() -> void:
-	if not nail_teleport_requested:
+	if not nail_teleport_requested or rage_landed or rage_antic_pending:
 		return
 	if dead or (exploration_abilities_free and nail_returning):
 		nail_teleport_requested = false
@@ -3160,6 +3296,9 @@ func _ai_collect_nail() -> void:
 	var pickup := flying_nail.global_position
 	if nail_embedded:
 		pickup += nail_embedded_normal * (_nail_body_bottom_extent() + 4.0)
+		# Terrain contact can change during the disappearance. Use the arrival pose.
+		if not register_as_player and _boss_nail_pickup_is_too_low(pickup):
+			ai_nail_plan = 0
 	global_position = pickup
 	_cover_nail_pickup()
 	_clear_flying_nail()
@@ -3174,6 +3313,17 @@ func _ai_collect_nail() -> void:
 	ai_recovery = 0.45
 
 
+func _boss_nail_pickup_is_too_low(pickup: Vector2) -> bool:
+	if nail_embedded_normal.y < -0.4:
+		return true
+	if absf(nail_embedded_normal.x) <= 0.5:
+		return false
+	# Probe from inside the arena at the teleport point beside the wall.
+	var floor_hit := _nail_followup_surface(pickup + Vector2.UP * 4.0,
+		pickup + Vector2.DOWN * nail_min_air_clearance, true)
+	return not floor_hit.is_empty()
+
+
 func _start_nail_preparation() -> void:
 	# The entire airdashgoingdownforattack animation IS the aiming window.
 	# There is deliberately NO half-second timer and NO ground-directed dash.
@@ -3182,14 +3332,15 @@ func _start_nail_preparation() -> void:
 		return
 	_begin_action(MoveState.NAIL_PREPARE, ANIM_AIR_DESCENT)
 	velocity = Vector2.ZERO
+	if not register_as_player:
+		boss_nail_followup_target = _boss_nail_dive_destination()
 	_update_nail_preparation_facing()
 
 
 func _update_nail_preparation_facing() -> void:
 	if state != MoveState.NAIL_PREPARE:
 		return
-	var cursor: Vector2 = ai_target.global_position if ai_enabled and is_instance_valid(ai_target) else get_global_mouse_position()
-	_apply_nail_followup_aim(_nail_followup_destination(cursor) - global_position)
+	_apply_nail_followup_aim(_aimed_nail_followup_destination() - global_position)
 
 
 func _apply_nail_followup_aim(aim: Vector2) -> void:
@@ -3328,6 +3479,29 @@ func _nail_followup_destination(cursor: Vector2) -> Vector2:
 	return global_position + direction * nail_followup_void_distance
 
 
+func _boss_nail_dive_destination() -> Vector2:
+	var aim := Vector2(facing, 1.0)
+	if is_instance_valid(ai_target):
+		aim = ai_target.global_position - global_position
+	var side := facing if is_zero_approx(aim.x) else signf(aim.x)
+	var angle := clampf(atan2(maxf(0.0, aim.y), absf(aim.x)), deg_to_rad(35.0), deg_to_rad(70.0))
+	var direction := Vector2(cos(angle) * side, sin(angle))
+	var end := global_position + direction * nail_followup_void_distance
+	var feet_offset := Vector2.DOWN * _nail_body_bottom_extent()
+	var floor_hit := _nail_followup_surface(global_position + feet_offset, end + feet_offset, true)
+	if not floor_hit.is_empty():
+		var surface: Vector2 = floor_hit["position"]
+		return surface - feet_offset
+	return end
+
+
+func _aimed_nail_followup_destination() -> Vector2:
+	if not register_as_player:
+		return boss_nail_followup_target
+	var cursor: Vector2 = ai_target.global_position if ai_enabled and is_instance_valid(ai_target) else get_global_mouse_position()
+	return _nail_followup_destination(cursor)
+
+
 func _start_nail_airattack_dash() -> void:
 	if state != MoveState.NAIL_PREPARE:
 		return
@@ -3336,8 +3510,7 @@ func _start_nail_airattack_dash() -> void:
 		_end_action()
 		return
 
-	var cursor: Vector2 = ai_target.global_position if ai_enabled and is_instance_valid(ai_target) else get_global_mouse_position()
-	var destination := _nail_followup_destination(cursor)
+	var destination := _aimed_nail_followup_destination()
 	var displacement := destination - global_position
 
 	var damage := playable_nail_followup_damage if register_as_player else aerial_damage
@@ -3386,6 +3559,8 @@ class PracticeTarget extends Area2D:
 
 @export var ai_enabled := false
 @export var start_in_phase_two := false
+@export var boss_chill_turn_offset: float = 0.0
+@export_range(0.0, 1.0, 0.01) var boss_walk_attack_warning := 0.25
 @export var use_shared_ground_wave := false
 var ai_opponent: Node2D
 var ai_target: Node2D
@@ -3393,6 +3568,9 @@ var ai_dummy: PracticeTarget
 var ai_scan := 0.0
 var ai_clock := 0.0
 var ai_recovery := 0.0
+var boss_walk_attack_remaining := 0.0
+var boss_walk_attack: StringName = &""
+var boss_walk_attack_uses_reentry := false
 var ai_ready_at := {}
 @export_range(0.0, 1.0) var ai_chain_blink_chance := 0.65
 var ai_phase_two := false
@@ -3483,6 +3661,8 @@ func _update_boss_ai(delta: float) -> void:
 	if is_instance_valid(ai_opponent):
 		if ai_opponent.get("dead") == true:
 			ai_target = null
+			boss_walk_attack_remaining = 0.0
+			boss_walk_attack = &""
 			return
 		ai_target = ai_opponent
 	elif ai_scan <= 0.0 or not is_instance_valid(ai_target):
@@ -3509,7 +3689,23 @@ func _update_boss_ai(delta: float) -> void:
 		elif is_instance_valid(ai_dummy):
 			ai_dummy.queue_free()
 			ai_dummy = null
+	if is_waiting_to_engage():
+		if not zemer_sprite.is_playing() and ai_target != ai_dummy:
+			var horizontal_gap := absf(ai_target.global_position.x - global_position.x)
+			var feet_gap := absf(_nail_body_bottom_extent() + global_position.y - ai_target.global_position.y)
+			if horizontal_gap <= 115.0 and feet_gap <= 110.0:
+				zemer_sprite.play(ANIM_CHILL)
+		return
 	if state != MoveState.FREE:
+		return
+	if boss_walk_attack != &"":
+		boss_walk_attack_remaining = maxf(0.0, boss_walk_attack_remaining - delta)
+		if boss_walk_attack_remaining > 0.0:
+			return
+		var pending_move := boss_walk_attack
+		boss_walk_attack = &""
+		if is_on_floor() and absf(ai_target.global_position.x - global_position.x) <= 1350.0:
+			_try_start_ai_attack(pending_move, boss_walk_attack_uses_reentry)
 		return
 	if register_as_player and not ai_target is PracticeTarget:
 		if _ai_try_defense() or ai_clock < ai_defense_recovery:
@@ -3558,7 +3754,7 @@ func _update_boss_ai(delta: float) -> void:
 			pool.push_front(&"primary_slash")
 		else:
 			pool.append(&"primary_slash")
-	if ai_ready_at.is_empty() and absf(dx) < 310.0:
+	if not boss_first_attack_after_chill and ai_ready_at.is_empty() and absf(dx) < 310.0:
 		pool.push_front(&"counterattack")
 		use_reentry = false
 	if ai_next != &"":
@@ -3566,26 +3762,50 @@ func _update_boss_ai(delta: float) -> void:
 		use_reentry = false
 		ai_next = &""
 	for move: StringName in pool:
+		if boss_first_attack_after_chill and move in [&"counter", &"counterattack"]:
+			continue
 		if focus < _focus_cost(move):
 			continue
 		if ai_clock < float(ai_ready_at.get(move, 0.0)):
 			continue
-		if dx != 0.0:
-			facing = signf(dx)
-		if move == &"throw_nail":
-			ai_nail_plan = randi_range(0, 2) if ai_phase_two else 0
-		if move == &"hyper_dash":
-			ai_single_pass = randf() < 0.45
-		if (use_reentry and move != &"throw_nail" and _start_air_reentry(move, ai_target.global_position)) or _perform_attack_request(move):
-			ai_ready_at[move] = ai_clock + float(AI_REPEAT_DELAY.get(move, 0.5))
-			ai_recovery = randf_range(0.14, 0.28) if use_reentry and after_departure.is_valid() else randf_range(0.45, 0.90)
-			if ai_phase_two and is_instance_valid(ai_opponent):
-				# Leave a punish window after heavy attacks and a short beat between lighter moves.
-				if move in [&"slam", &"large_wave", &"long_combo"]:
-					ai_recovery = randf_range(0.36, 0.52)
-				else:
-					ai_recovery = randf_range(0.12, 0.24)
+		if not register_as_player and move != &"dodge" and boss_walk_attack_warning > 0.0 and zemer_sprite.animation == ANIM_WALK:
+			boss_walk_attack = move
+			boss_walk_attack_uses_reentry = use_reentry
+			boss_walk_attack_remaining = boss_walk_attack_warning
+			velocity.x = 0.0
+			turn_in_progress = false
+			if dx != 0.0:
+				facing = signf(dx)
+			_play_locomotion()
+			_combat_cue(&"blade")
 			return
+		if _try_start_ai_attack(move, use_reentry):
+			return
+
+
+func _try_start_ai_attack(move: StringName, use_reentry: bool) -> bool:
+	var dx := ai_target.global_position.x - global_position.x
+	if dx != 0.0:
+		facing = signf(dx)
+	if move == &"throw_nail":
+		ai_nail_plan = randi_range(0, 2) if ai_phase_two else 0
+	if move == &"hyper_dash":
+		ai_single_pass = randf() < 0.45
+	var started := use_reentry and move != &"throw_nail" and _start_air_reentry(move, ai_target.global_position)
+	if not started and not _perform_attack_request(move):
+		return false
+	boss_first_attack_after_chill = false
+	ai_ready_at[move] = ai_clock + float(AI_REPEAT_DELAY.get(move, 0.5))
+	ai_recovery = randf_range(0.14, 0.28) if started else randf_range(0.45, 0.90)
+	if ai_phase_two and is_instance_valid(ai_opponent):
+		# Leave a punish window after heavy attacks and a short beat between lighter moves.
+		if move in [&"slam", &"large_wave", &"long_combo"]:
+			ai_recovery = randf_range(0.36, 0.52)
+		else:
+			ai_recovery = randf_range(0.12, 0.24)
+	if boss_cautious_after_knockout:
+		ai_recovery = maxf(ai_recovery, randf_range(0.55, 0.75))
+	return true
 
 
 func _select_lockon_enemy() -> void:
@@ -3648,7 +3868,7 @@ func _update_nail_kick_mouse_aim() -> void:
 
 
 func _start_airattack_after_landing(long_combo := false) -> void:
-	var damage := playable_landing_cut_damage if register_as_player else aerial_damage
+	var damage := (100 if rage_landed else playable_landing_cut_damage) if register_as_player else aerial_damage
 	_begin_action(MoveState.AIR_CUT_QUICK, ANIM_QUICK_AIRATTACK, long_combo_damage if long_combo else damage)
 	if long_combo:
 		long_combo_dive = true
@@ -3714,7 +3934,10 @@ func _check_nail_hitboxes(damage_amount: int) -> void:
 		for hit: Dictionary in get_world_2d().direct_space_state.intersect_shape(query, 64):
 			var other: Object = hit.get("collider") as Object
 			if other is Node:
-				_try_damage(other as Node, damage_amount, nail_hit_ids, true, false, flying_nail)
+				var earns_focus := register_as_player and not nail_returning and not nail_outbound_focus_earned
+				_try_damage(other as Node, damage_amount, nail_hit_ids, true, earns_focus, flying_nail)
+				if not is_instance_valid(flying_nail):
+					return
 
 
 func _is_airborne_for_shockwave() -> bool:
@@ -4211,15 +4434,88 @@ const WAVE_REENTRIES := [&"small_wave_ground", &"air_wave_landing", &"large_wave
 const WAVE_SPAWN_DISTANCE := 450.0
 const WAVE_RETREAT_DISTANCE := 180.0
 var pogo_bounced := false
+var pogo_enemy_centers: Dictionary[int, Vector2] = {}
+var pogo_previous_center := Vector2.ZERO
 var manual_air_diving := false
 var manual_wave_facing := 1.0
 
 func _manual_air_arrival(move: StringName, original_facing: float, travel: float) -> void:
-	var spawn := global_position + Vector2.UP * reentry_height
+	_lift_for_long_combo(reentry_height)
+	var spawn := global_position
 	var approach := -travel if move in WAVE_REENTRIES else travel
 	_arrive_for_reentry(move, ANIM_AIR_DESCENT, spawn, spawn.x + travel * reentry_height * 0.65, approach, true)
 	manual_wave_facing = original_facing
 	manual_air_diving = true
+
+func _start_playable_wave_dive(move: StringName, direction: float) -> bool:
+	if not _has_animation(ANIM_AIR_DESCENT):
+		return false
+	var aim := facing if is_zero_approx(direction) else direction
+	var next := &"large_wave" if move == &"large_wave_dive" else &"air_wave_landing"
+	var feet := global_position + Vector2.DOWN * (_nail_body_bottom_extent() - 8.0)
+	var floor_hit := _nail_followup_surface(feet, feet + Vector2.DOWN * 6000.0, true)
+	if floor_hit.is_empty():
+		return false
+	var floor_point: Vector2 = floor_hit["position"]
+	var lift := maxf(0.0, reentry_height - (floor_point.y - feet.y))
+	if lift > 1.0:
+		_depart_for_air_attack(_arrive_for_playable_wave_dive.bind(next, aim, lift), 1.6)
+	else:
+		_arrive_for_playable_wave_dive(next, aim, 0.0)
+	return true
+
+
+func _arrive_for_playable_wave_dive(next: StringName, aim: float, lift: float) -> void:
+	if lift > 0.0:
+		_lift_for_long_combo(lift)
+	var spawn := global_position
+	_arrive_for_reentry(next, ANIM_AIR_DESCENT, spawn, spawn.x - aim * reentry_height * 0.65, -aim, true)
+	manual_wave_facing = aim
+	manual_air_diving = true
+
+
+func _start_playable_air_cut_chase() -> bool:
+	if not _has_animation(ANIM_AIR_DESCENT) or not _has_animation(ANIM_QUICK_AIRATTACK):
+		return false
+	_begin_action(MoveState.AIR_CUT_CHASE, ANIM_AIR_DESCENT)
+	var nearest := _find_long_combo_air_target()
+	air_cut_target = nearest
+	air_cut_destination = get_global_mouse_position()
+	if is_instance_valid(nearest):
+		air_cut_destination = nearest.global_position
+	velocity = Vector2.ZERO
+	zemer_sprite.set_frame_and_progress(zemer_sprite.sprite_frames.get_frame_count(ANIM_AIR_DESCENT) - 1, 0.0)
+	zemer_sprite.pause()
+	return true
+
+
+func _update_playable_air_cut_chase(delta: float) -> void:
+	current_action_time += delta
+	if is_instance_valid(air_cut_target) and air_cut_target.get("dead") != true:
+		var hurtbox := _damage_shape(air_cut_target)
+		air_cut_destination = air_cut_target.global_position
+		if hurtbox != null and hurtbox.shape != null:
+			air_cut_destination = (hurtbox.global_transform * hurtbox.shape.get_rect()).get_center()
+	var offset := air_cut_destination - global_position
+	var direction := offset.normalized()
+	if not is_zero_approx(direction.x):
+		facing = signf(direction.x)
+		_apply_facing()
+	var distance := maxf(0.0, offset.length() - (62.0 if is_instance_valid(air_cut_target) else 4.0))
+	var travel := minf(nail_followup_travel_speed * delta, distance)
+	var collision := move_and_collide(direction * travel) if travel > 0.0 else null
+	if collision == null and travel < distance and current_action_time < 0.8:
+		return
+	_spawn_vanish_fog(false, nail_teleport_fog_time)
+	if is_instance_valid(air_cut_target) and offset.length() <= 180.0 and collision == null:
+		# Close the final few pixels through the flash, clamped by the terrain sweep.
+		# Stay on the near side so the landing cut still faces the target.
+		move_and_collide(direction * 18.0)
+	_begin_action(MoveState.AIR_CUT_ARRIVAL, ANIM_QUICK_AIRATTACK, playable_landing_cut_damage)
+	_set_scripted_hits([{"first": 1, "last": 2, "shape": descent_hitbox_name.to_lower()}])
+	_spawn_vanish_fog(true, nail_teleport_fog_time)
+	velocity = Vector2.ZERO
+
 
 var reentry_followup: StringName = &""
 var reentry_focus_paid := false
@@ -4271,6 +4567,8 @@ func _arrive_for_reentry(move: StringName, animation: StringName, spawn: Vector2
 	var speed := chained_kick_landing_down_speed
 	if register_as_player:
 		speed *= PLAYER_AIRATTACK_SPEED_MULTIPLIER if move == &"air_cut_landing" else PLAYER_REENTRY_DIVE_SPEED_MULTIPLIER
+		if move == &"rage_landing":
+			speed *= 1.55
 	reentry_dash_velocity = Vector2((landing_x - spawn.x) / reentry_height, 1.0) * speed
 	velocity = Vector2.ZERO
 
@@ -4485,8 +4783,11 @@ func _can_parry() -> bool:
 	return not dead and not _is_vanished() and state == MoveState.PARRY_WAIT and (register_as_player or zemer_sprite.frame >= 3) and (counter_holding or zemer_sprite.frame <= 8)
 
 
-func _confirm_parry(source: Node) -> void:
+func _confirm_parry(source: Node, focus_counter := false) -> void:
 	parry_guard_remaining = PARRY_GUARD_SECONDS
+	if focus_counter and is_instance_valid(source) and source.has_method(&"receive_dash_parry"):
+		if source.receive_dash_parry(playable_counter_damage, global_position):
+			parry_damage_source = source
 	parry_succeeded.emit(source)
 
 
@@ -4499,8 +4800,9 @@ func is_current_attack_parried_by(target: Node2D) -> bool:
 
 
 func _start_counter_retaliation(source: Node, strike := true) -> void:
-	_confirm_parry(source)
+	var focus_counter := strike and register_as_player and state == MoveState.PARRY_WAIT
 	_begin_action(MoveState.PARRY_COUNTER, ANIM_COUNTER, counter_damage, "" if register_as_player else "bigcut")
+	_confirm_parry(source, focus_counter)
 	if strike:
 		_set_scripted_hits([{"first": 11, "last": 13, "shape": "counter"}])
 	if register_as_player:
@@ -4511,6 +4813,8 @@ func _start_counter_retaliation(source: Node, strike := true) -> void:
 
 
 func try_parry_nail(nail_position: Vector2, sender: Node) -> bool:
+	if is_waiting_to_engage():
+		return try_parry_melee(nail_position, sender)
 	if not _can_parry():
 		return false
 	var toward_nail := signf(nail_position.x - global_position.x)
@@ -4538,11 +4842,26 @@ func _start_dodge() -> void:
 
 
 func _update_action_movement(delta: float) -> void:
+	if is_counter_knocked_out():
+		velocity.x = move_toward(velocity.x, 0.0, 1500.0 * delta)
+		boss_knockout_remaining = maxf(0.0, boss_knockout_remaining - delta)
+		if boss_knockout_remaining == 0.0:
+			_depart_for_air_attack(_return_from_counter_knockout)
+		return
 	if _is_boss_hyper_dash():
 		_update_boss_hyper_dash(delta)
 		return
-	if rage_landed and state == MoveState.AIR_CUT_QUICK:
-		velocity = Vector2.ZERO
+	if is_waiting_to_engage():
+		velocity.x = 0.0
+		return
+	if state == MoveState.AIR_CUT_CHASE:
+		_update_playable_air_cut_chase(delta)
+		return
+	if rage_finisher and state == MoveState.SLAM:
+		_update_rage_finisher_movement()
+		return
+	if (rage_landed and state == MoveState.AIR_CUT_QUICK) or state == MoveState.AIR_CUT_ARRIVAL:
+		velocity.x = 0.0
 		return
 	# These Godot clips split the original dash into wind-up and crossing poses.
 	match state:
@@ -4566,6 +4885,8 @@ func _update_action_movement(delta: float) -> void:
 				_end_action()
 				return
 		var launch_frame := 4 if manual_air_diving else kick_launch_frame
+		if manual_air_diving and reentry_followup in WAVE_REENTRIES:
+			launch_frame = zemer_sprite.sprite_frames.get_frame_count(ANIM_AIR_DESCENT) - 1
 		if zemer_sprite.animation == ANIM_AIR_DESCENT and reentry_followup in [&"air_cut_landing", &"rage_landing", &"long_combo_landing"]:
 			var last_frame := zemer_sprite.sprite_frames.get_frame_count(ANIM_AIR_DESCENT) - 1
 			if zemer_sprite.frame < last_frame:
@@ -4759,8 +5080,7 @@ func _update_action_movement(delta: float) -> void:
 			velocity.y = maxf(velocity.y, descent_minimum_down_speed * dive_scale)
 		elif state == MoveState.JUMP_STRIKE or state == MoveState.AERIAL:
 			# Both aerial moves keep their full dash speed until they land.
-			var travel_direction: float = -facing if state == MoveState.AERIAL else facing
-			velocity.x = travel_direction * aerial_strike_forward_speed
+			velocity.x = _aerial_travel_direction() * aerial_strike_forward_speed
 		else:
 			velocity.x = move_toward(velocity.x, facing * aerial_forward_speed * 0.20, aerial_forward_speed * delta * 2.0)
 		return
@@ -4829,8 +5149,7 @@ func _update_action_movement(delta: float) -> void:
 				else:
 					velocity.x = move_toward(velocity.x, 0.0, walk_speed * 4.0 * delta)
 		MoveState.AERIAL:
-			# Identical to I, except the entire dash goes backwards.
-			velocity.x = -facing * aerial_strike_forward_speed
+			velocity.x = _aerial_travel_direction() * aerial_strike_forward_speed
 		MoveState.JUMP_STRIKE:
 			# Continuous aggressive horizontal travel, from takeoff to landing.
 			velocity.x = facing * aerial_strike_forward_speed
@@ -4911,11 +5230,13 @@ func _set_scripted_hits(hit_data: Array[Dictionary]) -> void:
 
 
 func _on_zemer_frame_changed() -> void:
-	if dead:
+	if dead or is_counter_knocked_out():
 		_align_defeat_frame()
 		return
 	if boss_windup_remaining > 0.0 or _try_hold_boss_windup():
 		return
+	if is_waiting_to_engage() and zemer_sprite.animation == ANIM_CHILL:
+		_apply_facing()
 	if not register_as_player and state == MoveState.DASH_ANTIC:
 		if zemer_sprite.frame == 7:
 			_combat_cue(&"blade")
@@ -5063,7 +5384,7 @@ func _update_attack_frame() -> void:
 				next_window = 0
 		if next_window != active_window:
 			active_window = next_window
-			hit_this_window.clear()
+			hit_this_window = {}
 			_disable_all_attack_areas()
 			current_attack_area = null
 			if next_window >= 0:
@@ -5081,8 +5402,6 @@ func _update_attack_frame() -> void:
 					var effect_name: String = "aerialcut" if state == MoveState.AIR_KICK else "bigcut"
 					var visual_area: Area2D = attack_areas.get(effect_name) as Area2D
 					if slash_area != null and slash_hitboxes.has(hitbox_name):
-						var shape: CollisionShape2D = slash_hitboxes[hitbox_name] as CollisionShape2D
-						shape.set_deferred("disabled", false)
 						current_attack_area = slash_area
 						if visual_area != null and not (register_as_player and state == MoveState.PARRY_COUNTER) and state not in [MoveState.LONG_WAVE, MoveState.LONG_COMBO, MoveState.SPIN, MoveState.STANDING_COUNTER, MoveState.PRIMARY_SLASH, MoveState.AIR_DESCENT, MoveState.AIR_CUT_QUICK, MoveState.NAIL_AIRATTACK, MoveState.AIR_WAVE_DASH, MoveState.HYPER_DASH]:
 							# HYPER_DASH uses ONLY the already authored slash CollisionShape2D.
@@ -5116,20 +5435,19 @@ func _update_attack_frame() -> void:
 				_disable_all_attack_areas()
 				current_attack_area = null
 				if active_window >= 0 and slash_area != null and slash_hitboxes.has(percentage_slash_hitbox):
-					var shape: CollisionShape2D = slash_hitboxes[percentage_slash_hitbox] as CollisionShape2D
-					shape.set_deferred("disabled", false)
 					current_attack_area = slash_area
 			elif current_attack_area != null:
 				_set_area_enabled(current_attack_area, active_window >= 0)
 				if active_window >= 0:
 					_play_effect_animation(current_attack_area)
 
+	_sync_slash_shape(_active_slash_shape())
 	if not r_air_wave_fired and zemer_sprite.animation == ANIM_SHOCKWAVE and state in [MoveState.AIR_WAVE_DASH, MoveState.LONG_WAVE]:
 		var r_release: int = mini(maxi(0, r_air_wave_frame7_corrected),
 			maxi(0, zemer_sprite.sprite_frames.get_frame_count(ANIM_SHOCKWAVE) - 1))
 		if frame_index >= r_release:
 			r_air_wave_fired = true
-			_spawn_shockwave_variant("small", facing)
+			_spawn_shockwave_variant("rage" if register_as_player and rage_landed else "small", facing)
 	if state == MoveState.SHOCKWAVE and frame_index >= _active_small_wave_release_frame() and not shockwave_fired:
 		shockwave_fired = true
 		_spawn_shockwaves()
@@ -5141,14 +5459,16 @@ func _update_attack_frame() -> void:
 		# Midair slam impacts the physical ground; grounded slam releases on its frame.
 		var maximum_frame: int = maxi(0, zemer_sprite.sprite_frames.get_frame_count(zemer_sprite.animation) - 1)
 		var impact_frame: int = mini(slam_impact_frame, maximum_frame)
-		if (ground_slam_was_in_air and is_on_floor()) or (not ground_slam_was_in_air and frame_index >= impact_frame):
+		if (ground_slam_was_in_air and is_on_floor() and (not rage_finisher or not airborne_hovering)) or (not ground_slam_was_in_air and frame_index >= impact_frame):
 			slam_wave_fired = true
+			if rage_finisher:
+				zemer_sprite.play()
 			attack_guard_time = GROUND_STAB_GUARD_SECONDS if register_as_player else IMPACT_GUARD_SECONDS
 			if register_as_player or use_shared_ground_wave:
 				_attack_voice(true)
 				_combat_cue(&"land")
 				if register_as_player:
-					_spawn_playable_ground_waves()
+					_spawn_playable_ground_waves(rage_finisher)
 				else:
 					ground_stab_impact.emit(global_position)
 			else:
@@ -5161,19 +5481,45 @@ func _update_attack_frame() -> void:
 		_spawn_shockwaves()
 
 
+func _slash_shape_for_frame(fallback_hitbox: String, frame: int) -> CollisionShape2D:
+	if state in FRAME_FITTED_SLASH_STATES:
+		var key := "%sdmg%d" % [zemer_sprite.animation, frame]
+		var fitted := slash_hitboxes.get(key) as CollisionShape2D
+		if fitted != null:
+			return fitted
+	return slash_hitboxes.get(fallback_hitbox) as CollisionShape2D
+
+
+func _active_slash_shape() -> CollisionShape2D:
+	if slash_area == null or current_attack_area != slash_area or active_window < 0:
+		return null
+	var hitbox := percentage_slash_hitbox
+	if not scripted_hits.is_empty():
+		if active_window >= scripted_hits.size():
+			return null
+		hitbox = String(scripted_hits[active_window]["shape"])
+	return _slash_shape_for_frame(hitbox, zemer_sprite.frame)
+
+
+func _sync_slash_shape(shape: CollisionShape2D) -> void:
+	# Geometry changes within an existing hit window. Keep its hit IDs intact.
+	if enabled_slash_shape == shape:
+		return
+	if enabled_slash_shape != null:
+		enabled_slash_shape.set_deferred("disabled", true)
+	enabled_slash_shape = shape
+	if enabled_slash_shape != null:
+		enabled_slash_shape.set_deferred("disabled", false)
+
+
 func parry_strike_shapes() -> Array[CollisionShape2D]:
 	var shapes_to_check: Array[CollisionShape2D] = []
 	if current_attack_area == null or active_window < 0 or dead or _is_vanished():
 		return shapes_to_check
 	if current_attack_area == slash_area:
-		if not scripted_hits.is_empty():
-			if active_window >= 0 and active_window < scripted_hits.size():
-				var hitbox_name: String = String(scripted_hits[active_window]["shape"])
-				if slash_hitboxes.has(hitbox_name):
-					shapes_to_check.append(slash_hitboxes[hitbox_name] as CollisionShape2D)
-		elif percentage_slash_hitbox != "" and slash_hitboxes.has(percentage_slash_hitbox):
-			# Percentage-based attacks query only their selected slash shape.
-			shapes_to_check.append(slash_hitboxes[percentage_slash_hitbox] as CollisionShape2D)
+		var shape := _active_slash_shape()
+		if shape != null:
+			shapes_to_check.append(shape)
 	else:
 		for child: Node in current_attack_area.get_children():
 			if child is CollisionShape2D:
@@ -5182,6 +5528,10 @@ func parry_strike_shapes() -> Array[CollisionShape2D]:
 
 
 func draw_extra_combat_hitboxes(debug: Node2D) -> void:
+	if last_slash_gap != null and current_attack_area == slash_area and active_window >= 0:
+		var frames: Vector2i = last_slash_gap.get_meta(&"gap_frames")
+		if zemer_sprite.frame == frames.y:
+			debug.draw_collision(last_slash_gap, debug.ATTACK, true)
 	if is_instance_valid(flying_nail) and not nail_embedded:
 		debug.draw_area_shapes(flying_nail, debug.PROJECTILE)
 	for petal in active_slash_petals:
@@ -5199,7 +5549,7 @@ func try_weapon_clash(enemy_shapes: Array[CollisionShape2D], source: Node2D) -> 
 	if zemer_sprite.frame < hit_frames.x - 1 or zemer_sprite.frame > hit_frames.y:
 		return false
 	var shape_name := descent_hitbox_name.to_lower() if primary_combo_step < 0 else "attackcombo"
-	var blade := slash_hitboxes.get(shape_name) as CollisionShape2D
+	var blade := _slash_shape_for_frame(shape_name, maxi(hit_frames.x, zemer_sprite.frame))
 	if blade == null or blade.shape == null:
 		return false
 	for enemy_blade in enemy_shapes:
@@ -5257,9 +5607,15 @@ func _restore_clash_speed() -> void:
 		clash_pause_active = false
 
 
-func _update_attack_hits() -> void:
+func _update_attack_hits() -> bool:
+	if state == MoveState.POGO:
+		var generation := action_generation
+		_check_pogo_sweeps()
+		if generation != action_generation or dead:
+			return true
 	if current_attack_area == null or active_window < 0:
-		return
+		return false
+	var strike_generation := action_generation
 	var shapes_to_check := parry_strike_shapes()
 	var earns_focus := state in [MoveState.PRIMARY_SLASH, MoveState.POGO, MoveState.BASIC]
 	if register_as_player and state == MoveState.PRIMARY_SLASH and not clash_used:
@@ -5267,14 +5623,32 @@ func _update_attack_hits() -> void:
 			if enemy.has_method(&"parry_strike_shapes") and try_weapon_clash(enemy.parry_strike_shapes(), enemy):
 				break
 	elif not register_as_player and is_instance_valid(ai_opponent) and ai_opponent.has_method(&"try_weapon_clash"):
-		if ai_opponent.try_weapon_clash(shapes_to_check, self):
+		var parried: bool = ai_opponent.try_weapon_clash(shapes_to_check, self)
+		if strike_generation != action_generation or dead:
+			return true
+		if parried:
 			hit_this_window[ai_opponent.get_instance_id()] = true
 	# Dedicated attack Areas also detect hurtboxes through their overlap lists.
 	if current_attack_area != slash_area:
 		for body: Node2D in current_attack_area.get_overlapping_bodies():
 			_try_damage(body, current_damage, hit_this_window, true, earns_focus, current_attack_area)
+			if strike_generation != action_generation or dead:
+				return true
 		for another_area: Area2D in current_attack_area.get_overlapping_areas():
 			_try_damage(another_area, current_damage, hit_this_window, true, earns_focus, current_attack_area)
+			if strike_generation != action_generation or dead:
+				return true
+	var gap_shape: CollisionShape2D
+	if register_as_player and current_attack_area == slash_area and (state == MoveState.LONG_COMBO or state in FRAME_FITTED_SLASH_STATES):
+		var key := "%s:%d" % [zemer_sprite.animation, zemer_sprite.frame]
+		var candidate := slash_gap_shapes.get(key) as CollisionShape2D
+		if candidate != null:
+			var frames: Vector2i = candidate.get_meta(&"gap_frames")
+			# Resolve the sweep once, as the next damage pose begins.
+			if last_slash_damage_frame == frames.x:
+				gap_shape = candidate
+				last_slash_gap = candidate
+				shapes_to_check.push_front(gap_shape)
 	# Explicit shape checks let a one-frame strike hit before overlaps refresh.
 	for shape_node: CollisionShape2D in shapes_to_check:
 		if shape_node == null or shape_node.shape == null:
@@ -5289,15 +5663,79 @@ func _update_attack_hits() -> void:
 		for hit: Dictionary in get_world_2d().direct_space_state.intersect_shape(query, 64):
 			var other: Object = hit.get("collider") as Object
 			if other is Node:
-				_try_damage(other as Node, current_damage, hit_this_window, true, earns_focus, current_attack_area)
-	if state == MoveState.POGO and not pogo_bounced and not hit_this_window.is_empty() and not is_on_floor():
-		air_dash_used = false
-		double_jump_used = false
-		pogo_bounced = true
-		velocity.y = jump_velocity
+				var previous_hits := last_slash_damage_hits if shape_node == gap_shape else {}
+				_try_damage(other as Node, current_damage, hit_this_window, true, earns_focus, current_attack_area, previous_hits)
+				if strike_generation != action_generation or dead:
+					return true
+	if register_as_player and current_attack_area == slash_area:
+		last_slash_damage_frame = zemer_sprite.frame
+		last_slash_damage_hits = hit_this_window
+	return false
 
 
-func _try_damage(collider: Node, amount: int, hit_ids: Dictionary, from_overlap := false, earns_focus := false, attack_area: Area2D = null) -> void:
+func _check_pogo_sweeps() -> void:
+	var shape := slash_hitboxes.get("pogo") as CollisionShape2D
+	if not shape or not shape.shape:
+		return
+	var reach := (shape.global_transform * shape.shape.get_rect()).size * 0.5
+	var center := shape.global_position
+	var prior_center := pogo_previous_center
+	pogo_previous_center = center
+	var hit_active := active_window >= 0 and center.distance_to(prior_center) <= POGO_MAX_SWEEP_STEP
+	var mask := attack_collision_mask & ~slash_terrain_exclusion_mask
+	var generation := action_generation
+	for enemy: Node in get_tree().get_nodes_in_group(&"enemy"):
+		if enemy == self or not enemy is Node2D:
+			continue
+		var hurtbox := enemy.get_node_or_null("Hurtbox") as Area2D
+		var hit_shape := _damage_shape(enemy as Node2D)
+		if not hurtbox or not hurtbox.monitorable or (hurtbox.collision_layer & mask) == 0:
+			continue
+		if not hit_shape or not hit_shape.shape or hit_shape.disabled:
+			continue
+		var bounds := hit_shape.global_transform * hit_shape.shape.get_rect()
+		var enemy_center := bounds.get_center()
+		var id := enemy.get_instance_id()
+		var old_center: Vector2 = pogo_enemy_centers.get(id, enemy_center)
+		pogo_enemy_centers[id] = enemy_center
+		if not hit_active or hit_this_window.has(id) or old_center.distance_to(enemy_center) > POGO_MAX_SWEEP_STEP:
+			continue
+		var from := prior_center - old_center
+		var to := center - enemy_center
+		if from.distance_squared_to(to) < 1.0:
+			continue
+		if _pogo_crosses_hurtbox(from, to, bounds.size * 0.5, reach):
+			_try_damage(hurtbox, current_damage, hit_this_window, true, true, current_attack_area)
+			if generation != action_generation or dead:
+				return
+
+
+func _pogo_crosses_hurtbox(from: Vector2, to: Vector2, half_size: Vector2, reach: Vector2) -> bool:
+	# In relative space the hurtbox is stationary, even if both fighters are moving.
+	var normalized_half := half_size / reach
+	from /= reach
+	to /= reach
+	for x in [-1.0, 1.0]:
+		for y in [-1.0, 1.0]:
+			var corner := normalized_half * Vector2(x, y)
+			if Geometry2D.segment_intersects_circle(from, to, corner, 1.0) >= 0.0:
+				return true
+	# The straight sides between the rounded corners.
+	var wide_half := normalized_half + Vector2.RIGHT
+	var tall_half := normalized_half + Vector2.DOWN
+	for half: Vector2 in [wide_half, tall_half]:
+		var rect := Rect2(-half, half * 2.0)
+		if rect.has_point(from) or rect.has_point(to):
+			return true
+		var edge := rect.end
+		var sides := [rect.position, Vector2(edge.x, rect.position.y), edge, Vector2(rect.position.x, edge.y)]
+		for i in 4:
+			if Geometry2D.segment_intersects_segment(from, to, sides[i], sides[(i + 1) % 4]) != null:
+				return true
+	return false
+
+
+func _try_damage(collider: Node, amount: int, hit_ids: Dictionary, from_overlap := false, earns_focus := false, attack_area: Area2D = null, previous_hits: Dictionary = {}) -> void:
 	# Terrain overlaps are never damage targets. They cannot impart
 	# physics impulse through an Area2D, unlike the body collider.
 	if collider is TileMapLayer or collider.is_in_group(&"terrain"):
@@ -5307,12 +5745,14 @@ func _try_damage(collider: Node, amount: int, hit_ids: Dictionary, from_overlap 
 		return
 	if state == MoveState.PRIMARY_SLASH and clash_used and victim == clash_source:
 		return
+	if state == MoveState.PARRY_COUNTER and victim == parry_damage_source:
+		return
 	if from_overlap:
 		var hurtbox := victim.get_node_or_null("Hurtbox") as Area2D
 		if hurtbox != null and collider != hurtbox:
 			return
 	var key: int = victim.get_instance_id()
-	if hit_ids.has(key):
+	if hit_ids.has(key) or previous_hits.has(key):
 		return
 	hit_ids[key] = true
 	if attack_area != null:
@@ -5334,7 +5774,14 @@ func _try_damage(collider: Node, amount: int, hit_ids: Dictionary, from_overlap 
 		victim.call(&"tomar_dano", amount)
 		accepted = true
 	if accepted and register_as_player:
+		if state == MoveState.POGO and not pogo_bounced:
+			air_dash_used = false
+			double_jump_used = false
+			pogo_bounced = true
+			velocity.y = jump_velocity
 		if earns_focus:
+			if attack_area != null and attack_area == flying_nail:
+				nail_outbound_focus_earned = true
 			_change_focus(1)
 		elif from_overlap and amount >= 60 and is_instance_valid(victim):
 			var target_shape := _damage_shape(victim)
@@ -5405,41 +5852,36 @@ func _disable_all_attack_areas() -> void:
 	for entry: Variant in attack_areas.values():
 		if entry is Area2D:
 			_set_area_enabled(entry as Area2D, false)
-	for entry: Variant in slash_hitboxes.values():
-		if entry is CollisionShape2D:
-			(entry as CollisionShape2D).set_deferred("disabled", true)
+	_sync_slash_shape(null)
 
 
 func _petal_guard_active() -> bool:
 	return petal_guard_remaining > 0.0 and not dead
 
 
-func _activate_slash_petal_guard() -> void:
-	# Restore the V47 petal ART exactly: use the authored bigcut (hypercut
-	# fallback) AnimatedSprite2D, same scale/position/rotation/alpha layout.
-	# Only differences: 2x larger, independent contact hitboxes, 10s looping,
-	# and no normal attacks while active. NO orbiting substitute sprites.
+func _activate_slash_petal_guard() -> bool:
+	# Play the existing slash effects around Ze’mer while she moves and fights.
 	if not slash_petals_enabled or _petal_guard_active() or dead or state != MoveState.FREE:
-		return
+		return false
 	var visual_source: AnimatedSprite2D = null
 	var source_area: Area2D = attack_areas.get("bigcut") as Area2D
 	if source_area == null:
 		source_area = attack_areas.get("hypercut") as Area2D
 	if source_area == null:
 		push_warning("Ze'mer petal guard: no authored bigcut or hypercut art")
-		return
+		return false
 	for node: Node in source_area.get_children():
 		if node is AnimatedSprite2D:
 			visual_source = node as AnimatedSprite2D
 			break
 	if visual_source == null or visual_source.sprite_frames == null:
 		push_warning("Ze'mer petal guard: source lacks AnimatedSprite2D art")
-		return
+		return false
 	var animation_name: StringName = visual_source.animation
 	if not visual_source.sprite_frames.has_animation(animation_name):
 		var names: PackedStringArray = visual_source.sprite_frames.get_animation_names()
 		if names.is_empty():
-			return
+			return false
 		animation_name = StringName(names[0])
 	# Duplicate the original SpriteFrames, not its pixels or a new drawing.
 	# The duplicate loops independently for the entire duration.
@@ -5488,7 +5930,9 @@ func _activate_slash_petal_guard() -> void:
 		var hit_collision := CollisionShape2D.new()
 		hit_collision.shape = hit_shape
 		area.add_child(hit_collision)
-		active_slash_petals.append({"area": area, "sprite": petal, "theta": theta})
+		petal.set_frame_and_progress(index % looping_frames.get_frame_count(animation_name), 0.0)
+		active_slash_petals.append({"area": area, "sprite": petal})
+	return true
 
 
 func _petal_guard_hit(collider: Node) -> void:
@@ -5526,12 +5970,13 @@ func _update_slash_petals(delta: float) -> void:
 	if petal_guard_remaining <= 0.0:
 		_end_slash_petal_guard()
 		return
-	# Original petals remain at their V47 angular positions around Ze'mer,
-	# replaying the SAME authored sprite animation for the whole 10 seconds.
-	# No wandering orbit, no repeated vanish, no unrelated new slash sprites.
+	# The slashes follow her even while she moves or uses a different attack.
 	for entry: Dictionary in active_slash_petals:
 		var area: Area2D = entry.get("area") as Area2D
 		if not is_instance_valid(area):
+			continue
+		var slash: AnimatedSprite2D = entry.sprite
+		if slash.sprite_frames.get_frame_count(slash.animation) > 2 and slash.frame == 0:
 			continue
 		for body: Node2D in area.get_overlapping_bodies():
 			_petal_guard_hit(body)
@@ -5620,6 +6065,8 @@ func _apply_facing() -> void:
 			faces_right_by_default = turn_sprite_faces_right
 		ANIM_IDLE, ANIM_IDLE_ALT, ANIM_HEAL:
 			faces_right_by_default = idle_sprite_faces_right
+		ANIM_CHILL:
+			faces_right_by_default = idle_sprite_faces_right if zemer_sprite.frame == 0 else not idle_sprite_faces_right
 		ANIM_BASIC, &"mainattackvariation", &"mainattackvariation2", &"mainattackvariation3":
 			faces_right_by_default = combo_sprite_faces_right
 		ANIM_LONG_COMBO:
@@ -5630,6 +6077,9 @@ func _apply_facing() -> void:
 			faces_right_by_default = estocada_sprite_faces_right
 		ANIM_JUMP_STRIKE:
 			faces_right_by_default = aerial_strike_sprite_faces_right
+		ANIM_AERIAL:
+			if not register_as_player:
+				faces_right_by_default = false
 		ANIM_COUNTER:
 			faces_right_by_default = counter_sprite_faces_right
 		ANIM_DASH, ANIM_DASH_ANTIC:
@@ -5697,6 +6147,7 @@ func _apply_facing() -> void:
 	if state == MoveState.LONG_WAVE and zemer_sprite.animation == ANIM_AIR_DESCENT:
 		sprite_facing = -facing
 	zemer_sprite.flip_h = (sprite_facing < 0.0) if faces_right_by_default else (sprite_facing > 0.0)
+	_update_chill_alignment()
 	for area_name: String in attack_areas:
 		var area: Area2D = attack_areas[area_name] as Area2D
 		var original: Vector2 = original_effect_scales[area_name]
@@ -5707,6 +6158,8 @@ func _apply_facing() -> void:
 			area.scale.x = absf(original.x) * (-1.0 if flip else 1.0)
 	if slash_area != null:
 		var mirror_slashes: bool = (facing < 0.0) if slash_hitboxes_face_right else (facing > 0.0)
+		if state == MoveState.LONG_COMBO or state in FRAME_FITTED_SLASH_STATES:
+			mirror_slashes = zemer_sprite.flip_h
 		slash_area.scale.x = absf(slash_original_scale.x) * (-1.0 if mirror_slashes else 1.0)
 
 
@@ -5719,13 +6172,17 @@ func _spawn_shockwaves() -> void:
 var playable_ground_waves: Array[Dictionary] = []
 
 
-func _spawn_playable_ground_waves() -> void:
+func _spawn_playable_ground_waves(finisher := false) -> void:
 	var floor_y := (body_collision.global_transform * body_collision.shape.get_rect()).end.y
 	var cast_hits := {}
-	_hit_ground_stab_impact(Vector2(global_position.x, floor_y), cast_hits)
+	if not finisher:
+		_hit_ground_stab_impact(Vector2(global_position.x, floor_y), cast_hits)
 	for direction in [-1.0, 1.0]:
 		var wave := GroundWave.new()
 		wave.configure_zemer_stab(direction)
+		if finisher:
+			wave.heavy = true
+			wave.crest_width_multiplier *= 1.35
 		wave.top_level = true
 		wave.z_as_relative = false
 		wave.z_index = 1
@@ -5733,7 +6190,8 @@ func _spawn_playable_ground_waves() -> void:
 		wave.global_position = Vector2(global_position.x, floor_y)
 		var speed: float = direction * GroundWave.ZEMER_SPEED
 		GroundWave.track(wave, self, speed)
-		playable_ground_waves.append({"wave": wave, "speed": speed, "hits": cast_hits})
+		var hits := {} if finisher else cast_hits
+		playable_ground_waves.append({"wave": wave, "speed": speed, "hits": hits, "damage": 150 if finisher else slam_wave_damage})
 
 
 func _hit_ground_stab_impact(floor_point: Vector2, cast_hits: Dictionary) -> void:
@@ -5802,7 +6260,7 @@ func _update_playable_ground_waves(delta: float) -> void:
 					continue
 				var shape := _damage_shape(fighter)
 				if shape != null and not shape.disabled and shape.shape != null and wave.overlaps_player(shape.global_transform * shape.shape.get_rect()):
-					_try_damage(fighter, slam_wave_damage, entry.hits)
+					_try_damage(fighter, int(entry.damage), entry.hits)
 
 
 func _spawn_shockwave_variant(kind: String, direction_value: float) -> void:
@@ -5844,13 +6302,17 @@ func _spawn_shockwave_variant(kind: String, direction_value: float) -> void:
 	var speed_factor: float = maxf(1.0, shockwave_travel_speed_multiplier)
 	wave_speed *= speed_factor
 	lifetime *= maxf(1.0, shockwave_travel_multiplier) / speed_factor
-	var small_wave := kind in ["small", "m"]
+	if kind == "rage":
+		damage_amount = 80
+	elif register_as_player and kind == "small" and not quick_ground_wave:
+		damage_amount = 65
+	var small_wave := kind in ["small", "m", "rage"]
 	var wave := _make_shockwave_visual(scene_parent, direction_sign, length_factor, thickness_factor, kind == "large", small_wave)
 	if wave == null:
 		return
 	if kind == "large" and state == MoveState.LARGE_SHOCKWAVE:
 		attack_guard_time = IMPACT_GUARD_SECONDS
-	if not small_wave:
+	if not small_wave and (register_as_player or kind != "large"):
 		var ground_offset_y := 65.0 * absf(global_scale.y) if kind == "slam" else 0.0
 		var spawn_offset_x := (45.0 * direction_sign + 30.0 * facing) * absf(global_scale.x)
 		wave.global_position = global_position + Vector2(spawn_offset_x, ground_offset_y)
@@ -5858,7 +6320,8 @@ func _spawn_shockwave_variant(kind: String, direction_value: float) -> void:
 	wave.collision_layer = 0
 	wave.collision_mask = attack_collision_mask
 	_set_area_enabled(wave, true)
-	GroundWave.track(wave, self, direction_sign * wave_speed)
+	var initial_speed := wave_speed if register_as_player else GroundWave.travel_speed(wave_speed, 0.0)
+	GroundWave.track(wave, self, direction_sign * initial_speed)
 
 	traveling_shockwaves.append({
 		"node": wave,
@@ -5895,6 +6358,10 @@ func _make_shockwave_visual(parent_node: Node, direction: float, length_factor: 
 		launch_transform.origin = SMALL_WAVE_SPAWN_OFFSET
 		wave.global_transform = global_transform * mirror * launch_transform
 		wave.z_index = template.z_index + z_index if template.z_as_relative else template.z_index
+	elif clip_to_floor and not register_as_player:
+		_place_authored_boss_shockwave(wave, template, direction, Vector2(length_factor, thickness_factor))
+		wave.z_index = -20
+		_play_effect_animation(wave)
 	else:
 		var source_scale := template.global_scale.abs()
 		wave.scale = source_scale * Vector2(length_factor * signf(direction), thickness_factor)
@@ -5908,6 +6375,20 @@ func _make_shockwave_visual(parent_node: Node, direction: float, length_factor: 
 	return wave
 
 
+func _place_authored_boss_shockwave(wave: Area2D, template: Area2D, direction: float, size: Vector2) -> void:
+	var blade := wave.get_node("AnimatedSprite2D") as AnimatedSprite2D
+	var anchor := blade.position
+	var authored_direction := -1.0 if blade.flip_h else 1.0
+	var mirror := Transform2D(Vector2(signf(direction) * authored_direction, 0.0), Vector2.DOWN, Vector2.ZERO)
+	# Keep the drawn launch point fixed while scaling or reflecting the wave.
+	var placement := template.transform
+	placement.origin = placement * anchor
+	for child in wave.get_children():
+		if child is Node2D:
+			child.position -= anchor
+	wave.global_transform = global_transform * mirror * placement.scaled_local(size)
+
+
 func _update_shockwaves(delta: float) -> void:
 	for index: int in range(traveling_shockwaves.size() - 1, -1, -1):
 		var data: Dictionary = traveling_shockwaves[index]
@@ -5917,11 +6398,20 @@ func _update_shockwaves(delta: float) -> void:
 			continue
 		data["time"] = float(data["time"]) - delta
 		var speed_value: float = float(data["initial_speed"])
-		if String(data["kind"]) == "slam":
-			# Exponential speed-up rather than a constant-speed slide.
+		if not data.get("reflected", false):
 			var elapsed: float = float(data["lifetime"]) - maxf(0.0, float(data["time"]))
-			speed_value = minf(slam_wave_max_speed * e_wave_speed_multiplier * maxf(1.0, shockwave_travel_speed_multiplier), speed_value * pow(2.0, elapsed * slam_wave_exponential_acceleration))
-		wave.global_position.x += float(data["direction"]) * speed_value * delta
+			if not register_as_player:
+				speed_value = GroundWave.travel_speed(speed_value, elapsed - delta * 0.5)
+			if String(data["kind"]) == "rage":
+				speed_value *= lerpf(1.0, 1.5, smoothstep(0.0, 0.75, elapsed))
+			if String(data["kind"]) == "slam":
+				# Keep the stab's existing top speed and exponential ramp.
+				var acceleration_age := elapsed if register_as_player else maxf(0.0, elapsed - GroundWave.DEFAULT_ACCELERATION_TIME)
+				var top_speed := slam_wave_max_speed * e_wave_speed_multiplier * maxf(1.0, shockwave_travel_speed_multiplier)
+				speed_value = minf(top_speed, speed_value * pow(2.0, acceleration_age * slam_wave_exponential_acceleration))
+		var travel_speed := float(data["direction"]) * speed_value
+		wave.global_position.x += travel_speed * delta
+		wave.set_meta(&"wave_speed", travel_speed)
 		var hit_ids: Dictionary = data["hits"]
 		var wave_damage: int = int(data["damage"])
 		if data.get("reflected", false):
@@ -5957,12 +6447,16 @@ func _reflect_enemy_sprite_wave(wave: Area2D, data: Dictionary, speed: float) ->
 func _end_action() -> void:
 	boss_windup_remaining = 0.0
 	boss_windup_frame = -1
+	if register_as_player and rage_landed and state == MoveState.LONG_COMBO and long_combo_passes_left <= 1 and not dead:
+		_depart_for_air_attack(_arrive_for_rage_finisher)
+		return
 	if long_combo_dive and not dead:
 		long_combo_dive = false
 		_depart_for_air_attack(_arrive_for_long_combo_crossing.bind(true))
 		return
 	rage_antic_pending = false
 	rage_landed = false
+	rage_finisher = false
 	_clear_pogo_orb()
 	dash_vanish_buffered = false
 	var was_basic: bool = state == MoveState.BASIC
@@ -6046,7 +6540,7 @@ func _end_action() -> void:
 		if _perform_attack_request(&"long_combo"):
 			return
 	queued_long_combo = false
-	if vanish_mode_enabled and finished_state not in [MoveState.FREE, MoveState.PRIMARY_SLASH, MoveState.POGO, MoveState.AIR_REENTRY, MoveState.DASH_ANTIC, MoveState.PARRY_WAIT, MoveState.DISAPPEAR, MoveState.DODGE, MoveState.MOVEMENT_DASH, MoveState.DISAPPEAR_SPRITE]:
+	if vanish_mode_enabled and finished_state not in [MoveState.FREE, MoveState.PRIMARY_SLASH, MoveState.POGO, MoveState.AIR_REENTRY, MoveState.DASH_ANTIC, MoveState.PARRY_WAIT, MoveState.DISAPPEAR, MoveState.DODGE, MoveState.MOVEMENT_DASH, MoveState.DISAPPEAR_SPRITE, MoveState.BOSS_CHILL]:
 		if _start_manual_vanish():
 			return
 	_cancel_vanish_windup()
@@ -6054,9 +6548,13 @@ func _end_action() -> void:
 
 
 func _on_animation_finished() -> void:
-	if dead or state == MoveState.MOVEMENT_DASH:
+	if dead or state == MoveState.MOVEMENT_DASH or is_counter_knocked_out():
 		return
 	if state == MoveState.FREE and zemer_sprite.animation == ANIM_FALLING:
+		return
+	if is_waiting_to_engage():
+		boss_first_attack_after_chill = true
+		_end_action()
 		return
 	if state == MoveState.HEAL:
 		_end_heal()
@@ -6082,7 +6580,8 @@ func _on_animation_finished() -> void:
 		if zemer_sprite.animation == ANIM_AIR_DESCENT:
 			return
 		_update_attack_frame()
-		_update_attack_hits()
+		if _update_attack_hits():
+			return
 		if rage_landed:
 			_arrive_for_long_combo_crossing(true)
 		else:
@@ -6120,7 +6619,8 @@ func _on_animation_finished() -> void:
 		return
 	if state == MoveState.NAIL_AIRATTACK:
 		_update_attack_frame()
-		_update_attack_hits()
+		if _update_attack_hits():
+			return
 		if not nail_ballistic_landed:
 			# Hold the final pose until the trajectory finishes. Do not
 			# deactivate the movement just because the fast art ran out.
@@ -6135,7 +6635,8 @@ func _on_animation_finished() -> void:
 		_update_attack_frame()
 	if state == MoveState.ESTOCADA:
 		_update_attack_frame()
-		_update_attack_hits()
+		if _update_attack_hits():
+			return
 		if _estocada_effect_pending():
 			estocada_finished_waiting = true
 			zemer_sprite.pause()
@@ -6146,12 +6647,14 @@ func _on_animation_finished() -> void:
 	if state == MoveState.HYPERCUT:
 		# Resolve a hit on the final frame before returning to locomotion.
 		_update_attack_frame()
-		_update_attack_hits()
+		if _update_attack_hits():
+			return
 		_end_action()
 		return
 	if state == MoveState.AIR_DESCENT or state == MoveState.AIR_CUT_QUICK:
 		_update_attack_frame()
-		_update_attack_hits()
+		if _update_attack_hits():
+			return
 		if rage_landed and state == MoveState.AIR_CUT_QUICK:
 			_start_long_combo_wave()
 			return
@@ -6172,7 +6675,8 @@ func _on_animation_finished() -> void:
 	if state == MoveState.DASH:
 		# The second hit at frame 12 must land BEFORE transitioning.
 		_update_attack_frame()
-		_update_attack_hits()
+		if _update_attack_hits():
+			return
 		if combo_next_attack != &"":
 			_end_action()
 		elif ai_phase_two and is_instance_valid(ai_opponent):
@@ -6206,7 +6710,8 @@ func _on_animation_finished() -> void:
 		# M holds kick frame 7 to ground, B goes into airattack,
 		# nail-retrieval mode 3 holds frame 7 WHILE CHASING THE ENEMY.
 		_update_attack_frame()
-		_update_attack_hits()
+		if _update_attack_hits():
+			return
 		if kick_chain_mode == 1:
 			_hold_kick_on_last_frame()
 		elif kick_chain_mode == 3:
@@ -6218,7 +6723,8 @@ func _on_animation_finished() -> void:
 		# Last-frame hit can be missed if animation_finished fires this tick.
 		if state == MoveState.AIR_KICK and zemer_sprite.frame >= kick_hit_frame and active_window < 0:
 			_update_attack_frame()
-			_update_attack_hits()
+			if _update_attack_hits():
+				return
 		aerial_waiting_for_landing = true
 		active_window = -1
 		current_attack_area = null
@@ -6226,10 +6732,12 @@ func _on_animation_finished() -> void:
 		return
 	if state == MoveState.AIR_KICK and zemer_sprite.frame >= kick_hit_frame and active_window < 0:
 		_update_attack_frame()
-		_update_attack_hits()
+		if _update_attack_hits():
+			return
 	if state == MoveState.DASH and zemer_sprite.frame >= 12 and active_window < 1:
 		_update_attack_frame()
-		_update_attack_hits()
+		if _update_attack_hits():
+			return
 	if state == MoveState.AIR_KICK:
 		if is_on_floor():
 			_finish_air_kick()
@@ -6277,8 +6785,65 @@ func _arrive_for_wave_above_self(move: StringName, height: float) -> void:
 	_arrive_for_reentry(move, ANIM_AIR_DESCENT, spawn, landing_x, approach)
 
 
+func is_waiting_to_engage() -> bool:
+	return state == MoveState.BOSS_CHILL
+
+
+func is_counter_knocked_out() -> bool:
+	return state == MoveState.BOSS_COUNTER_KNOCKOUT
+
+
+func receive_dash_parry(amount: int, from_position: Vector2) -> bool:
+	if register_as_player or not ai_enabled or dead or amount <= 0:
+		return false
+	if active_window < 0 or (state != MoveState.DASH and not _is_boss_hyper_dash()):
+		return false
+	var away := signf(global_position.x - from_position.x)
+	if is_zero_approx(away):
+		away = -facing
+	var was_phase_two := ai_phase_two
+	_apply_damage(amount, from_position)
+	if not dead and was_phase_two == ai_phase_two:
+		start_counter_knockout(away)
+	return true
+
+
+func start_counter_knockout(away: float) -> void:
+	if register_as_player or not ai_enabled or dead or is_counter_knocked_out():
+		return
+	_reveal_from_disappearance()
+	_begin_action(MoveState.BOSS_COUNTER_KNOCKOUT, _defeat_animation())
+	boss_knockout_remaining = 3.0
+	boss_knockout_provoked = false
+	ai_next = &""
+	combo_next_attack = &""
+	velocity = Vector2(away * 350.0, -220.0)
+	_align_defeat_frame()
+
+
+func _return_from_counter_knockout() -> void:
+	boss_cautious_after_knockout = not boss_knockout_provoked
+	zemer_sprite.offset = sprite_original_offset
+	if boss_knockout_provoked and _start_long_combo():
+		ai_ready_at[&"long_combo"] = ai_clock + float(AI_REPEAT_DELAY[&"long_combo"])
+		return
+	ai_recovery = maxf(ai_recovery, 0.65)
+	_reveal_from_disappearance()
+	_play_locomotion()
+
+
 func _is_attacking() -> bool:
 	return state not in [MoveState.FREE, MoveState.DODGE, MoveState.MOVEMENT_DASH, MoveState.PARRY_WAIT]
+
+
+func _update_chill_alignment() -> void:
+	if is_zero_approx(boss_chill_turn_offset):
+		return
+	var offset := 0.0
+	if is_waiting_to_engage() and zemer_sprite.animation == ANIM_CHILL and zemer_sprite.frame == 0:
+		# Register the mirrored opening pose to the turn's pivot before playback.
+		offset = boss_chill_turn_offset * (-1.0 if zemer_sprite.flip_h else 1.0)
+	zemer_sprite.position.x = sprite_original_x + offset
 
 
 func _process(delta: float) -> void:
@@ -6294,12 +6859,12 @@ func _process(delta: float) -> void:
 
 
 func _protected_attack_phase() -> bool:
-	if parry_guard_remaining > 0.0 or attack_guard_time > 0.0 or (rage_landed and state in [MoveState.AIR_CUT_QUICK, MoveState.LONG_WAVE, MoveState.LONG_COMBO, MoveState.DISAPPEAR]):
+	if parry_guard_remaining > 0.0 or attack_guard_time > 0.0 or rage_finisher or (rage_landed and state in [MoveState.AIR_CUT_QUICK, MoveState.LONG_WAVE, MoveState.LONG_COMBO, MoveState.DISAPPEAR]):
 		return true
 	match state:
 		MoveState.POGO:
 			var progress := _animation_progress()
-			return progress >= pogo_guard_start and progress <= POGO_HIT_START + 0.02
+			return progress >= pogo_guard_start and progress <= POGO_HIT_END
 		MoveState.AERIAL:
 			return not aerial_strike_launch_pending
 		MoveState.AERIAL_RETURN_TURN:
@@ -6312,11 +6877,16 @@ func _protected_attack_phase() -> bool:
 			return r_air_wave_fired or is_on_floor()
 		MoveState.AIR_DESCENT, MoveState.AIR_CUT_QUICK:
 			return is_on_floor() and not airborne_hovering
-		MoveState.NAIL_AIRATTACK:
+		MoveState.NAIL_AIRATTACK, MoveState.AIR_CUT_ARRIVAL:
 			return true
 		MoveState.DISAPPEAR:
 			return zemer_sprite.modulate.a <= 0.05
 	return false
+
+
+func body_contact_can_hurt() -> bool:
+	# Use the blade hitboxes while the boss is in her low dash poses.
+	return register_as_player or state not in [MoveState.BOSS_CHILL, MoveState.BOSS_COUNTER_KNOCKOUT, MoveState.DASH, MoveState.HYPER_DASH]
 
 
 func _update_enemy_contact() -> void:
@@ -6339,6 +6909,8 @@ func _update_enemy_contact() -> void:
 		var body := hit.get("collider") as PhysicsBody2D
 		var enemy := _resolve_enemy(body) if body != null else null
 		if enemy != null and not enemy is PracticeTarget and enemy.get("dead") != true:
+			if enemy.has_method(&"body_contact_can_hurt") and not enemy.body_contact_can_hurt():
+				continue
 			if enemy.has_method(&"is_current_attack_parried_by") and enemy.is_current_attack_parried_by(self):
 				continue
 			if register_as_player and enemy.has_method(&"parry_strike_shapes") and try_weapon_clash(enemy.parry_strike_shapes(), enemy):
@@ -6353,7 +6925,8 @@ func _update_enemy_contact() -> void:
 func _start_hurt_flash() -> void:
 	if zemer_sprite == null:
 		return
-	hurt_flash_original_color = zemer_sprite.self_modulate
+	if hurt_flash_remaining <= 0.0:
+		hurt_flash_original_color = zemer_sprite.self_modulate
 	hurt_flash_duration = maxf(0.01, invulnerability_time)
 	hurt_flash_remaining = hurt_flash_duration
 	zemer_sprite.self_modulate = Color(Color.BLACK, zemer_sprite.self_modulate.a)
@@ -6376,30 +6949,45 @@ func _update_hurt_flash(delta: float) -> void:
 
 
 func try_parry_melee(from_position: Vector2, source: Node) -> bool:
-	if parry_guard_remaining > 0.0 or _petal_guard_active() or not _can_parry():
+	var opening_counter := is_waiting_to_engage() and not dead
+	if parry_guard_remaining > 0.0 or not (opening_counter or _can_parry()):
 		return false
 	var toward_attack := signf(from_position.x - global_position.x)
-	if register_as_player and not is_zero_approx(toward_attack):
+	if (register_as_player or opening_counter) and not is_zero_approx(toward_attack):
 		facing = toward_attack
 	_start_counter_retaliation(source)
 	return true
 
 
 func take_damage(amount: int, from_position: Vector2 = Vector2.ZERO, damage_tag: String = "") -> bool:
-	if dead or amount <= 0 or parry_guard_remaining > 0.0 or _petal_guard_active() or _is_vanished():
+	if dead or amount <= 0 or parry_guard_remaining > 0.0 or _is_vanished():
 		return false
 	if register_as_player:
 		if _protected_attack_phase():
 			return false
 	elif state == MoveState.DISAPPEAR or manual_vanish_wait or (_is_attacking() and damage_tag in ["contact", "hegemol_shockwave"]):
 		return false
+	if is_counter_knocked_out() and damage_tag != "contact":
+		boss_knockout_provoked = true
 	if try_parry_melee(from_position, get_tree().current_scene):
 		return false
 	if invulnerability_time > 0.0 or state == MoveState.MOVEMENT_DASH:
 		return false
+	if register_as_player and state == MoveState.HYPERCUT and not hypercut_hit_started:
+		combo_next_attack = &""
+		queued_long_combo = false
+		_begin_action(MoveState.FREE, ANIM_IDLE)
+		amount *= 2
+	return _apply_damage(amount, from_position)
 
+
+func _apply_damage(amount: int, from_position: Vector2) -> bool:
 	if state == MoveState.HEAL:
 		_end_heal()
+	if register_as_player and state == MoveState.DASH_ANTIC and rage_antic_pending:
+		combo_next_attack = &""
+		queued_long_combo = false
+		_end_action()
 	health = maxi(0, health - amount)
 	health_changed.emit(health, max_health)
 	invulnerability_time = maxf(0.01, damage_invulnerability)
@@ -6415,7 +7003,7 @@ func take_damage(amount: int, from_position: Vector2 = Vector2.ZERO, damage_tag:
 		_disable_all_attack_areas()
 		_play_defeat(from_position)
 		died.emit()
-	else:
+	elif not is_counter_knocked_out():
 		var knock: float = signf(global_position.x - from_position.x)
 		if knock != 0.0:
 			velocity.x = knock * walk_speed * 0.75
@@ -6436,11 +7024,7 @@ func _play_defeat(source: Vector2) -> void:
 	if is_zero_approx(away):
 		away = -facing
 	velocity = Vector2(away * walk_speed, -walk_speed * 0.7)
-	var clip := ANIM_DODGE
-	for candidate: StringName in [&"knockoff", &"knock_off", &"ZKnocked"]:
-		if _has_animation(candidate):
-			clip = candidate
-			break
+	var clip := _defeat_animation()
 	if not _has_animation(clip):
 		return
 	var frames := zemer_sprite.sprite_frames
@@ -6453,6 +7037,13 @@ func _play_defeat(source: Vector2) -> void:
 		# Turn the dodge poses into a fall and leave the final pose down.
 		create_tween().tween_property(zemer_sprite, "rotation", away * PI * 0.45,
 			float(frames.get_frame_count(clip)) / 12.0)
+
+
+func _defeat_animation() -> StringName:
+	for candidate: StringName in [&"knockoff", &"knock_off", &"ZKnocked"]:
+		if _has_animation(candidate):
+			return candidate
+	return ANIM_DODGE
 
 
 func _align_defeat_frame() -> void:

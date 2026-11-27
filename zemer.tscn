@@ -38,6 +38,7 @@
 [ext_resource type="Texture2D" uid="uid://rn2q4e8wu4db" path="res://zemer/fix/Zemer/NewSprites/zemer_throwing_nail_body_.png" id="25_t6jn2"]
 [ext_resource type="Texture2D" uid="uid://df17goq0bueg6" path="res://zemer/Zemer/Zemer/new_slam_sprites/zemer newstab.0005.png" id="26_5b463"]
 [ext_resource type="Texture2D" uid="uid://dn1880wx51byu" path="res://zemer/Zemer/Zemer/new_slam_sprites/zemer newstab.0006.png" id="27_4c4to"]
+[ext_resource type="Texture2D" uid="uid://ovbe747gf516" path="res://zemer/fix/Zemer/NewSprites/Zemer_en_garde_.png" id="28_1loye"]
 [ext_resource type="Texture2D" uid="uid://b5216sfumhmph" path="res://zemer/Zemer/Zemer/new_slam_sprites/zemer newstab.0007.png" id="28_op54o"]
 [ext_resource type="Texture2D" uid="uid://b1qq3ithuygv8" path="res://zemer/Zemer/Zemer/new_slam_sprites/zemer newstab.0008.png" id="29_7xeg8"]
 [ext_resource type="Texture2D" uid="uid://1n185okesa4d" path="res://zemer/Zemer/Zemer/new_slam_sprites/zemer newstab.0009.png" id="30_5x2r8"]
@@ -367,6 +368,78 @@ region = Rect2(1942, 2064, 971, 688)
 [sub_resource type="AtlasTexture" id="AtlasTexture_7og8h"]
 atlas = ExtResource("2_3wy0j")
 region = Rect2(2913, 2064, 971, 688)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_qgh8s"]
+atlas = ExtResource("28_1loye")
+region = Rect2(1332, 0, 666, 790)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_623pd"]
+atlas = ExtResource("28_1loye")
+region = Rect2(1998, 0, 666, 790)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_5j86n"]
+atlas = ExtResource("28_1loye")
+region = Rect2(2664, 0, 666, 790)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_6rf6r"]
+atlas = ExtResource("28_1loye")
+region = Rect2(0, 790, 666, 790)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_m3n4s"]
+atlas = ExtResource("28_1loye")
+region = Rect2(666, 790, 666, 790)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_mwgp1"]
+atlas = ExtResource("28_1loye")
+region = Rect2(1332, 790, 666, 790)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_res78"]
+atlas = ExtResource("28_1loye")
+region = Rect2(1998, 790, 666, 790)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_lewmj"]
+atlas = ExtResource("28_1loye")
+region = Rect2(2664, 790, 666, 790)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ie3ah"]
+atlas = ExtResource("28_1loye")
+region = Rect2(0, 1580, 666, 790)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_04svo"]
+atlas = ExtResource("28_1loye")
+region = Rect2(666, 1580, 666, 790)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_lery1"]
+atlas = ExtResource("28_1loye")
+region = Rect2(1332, 1580, 666, 790)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_24n1c"]
+atlas = ExtResource("28_1loye")
+region = Rect2(1998, 1580, 666, 790)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_wujvt"]
+atlas = ExtResource("28_1loye")
+region = Rect2(2664, 1580, 666, 790)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ttfqa"]
+atlas = ExtResource("28_1loye")
+region = Rect2(0, 2370, 666, 790)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_dwmsh"]
+atlas = ExtResource("28_1loye")
+region = Rect2(666, 2370, 666, 790)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_0bi81"]
+atlas = ExtResource("28_1loye")
+region = Rect2(1332, 2370, 666, 790)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ebei6"]
+atlas = ExtResource("28_1loye")
+region = Rect2(1998, 2370, 666, 790)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_odwis"]
+atlas = ExtResource("28_1loye")
+region = Rect2(2664, 2370, 666, 790)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_42abx"]
 atlas = ExtResource("9_7og8h")
@@ -1929,6 +2002,65 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
+"texture": SubResource("AtlasTexture_qgh8s")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_623pd")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_5j86n")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_6rf6r")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_m3n4s")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_mwgp1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_res78")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_lewmj")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ie3ah")
+}, {
+"duration": 2.0,
+"texture": SubResource("AtlasTexture_04svo")
+}, {
+"duration": 2.0,
+"texture": SubResource("AtlasTexture_lery1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_24n1c")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_wujvt")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ttfqa")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_dwmsh")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_0bi81")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ebei6")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_odwis")
+}],
+"loop": 0,
+"name": &"chill",
+"speed": 12.0
+}, {
+"frames": [{
+"duration": 1.0,
 "texture": SubResource("AtlasTexture_42abx")
 }, {
 "duration": 1.0,
@@ -2295,7 +2427,7 @@ animations = [{
 }],
 "loop": 0,
 "name": &"falling",
-"speed": 10.0
+"speed": 12.0
 }, {
 "frames": [{
 "duration": 1.0,
@@ -3132,6 +3264,165 @@ height = 1017.5251
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_4jdlq"]
 size = Vector2(1044, 278.26086)
 
+[sub_resource type="ConvexPolygonShape2D" id="ConvexPolygonShape2D_mainattackvariationgapdamages1"]
+points = PackedVector2Array(-514, -123, -459, -241, -295, -332, -186, -336, 455, 268, 418, 305, 186, 332, 18, 314, -391, 200, -450, 114, -509, 0)
+
+[sub_resource type="ConvexPolygonShape2D" id="ConvexPolygonShape2D_mainattackvariationgapdamages2"]
+points = PackedVector2Array(-159, 245, 50, 23, 195, 68, 268, 109, 455, 268, 445, 309, 295, 327, 186, 332, 18, 314)
+
+[sub_resource type="ConvexPolygonShape2D" id="ConvexPolygonShape2D_mainattackvariation2gapdamages1"]
+points = PackedVector2Array(-464, -91, -318, -227, -45, -314, 173, -323, 332, -277, 427, -195, 436, -91, 200, 314, 68, 359, -168, 355, -305, 300, -395, 191)
+
+[sub_resource type="ConvexPolygonShape2D" id="ConvexPolygonShape2D_mainattackvariation2gapdamages2"]
+points = PackedVector2Array(-464, -91, -318, -227, -45, -314, 173, -323, 332, -277, 427, -195, 436, -91, 332, 123, 282, 177)
+
+[sub_resource type="ConvexPolygonShape2D" id="ConvexPolygonShape2D_mainattackvariation3gapdamages1"]
+points = PackedVector2Array(-182, 241, 114, -68, 318, -123, 427, -123, 536, -64, 568, -5, 464, 282, 441, 300, 177, 332, -23, 314)
+
+[sub_resource type="ConvexPolygonShape2D" id="ConvexPolygonShape2D_mainattackvariation3gapdamages2"]
+points = PackedVector2Array(-514, -123, -395, -168, -200, -205, 105, -200, 427, -123, 536, -64, 568, -5, 514, 91, 400, 177, 182, 255)
+
+[sub_resource type="ConvexPolygonShape2D" id="ConvexPolygonShape2D_mainattackvariation3gapdamages3"]
+points = PackedVector2Array(-564, 27, -514, -123, -395, -168, -200, -205, 105, -200, 264, -159, 327, -123, -164, 145, -418, 255, -505, 177, -555, 105)
+
+[sub_resource type="ConvexPolygonShape2D" id="ConvexPolygonShape2D_mainattackvariation3gapdamages4"]
+points = PackedVector2Array(-564, 27, -514, -59, -318, -173, 159, 68, 418, 291, 395, 314, 227, 327, 59, 309, -418, 255, -505, 177, -555, 105)
+
+[sub_resource type="ConvexPolygonShape2D" id="ConvexPolygonShape2D_combolonggapdamages1"]
+points = PackedVector2Array(-345, -108, -329, -216, -266, -232, -66, -250, 0, -242, 313, 311, -229, 355, -266, 308, -287, 203)
+
+[sub_resource type="ConvexPolygonShape2D" id="ConvexPolygonShape2D_combolonggapdamages2"]
+points = PackedVector2Array(-287, 37, -211, -105, -66, -250, 0, -242, 518, 37, 466, 100, 358, 192, 197, 268, 32, 332, -68, 361, -229, 355, -266, 308, -287, 203)
+
+[sub_resource type="ConvexPolygonShape2D" id="ConvexPolygonShape2D_combolonggapdamages3"]
+points = PackedVector2Array(-461, 242, -439, 168, -400, 108, -316, 79, 276, 3, 518, 37, 418, 276, 318, 318, 161, 355, -200, 379, -355, 321)
+
+[sub_resource type="ConvexPolygonShape2D" id="ConvexPolygonShape2D_combolonggapdamages4"]
+points = PackedVector2Array(-461, 242, -439, 168, -400, 108, -108, -68, 47, -55, 237, -18, 416, 61, 492, 129, 524, 187, 495, 237, 418, 276, 318, 318, 161, 355, -200, 379, -355, 321)
+
+[sub_resource type="ConvexPolygonShape2D" id="ConvexPolygonShape2D_airattackgapdamages1"]
+points = PackedVector2Array(-332, 150, -327, 55, -273, -27, 491, 41, 500, 118, 509, 277, 427, 305, 73, 309, -164, 273, -286, 223)
+
+[sub_resource type="ConvexPolygonShape2D" id="ConvexPolygonShape2D_counterattackgapdamages1"]
+points = PackedVector2Array(-473, 73, -468, -55, -427, -200, -336, -373, 327, -327, 386, -295, 86, 341, -45, 395, -191, 409, -282, 373, -382, 291, -441, 186)
+
+[sub_resource type="ConvexPolygonShape2D" id="ConvexPolygonShape2D_spinattackgapdamages1"]
+points = PackedVector2Array(-491, -64, -359, -191, -109, -295, 136, -327, 327, -286, 409, -214, 436, -127, 395, -36, 182, 323, 45, 364, -173, 341, -300, 282, -391, 191)
+
+[sub_resource type="ConvexPolygonShape2D" id="ConvexPolygonShape2D_spinattackgapdamages2"]
+points = PackedVector2Array(-564, 32, -514, -132, -386, -177, -195, -209, 18, -205, 214, -182, 314, -136, -64, 86, -182, 155, -414, 245, -491, 177, -550, 100)
+
+[sub_resource type="ConvexPolygonShape2D" id="ConvexPolygonShape2D_spinattackgapdamages3"]
+points = PackedVector2Array(-564, 32, -514, -132, -386, -177, -195, -209, 18, -205, 214, -182, 314, -136, -64, 86, -182, 155, -414, 245, -491, 177, -550, 100)
+
+[sub_resource type="ConvexPolygonShape2D" id="ConvexPolygonShape2D_spinattackgapdamages4"]
+points = PackedVector2Array(-564, 32, -514, -132, -386, -177, -195, -209, 18, -205, 214, -182, 314, -136, -64, 86, -182, 155, -414, 245, -491, 177, -550, 100)
+
+[sub_resource type="ConvexPolygonShape2D" id="ConvexPolygonShape2D_spinattackgapdamages5"]
+points = PackedVector2Array(-564, 32, -514, -132, -386, -177, -195, -209, 18, -205, 214, -182, 314, -136, -64, 86, -182, 155, -414, 245, -491, 177, -550, 100)
+
+[sub_resource type="ConvexPolygonShape2D" id="ConvexPolygonShape2D_combolongdmg5"]
+points = PackedVector2Array(-345, -108, -329, -216, -266, -232, 195, 139, 313, 311, 176, 274, -71, 163, -245, 18)
+
+[sub_resource type="ConvexPolygonShape2D" id="ConvexPolygonShape2D_combolongdmg7"]
+points = PackedVector2Array(-287, 37, -211, -105, -66, -250, 0, -242, 82, 182, -58, 271, -229, 355, -266, 308, -287, 203)
+
+[sub_resource type="ConvexPolygonShape2D" id="ConvexPolygonShape2D_combolongdmg8"]
+points = PackedVector2Array(-68, 361, 97, 39, 276, 3, 518, 37, 466, 100, 358, 192, 197, 268, 32, 332)
+
+[sub_resource type="ConvexPolygonShape2D" id="ConvexPolygonShape2D_combolongdmg10"]
+points = PackedVector2Array(-461, 242, -439, 168, -400, 108, -316, 79, 182, 182, 418, 276, 318, 318, 161, 355, -200, 379, -355, 321)
+
+[sub_resource type="ConvexPolygonShape2D" id="ConvexPolygonShape2D_combolongdmg11"]
+points = PackedVector2Array(-108, -68, 47, -55, 237, -18, 416, 61, 492, 129, 524, 187, 495, 237, 416, 274, 32, 53, -47, 5)
+
+[sub_resource type="ConvexPolygonShape2D" id="ConvexPolygonShape2D_mainattackvariationdmg2"]
+points = PackedVector2Array(-514, -123, -459, -241, -295, -332, -186, -336, -45, 36, -132, 109, -391, 200, -450, 114, -509, 0)
+
+[sub_resource type="ConvexPolygonShape2D" id="ConvexPolygonShape2D_mainattackvariationdmg3"]
+points = PackedVector2Array(-159, 245, 155, 77, 268, 109, 455, 268, 418, 305, 186, 332, 18, 314)
+
+[sub_resource type="ConvexPolygonShape2D" id="ConvexPolygonShape2D_mainattackvariationdmg4"]
+points = PackedVector2Array(14, 286, 50, 23, 195, 68, 445, 309, 295, 327, 100, 314)
+
+[sub_resource type="ConvexPolygonShape2D" id="ConvexPolygonShape2D_mainattackvariation2dmg3"]
+points = PackedVector2Array(-395, 191, -205, 118, -9, 77, 200, 314, 68, 359, -168, 355, -305, 300)
+
+[sub_resource type="ConvexPolygonShape2D" id="ConvexPolygonShape2D_mainattackvariation2dmg4"]
+points = PackedVector2Array(-464, -91, -318, -227, -45, -314, 173, -323, 332, -277, 427, -195, 436, -91, 345, 32)
+
+[sub_resource type="ConvexPolygonShape2D" id="ConvexPolygonShape2D_mainattackvariation2dmg5"]
+points = PackedVector2Array(45, -5, 355, 36, 332, 123, 282, 177, 200, 123)
+
+[sub_resource type="ConvexPolygonShape2D" id="ConvexPolygonShape2D_mainattackvariation3dmg1"]
+points = PackedVector2Array(-182, 241, 136, 68, 241, 105, 464, 282, 441, 300, 177, 332, -23, 314)
+
+[sub_resource type="ConvexPolygonShape2D" id="ConvexPolygonShape2D_mainattackvariation3dmg2"]
+points = PackedVector2Array(114, -68, 318, -123, 427, -123, 536, -64, 568, -5, 514, 91, 400, 177, 182, 255)
+
+[sub_resource type="ConvexPolygonShape2D" id="ConvexPolygonShape2D_mainattackvariation3dmg3"]
+points = PackedVector2Array(-514, -123, -395, -168, -200, -205, 105, -200, 264, -159, 327, -123, -209, -5, -359, -59)
+
+[sub_resource type="ConvexPolygonShape2D" id="ConvexPolygonShape2D_mainattackvariation3dmg4"]
+points = PackedVector2Array(-564, 27, -514, -59, -318, -173, -45, 73, -164, 145, -418, 255, -505, 177, -555, 105)
+
+[sub_resource type="ConvexPolygonShape2D" id="ConvexPolygonShape2D_mainattackvariation3dmg5"]
+points = PackedVector2Array(18, 18, 159, 68, 418, 291, 395, 314, 227, 327, 59, 309)
+
+[sub_resource type="ConvexPolygonShape2D" id="ConvexPolygonShape2D_airattackdmg1"]
+points = PackedVector2Array(-332, 150, -327, 55, -273, -27, 509, 277, 427, 305, 73, 309, -164, 273, -286, 223)
+
+[sub_resource type="ConvexPolygonShape2D" id="ConvexPolygonShape2D_airattackdmg2"]
+points = PackedVector2Array(95, 164, 218, 105, 491, 41, 500, 118, 473, 218, 441, 259, 164, 250)
+
+[sub_resource type="ConvexPolygonShape2D" id="ConvexPolygonShape2D_counterattackdmg1"]
+points = PackedVector2Array(-473, 73, -468, -55, -427, -200, -336, -373, -214, -309, -68, -214, -5, -150, 86, 341, -45, 395, -191, 409, -282, 373, -382, 291, -441, 186)
+
+[sub_resource type="ConvexPolygonShape2D" id="ConvexPolygonShape2D_counterattackdmg2"]
+points = PackedVector2Array(-9, -327, 182, -336, 327, -327, 386, -295, 345, -223, 200, -55, 105, -5)
+
+[sub_resource type="ConvexPolygonShape2D" id="ConvexPolygonShape2D_spinattackdmg3"]
+points = PackedVector2Array(-391, 191, -59, 73, -32, 100, 182, 323, 45, 364, -173, 341, -300, 282)
+
+[sub_resource type="ConvexPolygonShape2D" id="ConvexPolygonShape2D_spinattackdmg4"]
+points = PackedVector2Array(-491, -64, -359, -191, -109, -295, 136, -327, 327, -286, 409, -214, 436, -127, 395, -36, 336, 32)
+
+[sub_resource type="ConvexPolygonShape2D" id="ConvexPolygonShape2D_spinattackdmg8"]
+points = PackedVector2Array(-514, -95, -477, -241, -318, -336, -182, -350, -141, -327, -45, 45, -136, 91, -382, 200, -459, 118, -505, 14)
+
+[sub_resource type="ConvexPolygonShape2D" id="ConvexPolygonShape2D_spinattackdmg11"]
+points = PackedVector2Array(-514, -132, -386, -177, -195, -209, 18, -205, 214, -182, 314, -136, -205, -14, -359, -68)
+
+[sub_resource type="ConvexPolygonShape2D" id="ConvexPolygonShape2D_spinattackdmg12"]
+points = PackedVector2Array(-564, 32, -532, -55, -459, -123, -314, -173, -64, 86, -182, 155, -414, 245, -491, 177, -550, 100)
+
+[sub_resource type="ConvexPolygonShape2D" id="ConvexPolygonShape2D_spinattackdmg13"]
+points = PackedVector2Array(-564, 32, -532, -55, -459, -123, -314, -173, -64, 86, -182, 155, -414, 245, -491, 177, -550, 100)
+
+[sub_resource type="ConvexPolygonShape2D" id="ConvexPolygonShape2D_spinattackdmg15"]
+points = PackedVector2Array(-514, -132, -386, -177, -195, -209, 18, -205, 214, -182, 314, -136, -205, -14, -359, -68)
+
+[sub_resource type="ConvexPolygonShape2D" id="ConvexPolygonShape2D_spinattackdmg16"]
+points = PackedVector2Array(-564, 32, -532, -55, -459, -123, -314, -173, -64, 86, -182, 155, -414, 245, -491, 177, -550, 100)
+
+[sub_resource type="ConvexPolygonShape2D" id="ConvexPolygonShape2D_spinattackdmg17"]
+points = PackedVector2Array(-564, 32, -532, -55, -459, -123, -314, -173, -64, 86, -182, 155, -414, 245, -491, 177, -550, 100)
+
+[sub_resource type="ConvexPolygonShape2D" id="ConvexPolygonShape2D_spinattackdmg19"]
+points = PackedVector2Array(-514, -132, -386, -177, -195, -209, 18, -205, 214, -182, 314, -136, -205, -14, -359, -68)
+
+[sub_resource type="ConvexPolygonShape2D" id="ConvexPolygonShape2D_spinattackdmg20"]
+points = PackedVector2Array(-564, 32, -532, -55, -459, -123, -314, -173, -64, 86, -182, 155, -414, 245, -491, 177, -550, 100)
+
+[sub_resource type="ConvexPolygonShape2D" id="ConvexPolygonShape2D_spinattackdmg21"]
+points = PackedVector2Array(-564, 32, -532, -55, -459, -123, -314, -173, -64, 86, -182, 155, -414, 245, -491, 177, -550, 100)
+
+[sub_resource type="ConvexPolygonShape2D" id="ConvexPolygonShape2D_spinattackdmg23"]
+points = PackedVector2Array(-514, -132, -386, -177, -195, -209, 18, -205, 214, -182, 314, -136, -205, -14, -359, -68)
+
+[sub_resource type="ConvexPolygonShape2D" id="ConvexPolygonShape2D_spinattackdmg24"]
+points = PackedVector2Array(-564, 32, -532, -55, -459, -123, -314, -173, -64, 86, -182, 155, -414, 245, -491, 177, -550, 100)
+
 [sub_resource type="CircleShape2D" id="CircleShape2D_3o1bh"]
 radius = 451.13635
 
@@ -3464,9 +3755,7 @@ script = ExtResource("1_yioxn")
 
 [node name="zemer" type="AnimatedSprite2D" parent="." unique_id=1968299648]
 sprite_frames = SubResource("SpriteFrames_3o1bh")
-animation = &"hypercut"
-frame = 12
-frame_progress = 1.0
+animation = &"chill"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=2136018758]
 visible = false
@@ -3499,6 +3788,309 @@ visible = false
 position = Vector2(3, 113.043465)
 shape = SubResource("RectangleShape2D_4jdlq")
 metadata/_edit_lock_ = true
+
+[node name="mainattackvariationgapdamages1" type="CollisionShape2D" parent="zemerslashes" unique_id=1557658318]
+visible = false
+shape = SubResource("ConvexPolygonShape2D_mainattackvariationgapdamages1")
+disabled = true
+metadata/gap_animation = &"mainattackvariation"
+metadata/gap_frames = Vector2i(2, 3)
+
+[node name="mainattackvariationgapdamages2" type="CollisionShape2D" parent="zemerslashes" unique_id=62823732]
+visible = false
+shape = SubResource("ConvexPolygonShape2D_mainattackvariationgapdamages2")
+disabled = true
+metadata/gap_animation = &"mainattackvariation"
+metadata/gap_frames = Vector2i(3, 4)
+
+[node name="mainattackvariation2gapdamages1" type="CollisionShape2D" parent="zemerslashes" unique_id=1859299396]
+visible = false
+shape = SubResource("ConvexPolygonShape2D_mainattackvariation2gapdamages1")
+disabled = true
+metadata/gap_animation = &"mainattackvariation2"
+metadata/gap_frames = Vector2i(3, 4)
+
+[node name="mainattackvariation2gapdamages2" type="CollisionShape2D" parent="zemerslashes" unique_id=1586303102]
+visible = false
+shape = SubResource("ConvexPolygonShape2D_mainattackvariation2gapdamages2")
+disabled = true
+metadata/gap_animation = &"mainattackvariation2"
+metadata/gap_frames = Vector2i(4, 5)
+
+[node name="mainattackvariation3gapdamages1" type="CollisionShape2D" parent="zemerslashes" unique_id=1705717772]
+visible = false
+shape = SubResource("ConvexPolygonShape2D_mainattackvariation3gapdamages1")
+disabled = true
+metadata/gap_animation = &"mainattackvariation3"
+metadata/gap_frames = Vector2i(1, 2)
+
+[node name="mainattackvariation3gapdamages2" type="CollisionShape2D" parent="zemerslashes" unique_id=1404045727]
+visible = false
+shape = SubResource("ConvexPolygonShape2D_mainattackvariation3gapdamages2")
+disabled = true
+metadata/gap_animation = &"mainattackvariation3"
+metadata/gap_frames = Vector2i(2, 3)
+
+[node name="mainattackvariation3gapdamages3" type="CollisionShape2D" parent="zemerslashes" unique_id=501622617]
+visible = false
+shape = SubResource("ConvexPolygonShape2D_mainattackvariation3gapdamages3")
+disabled = true
+metadata/gap_animation = &"mainattackvariation3"
+metadata/gap_frames = Vector2i(3, 4)
+
+[node name="mainattackvariation3gapdamages4" type="CollisionShape2D" parent="zemerslashes" unique_id=1598478388]
+visible = false
+shape = SubResource("ConvexPolygonShape2D_mainattackvariation3gapdamages4")
+disabled = true
+metadata/gap_animation = &"mainattackvariation3"
+metadata/gap_frames = Vector2i(4, 5)
+
+[node name="combolonggapdamages1" type="CollisionShape2D" parent="zemerslashes" unique_id=1532375847]
+visible = false
+shape = SubResource("ConvexPolygonShape2D_combolonggapdamages1")
+disabled = true
+metadata/gap_animation = &"attackcombolong"
+metadata/gap_frames = Vector2i(5, 7)
+
+[node name="combolonggapdamages2" type="CollisionShape2D" parent="zemerslashes" unique_id=608151441]
+visible = false
+shape = SubResource("ConvexPolygonShape2D_combolonggapdamages2")
+disabled = true
+metadata/gap_animation = &"attackcombolong"
+metadata/gap_frames = Vector2i(7, 8)
+
+[node name="combolonggapdamages3" type="CollisionShape2D" parent="zemerslashes" unique_id=14006890]
+visible = false
+shape = SubResource("ConvexPolygonShape2D_combolonggapdamages3")
+disabled = true
+metadata/gap_animation = &"attackcombolong"
+metadata/gap_frames = Vector2i(8, 10)
+
+[node name="combolonggapdamages4" type="CollisionShape2D" parent="zemerslashes" unique_id=951718908]
+visible = false
+shape = SubResource("ConvexPolygonShape2D_combolonggapdamages4")
+disabled = true
+metadata/gap_animation = &"attackcombolong"
+metadata/gap_frames = Vector2i(10, 11)
+
+[node name="airattackgapdamages1" type="CollisionShape2D" parent="zemerslashes" unique_id=385034665]
+visible = false
+shape = SubResource("ConvexPolygonShape2D_airattackgapdamages1")
+disabled = true
+metadata/gap_animation = &"airattack"
+metadata/gap_frames = Vector2i(1, 2)
+
+[node name="counterattackgapdamages1" type="CollisionShape2D" parent="zemerslashes" unique_id=144248889]
+visible = false
+shape = SubResource("ConvexPolygonShape2D_counterattackgapdamages1")
+disabled = true
+metadata/gap_animation = &"counterattack"
+metadata/gap_frames = Vector2i(1, 2)
+
+[node name="spinattackgapdamages1" type="CollisionShape2D" parent="zemerslashes" unique_id=463453613]
+visible = false
+shape = SubResource("ConvexPolygonShape2D_spinattackgapdamages1")
+disabled = true
+metadata/gap_animation = &"spinattack"
+metadata/gap_frames = Vector2i(3, 4)
+
+[node name="spinattackgapdamages2" type="CollisionShape2D" parent="zemerslashes" unique_id=1463712007]
+visible = false
+shape = SubResource("ConvexPolygonShape2D_spinattackgapdamages2")
+disabled = true
+metadata/gap_animation = &"spinattack"
+metadata/gap_frames = Vector2i(11, 12)
+
+[node name="spinattackgapdamages3" type="CollisionShape2D" parent="zemerslashes" unique_id=1764641127]
+visible = false
+shape = SubResource("ConvexPolygonShape2D_spinattackgapdamages3")
+disabled = true
+metadata/gap_animation = &"spinattack"
+metadata/gap_frames = Vector2i(15, 16)
+
+[node name="spinattackgapdamages4" type="CollisionShape2D" parent="zemerslashes" unique_id=1324187177]
+visible = false
+shape = SubResource("ConvexPolygonShape2D_spinattackgapdamages4")
+disabled = true
+metadata/gap_animation = &"spinattack"
+metadata/gap_frames = Vector2i(19, 20)
+
+[node name="spinattackgapdamages5" type="CollisionShape2D" parent="zemerslashes" unique_id=206754125]
+visible = false
+shape = SubResource("ConvexPolygonShape2D_spinattackgapdamages5")
+disabled = true
+metadata/gap_animation = &"spinattack"
+metadata/gap_frames = Vector2i(23, 24)
+
+[node name="combolongdmg5" type="CollisionShape2D" parent="zemerslashes" unique_id=1406778295]
+visible = false
+shape = SubResource("ConvexPolygonShape2D_combolongdmg5")
+disabled = true
+
+[node name="combolongdmg7" type="CollisionShape2D" parent="zemerslashes" unique_id=1974262727]
+visible = false
+shape = SubResource("ConvexPolygonShape2D_combolongdmg7")
+disabled = true
+
+[node name="combolongdmg8" type="CollisionShape2D" parent="zemerslashes" unique_id=772782497]
+visible = false
+shape = SubResource("ConvexPolygonShape2D_combolongdmg8")
+disabled = true
+
+[node name="combolongdmg10" type="CollisionShape2D" parent="zemerslashes" unique_id=1895735025]
+visible = false
+shape = SubResource("ConvexPolygonShape2D_combolongdmg10")
+disabled = true
+
+[node name="combolongdmg11" type="CollisionShape2D" parent="zemerslashes" unique_id=923066385]
+visible = false
+shape = SubResource("ConvexPolygonShape2D_combolongdmg11")
+disabled = true
+
+[node name="mainattackvariationdmg2" type="CollisionShape2D" parent="zemerslashes" unique_id=1308320362]
+visible = false
+shape = SubResource("ConvexPolygonShape2D_mainattackvariationdmg2")
+disabled = true
+
+[node name="mainattackvariationdmg3" type="CollisionShape2D" parent="zemerslashes" unique_id=1133280808]
+visible = false
+shape = SubResource("ConvexPolygonShape2D_mainattackvariationdmg3")
+disabled = true
+
+[node name="mainattackvariationdmg4" type="CollisionShape2D" parent="zemerslashes" unique_id=1376860837]
+visible = false
+shape = SubResource("ConvexPolygonShape2D_mainattackvariationdmg4")
+disabled = true
+
+[node name="mainattackvariation2dmg3" type="CollisionShape2D" parent="zemerslashes" unique_id=676911662]
+visible = false
+shape = SubResource("ConvexPolygonShape2D_mainattackvariation2dmg3")
+disabled = true
+
+[node name="mainattackvariation2dmg4" type="CollisionShape2D" parent="zemerslashes" unique_id=721724968]
+visible = false
+shape = SubResource("ConvexPolygonShape2D_mainattackvariation2dmg4")
+disabled = true
+
+[node name="mainattackvariation2dmg5" type="CollisionShape2D" parent="zemerslashes" unique_id=594781326]
+visible = false
+shape = SubResource("ConvexPolygonShape2D_mainattackvariation2dmg5")
+disabled = true
+
+[node name="mainattackvariation3dmg1" type="CollisionShape2D" parent="zemerslashes" unique_id=1297692957]
+visible = false
+shape = SubResource("ConvexPolygonShape2D_mainattackvariation3dmg1")
+disabled = true
+
+[node name="mainattackvariation3dmg2" type="CollisionShape2D" parent="zemerslashes" unique_id=1455531821]
+visible = false
+shape = SubResource("ConvexPolygonShape2D_mainattackvariation3dmg2")
+disabled = true
+
+[node name="mainattackvariation3dmg3" type="CollisionShape2D" parent="zemerslashes" unique_id=868512281]
+visible = false
+shape = SubResource("ConvexPolygonShape2D_mainattackvariation3dmg3")
+disabled = true
+
+[node name="mainattackvariation3dmg4" type="CollisionShape2D" parent="zemerslashes" unique_id=1980040105]
+visible = false
+shape = SubResource("ConvexPolygonShape2D_mainattackvariation3dmg4")
+disabled = true
+
+[node name="mainattackvariation3dmg5" type="CollisionShape2D" parent="zemerslashes" unique_id=368798452]
+visible = false
+shape = SubResource("ConvexPolygonShape2D_mainattackvariation3dmg5")
+disabled = true
+
+[node name="airattackdmg1" type="CollisionShape2D" parent="zemerslashes" unique_id=1647267952]
+visible = false
+shape = SubResource("ConvexPolygonShape2D_airattackdmg1")
+disabled = true
+
+[node name="airattackdmg2" type="CollisionShape2D" parent="zemerslashes" unique_id=443311154]
+visible = false
+shape = SubResource("ConvexPolygonShape2D_airattackdmg2")
+disabled = true
+
+[node name="counterattackdmg1" type="CollisionShape2D" parent="zemerslashes" unique_id=174120843]
+visible = false
+shape = SubResource("ConvexPolygonShape2D_counterattackdmg1")
+disabled = true
+
+[node name="counterattackdmg2" type="CollisionShape2D" parent="zemerslashes" unique_id=762028062]
+visible = false
+shape = SubResource("ConvexPolygonShape2D_counterattackdmg2")
+disabled = true
+
+[node name="spinattackdmg3" type="CollisionShape2D" parent="zemerslashes" unique_id=325872027]
+visible = false
+shape = SubResource("ConvexPolygonShape2D_spinattackdmg3")
+disabled = true
+
+[node name="spinattackdmg4" type="CollisionShape2D" parent="zemerslashes" unique_id=1305501461]
+visible = false
+shape = SubResource("ConvexPolygonShape2D_spinattackdmg4")
+disabled = true
+
+[node name="spinattackdmg8" type="CollisionShape2D" parent="zemerslashes" unique_id=400939280]
+visible = false
+shape = SubResource("ConvexPolygonShape2D_spinattackdmg8")
+disabled = true
+
+[node name="spinattackdmg11" type="CollisionShape2D" parent="zemerslashes" unique_id=964081101]
+visible = false
+shape = SubResource("ConvexPolygonShape2D_spinattackdmg11")
+disabled = true
+
+[node name="spinattackdmg12" type="CollisionShape2D" parent="zemerslashes" unique_id=277306035]
+visible = false
+shape = SubResource("ConvexPolygonShape2D_spinattackdmg12")
+disabled = true
+
+[node name="spinattackdmg13" type="CollisionShape2D" parent="zemerslashes" unique_id=315473501]
+visible = false
+shape = SubResource("ConvexPolygonShape2D_spinattackdmg13")
+disabled = true
+
+[node name="spinattackdmg15" type="CollisionShape2D" parent="zemerslashes" unique_id=459696200]
+visible = false
+shape = SubResource("ConvexPolygonShape2D_spinattackdmg15")
+disabled = true
+
+[node name="spinattackdmg16" type="CollisionShape2D" parent="zemerslashes" unique_id=789326242]
+visible = false
+shape = SubResource("ConvexPolygonShape2D_spinattackdmg16")
+disabled = true
+
+[node name="spinattackdmg17" type="CollisionShape2D" parent="zemerslashes" unique_id=1986280530]
+visible = false
+shape = SubResource("ConvexPolygonShape2D_spinattackdmg17")
+disabled = true
+
+[node name="spinattackdmg19" type="CollisionShape2D" parent="zemerslashes" unique_id=137425005]
+visible = false
+shape = SubResource("ConvexPolygonShape2D_spinattackdmg19")
+disabled = true
+
+[node name="spinattackdmg20" type="CollisionShape2D" parent="zemerslashes" unique_id=346620505]
+visible = false
+shape = SubResource("ConvexPolygonShape2D_spinattackdmg20")
+disabled = true
+
+[node name="spinattackdmg21" type="CollisionShape2D" parent="zemerslashes" unique_id=1687270427]
+visible = false
+shape = SubResource("ConvexPolygonShape2D_spinattackdmg21")
+disabled = true
+
+[node name="spinattackdmg23" type="CollisionShape2D" parent="zemerslashes" unique_id=777077572]
+visible = false
+shape = SubResource("ConvexPolygonShape2D_spinattackdmg23")
+disabled = true
+
+[node name="spinattackdmg24" type="CollisionShape2D" parent="zemerslashes" unique_id=379013397]
+visible = false
+shape = SubResource("ConvexPolygonShape2D_spinattackdmg24")
+disabled = true
 
 [node name="counter" type="CollisionShape2D" parent="zemerslashes" unique_id=1202834211]
 visible = false

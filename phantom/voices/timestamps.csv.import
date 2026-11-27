@@ -1,0 +1,19 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://ca177g4l3k57u"
+
+[deps]
+
+files=["res://phantom/voices/timestamps.chapter.translation", "res://phantom/voices/timestamps.source.translation", "res://phantom/voices/timestamps.source.translation"]
+
+source_file="res://phantom/voices/timestamps.csv"
+dest_files=["res://phantom/voices/timestamps.chapter.translation", "res://phantom/voices/timestamps.source.translation", "res://phantom/voices/timestamps.source.translation"]
+
+[params]
+
+compress=1
+delimiter=0
+unescape_keys=false
+unescape_translations=true

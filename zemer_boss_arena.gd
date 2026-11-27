@@ -25,8 +25,6 @@ func _ready() -> void:
 	player_camera.limit_left = WEST_LIMIT
 	player_camera.limit_right = EAST_LIMIT
 	player_camera.make_current()
-	$City/CityMusic.set_battle_active(true)
-	$City/CityMusic.start_for(player)
 	boss.ground_stab_impact.connect(_spawn_ground_waves)
 	boss.health_changed.connect(_update_health.bind(boss_health))
 	boss.died.connect(_finish.bind(true))
@@ -47,6 +45,7 @@ func _spawn_ground_waves(origin: Vector2) -> void:
 	for direction in [-1.0, 1.0]:
 		var wave := GroundWave.new()
 		wave.configure_zemer_stab(direction)
+		wave.acceleration_time = GroundWave.DEFAULT_ACCELERATION_TIME
 		wave.z_index = 1
 		add_child(wave)
 		wave.global_position = Vector2(origin.x, FLOOR_Y)
@@ -77,7 +76,10 @@ func _physics_process(delta: float) -> void:
 				continue
 		elif not entry.hit and wave.overlaps_player(player_bounds):
 			if player.try_reflect_shockwave(wave, entry.speed, boss):
+				if ended:
+					return
 				entry.reflected = true
+				wave.acceleration_time = GroundWave.ZEMER_ACCELERATION_TIME
 				entry.speed = GroundWave.reflected_speed(entry.speed)
 				entry.expires_at = maxf(GroundWave.ZEMER_LIFETIME, float(entry.age) + 2.5)
 			else:
@@ -94,7 +96,6 @@ func _finish(won: bool) -> void:
 	if ended:
 		return
 	ended = true
-	$City/CityMusic.set_battle_active(false)
 	for entry in waves:
 		entry.wave.queue_free()
 	waves.clear()

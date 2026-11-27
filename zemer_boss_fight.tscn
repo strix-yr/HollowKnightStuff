@@ -8,19 +8,16 @@
 [ext_resource type="Texture2D" uid="uid://fvgqfdptcej6" path="res://zemer/garden_art/white_flower_bank.png" id="bank"]
 [ext_resource type="Texture2D" uid="uid://u1xveyxkmtyr" path="res://zemer/garden_art/white_flower_bank_shaded.png" id="bank_fade"]
 [ext_resource type="Texture2D" uid="uid://b3yy3fx3njvh2" path="res://zemer/garden_art/white_flower_bank_low.png" id="bank_low"]
-[ext_resource type="AudioStream" uid="uid://bh4f73kxt40mv" path="res://city_of_tears/music/city_action.ogg" id="battle"]
 [ext_resource type="Texture2D" uid="uid://cewnefcn2yejp" path="res://zemer/garden_art/white_flower_carpet.png" id="carpet"]
 [ext_resource type="Texture2D" uid="uid://72e6114lbanj" path="res://zemer/garden_art/gg_traitor_flowers.png" id="flowers"]
 [ext_resource type="Texture2D" uid="uid://bdm66e4qd2gbk" path="res://zemer/garden_art/gg_traitor_flowers_small.png" id="flowers_small"]
 [ext_resource type="Texture2D" uid="uid://b6f015iu2sb4r" path="res://zemer/garden_art/garden_mist_bank.png" id="mist_bank"]
-[ext_resource type="Script" uid="uid://dit2cd2s4i5iy" path="res://city_of_tears/city_music.gd" id="music"]
 [ext_resource type="Texture2D" uid="uid://dpv08n8qcrhoh" path="res://zemer/garden_art/royal_plat_top.png" id="paving"]
 [ext_resource type="Texture2D" uid="uid://d2u2ueshne63d" path="res://zemer/petal-test.png" id="petal"]
 [ext_resource type="Texture2D" uid="uid://ujifshdn4j2u" path="res://zemer/garden_art/white_pillar_atlas.png" id="pillar_atlas"]
-[ext_resource type="AudioStream" uid="uid://d1y0ktmo3uq3f" path="res://city_of_tears/music/city_inside.ogg" id="theme"]
-[ext_resource type="AudioStream" uid="uid://b36o1hcrucd42" path="res://city_of_tears/music/city_outside.ogg" id="vocals"]
 [ext_resource type="Texture2D" uid="uid://cq3wqbh32fbat" path="res://zemer/garden_art/royal_garden_back_wall.png" id="wall"]
 [ext_resource type="PackedScene" uid="uid://bhhfcs8isw8s1" path="res://zemer.tscn" id="zemer"]
+[ext_resource type="PackedScene" path="res://zemer_boss.tscn" id="zemer_boss"]
 
 [sub_resource type="Shader" id="garden_sky"]
 code = "shader_type canvas_item;
@@ -118,15 +115,6 @@ collision_mask = 0
 
 [node name="WalkableSurface" type="CollisionPolygon2D" parent="City/CityGround" unique_id=1176073514 groups=["shockwave_floor"]]
 polygon = PackedVector2Array(-2675, 291, -720, 291, -720, 1500, -2675, 1500)
-
-[node name="CityMusic" type="Node2D" parent="City" unique_id=232953715]
-script = ExtResource("music")
-city_theme = ExtResource("theme")
-fountain_theme = ExtResource("vocals")
-battle_layer = ExtResource("battle")
-
-[node name="Player" type="AudioStreamPlayer" parent="City/CityMusic" unique_id=1840759440]
-volume_db = -7.0
 
 [node name="zemer" parent="City" unique_id=20814837 instance=ExtResource("zemer")]
 position = Vector2(-2075, 100)
@@ -956,19 +944,8 @@ visibility_rect = Rect2(-1050, -390, 2300, 760)
 process_material = SubResource("drift")
 metadata/_edit_lock_ = true
 
-[node name="Boss" parent="." unique_id=1754014858 groups=["boss", "enemy"] instance=ExtResource("zemer")]
-z_index = -10
+[node name="Boss" parent="." unique_id=1754014858 instance=ExtResource("zemer_boss")]
 position = Vector2(-1332.9999, 132)
-scale = Vector2(0.52, 0.52)
-collision_layer = 2
-controls_enabled = false
-register_as_player = false
-long_combo_opening_height = 550.0
-long_combo_dive_height = 430.0
-ai_enabled = true
-start_in_phase_two = true
-use_shared_ground_wave = true
-reentry_height = 400.0
 
 [node name="Limits" type="StaticBody2D" parent="." unique_id=353687149]
 collision_mask = 0

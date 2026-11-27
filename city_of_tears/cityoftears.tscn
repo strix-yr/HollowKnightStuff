@@ -1745,7 +1745,7 @@ stream = ExtResource("rain_ambience")
 volume_db = -8.0
 
 [node name="zemer" parent="." unique_id=789004458 instance=ExtResource("21_hp2n8")]
-position = Vector2(-19031, -3550)
+position = Vector2(-472, 161)
 
 [node name="SummitAscent" parent="." unique_id=907964082 instance=ExtResource("summit_ascent")]
 

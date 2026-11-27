@@ -1,1 +1,13 @@
-res://zemer.tscn
+res://phantom/controller.gd
+res://phantom/mist_drift.gdshader
+res://phantom/arena_camera.gd
+res://phantom/voices/timestamps.source.translation
+res://phantom_boss.tscn
+res://phantom_arena.tscn
+res://phantom/roar_wave.gdshader
+res://phantom/arena_mist.gd
+res://phantom/organ_pipe_cues.gd
+res://zemer_status_hud.gd
+res://zemer.gd
+res://phantom/distant_wall.gdshader
+res://phantom/idle_themes/idle_theme_cues.gd

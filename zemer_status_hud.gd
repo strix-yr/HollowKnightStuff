@@ -63,7 +63,7 @@ func show_low_health_mode(enabled: bool, bonus_percent: int) -> void:
 	elif bonus_percent > 0:
 		mode_notice = "Modo rápido +%d%%" % bonus_percent
 	else:
-		mode_notice = "Modo rápido a partir de 5 HP"
+		mode_notice = "Modo rápido a partir de 5 máscaras"
 	mode_notice_remaining = 1.6
 	set_process(true)
 	queue_redraw()
@@ -121,7 +121,6 @@ func _draw() -> void:
 	_draw_backdrop()
 	_draw_health()
 	draw_string(font, Vector2(24, 38), "HP", HORIZONTAL_ALIGNMENT_LEFT, -1, 17, MUTED_COLOR)
-	draw_string(font, Vector2(308, 38), str(health), HORIZONTAL_ALIGNMENT_LEFT, -1, 18, HEALTH_COLOR)
 	draw_string(font, Vector2(24, 77), "Focus", HORIZONTAL_ALIGNMENT_LEFT, -1, 17, MUTED_COLOR)
 	draw_string(font, Vector2(296, 77), "%d/%d" % [focus, max_focus], HORIZONTAL_ALIGNMENT_LEFT, -1, 17, FOCUS_COLOR)
 	for index in max_focus:

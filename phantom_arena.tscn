@@ -1,0 +1,1735 @@
+[gd_scene format=3 uid="uid://c2hcjw1rgtoum"]
+
+[ext_resource type="Texture2D" uid="uid://fmi6y2glua2t" path="res://phantom/organ/interior/organ_inner__0009_1.png" id="9_gfaqu"]
+[ext_resource type="Texture2D" uid="uid://c81u06cwko4af" path="res://phantom/organ/background/bg_organ.png" id="9_xa7mf"]
+[ext_resource type="Texture2D" uid="uid://b8cejgxy2fh1k" path="res://phantom/organ/instrument/phantom_organ_0009_1.png" id="11_s2ihq"]
+[ext_resource type="Texture2D" uid="uid://dru57bx07ddpk" path="res://phantom/organ/instrument/phantom_organ_0007_1.png" id="12_i2sa7"]
+[ext_resource type="Texture2D" uid="uid://bj0wixwg1x6uk" path="res://phantom/organ/instrument/phantom_organ_0006_1.png" id="13_rocnj"]
+[ext_resource type="Texture2D" uid="uid://dhisv2rcl1qmx" path="res://phantom/organ/exterior/Organ_outer__0012_balcony_side_plat.png" id="14_0vn3a"]
+[ext_resource type="Texture2D" uid="uid://chgr56oumtrgh" path="res://phantom/organ/instrument/phantom_organ_0008_1.png" id="16_8kmcv"]
+[ext_resource type="Texture2D" uid="uid://bkfsmjsfiqnrq" path="res://phantom/organ/instrument/phantom_organ_0002_1.png" id="17_i2sa7"]
+[ext_resource type="Texture2D" uid="uid://6gglr6pf3e1k" path="res://phantom/organ/instrument/phantom_organ_0011_1.png" id="18_rocnj"]
+[ext_resource type="Texture2D" uid="uid://dlxm65pkn62cs" path="res://phantom/organ/interior/organ_inner__0004_1.png" id="19_8kmcv"]
+[ext_resource type="Texture2D" uid="uid://daid2qssamppy" path="res://phantom/organ/exterior/Organ_outer__0002_pole_base.png" id="21_1jx17"]
+[ext_resource type="Texture2D" uid="uid://d2fp3tqrjq7sq" path="res://phantom/organ/exterior/organ_pole.png" id="22_e77ib"]
+[ext_resource type="Shader" uid="uid://56n0ulayhxet" path="res://phantom/distant_wall.gdshader" id="arena_depth"]
+[ext_resource type="Script" uid="uid://srtpaqn20l5y" path="res://phantom/arena_mist.gd" id="arena_mist"]
+[ext_resource type="Texture2D" uid="uid://cq2msw76qkacw" path="res://phantom/organ/instrument/phantom_organ_0012_1.png" id="base"]
+[ext_resource type="PackedScene" uid="uid://dpv7p103jil34" path="res://phantom_boss.tscn" id="boss"]
+[ext_resource type="AudioStream" uid="uid://ya6rkppq8uxc" path="res://phantom/boss_music.wav" id="boss_music"]
+[ext_resource type="Script" uid="uid://lgixik0yp8s2" path="res://phantom/arena_camera.gd" id="cam_script"]
+[ext_resource type="Shader" uid="uid://chsndckwguba" path="res://phantom/mist_drift.gdshader" id="drift"]
+[ext_resource type="Texture2D" uid="uid://tln57a7g0l8y" path="res://phantom/mist/dust_mist_texture.png" id="dust"]
+[ext_resource type="AudioStream" uid="uid://b4sep4aribynn" path="res://phantom/idle_themes/the_mist.mp3" id="idle_organ"]
+[ext_resource type="Texture2D" uid="uid://h268x18cpcl7" path="res://phantom/organ/instrument/phantom_organ_0010_1_organ_keys.png" id="keys"]
+[ext_resource type="Texture2D" uid="uid://drco6m2lvkfr" path="res://phantom/mist/dust_mist_texture_fg.png" id="mist"]
+[ext_resource type="Texture2D" uid="uid://cys52aaqbftyg" path="res://phantom/organ/instrument/phantom_organ_0010_1.png" id="organ_body"]
+[ext_resource type="PackedScene" uid="uid://bhhfcs8isw8s1" path="res://zemer.tscn" id="player"]
+[ext_resource type="Texture2D" uid="uid://btswsfhec0bm" path="res://phantom/organ/background/organ_back_metal_wall.png" id="wall"]
+
+[sub_resource type="ShaderMaterial" id="depth_wall"]
+shader = ExtResource("arena_depth")
+shader_parameter/shadow_depth = 1.0
+shader_parameter/shadow_pockets = 0.85
+shader_parameter/light_response = 0.55
+shader_parameter/bank_shadow_strength = 0.45
+shader_parameter/pipe_rim_strength = 0.0
+shader_parameter/layer = 0
+
+[sub_resource type="ShaderMaterial" id="distant_haze"]
+shader = ExtResource("drift")
+shader_parameter/local_plume = false
+shader_parameter/upper_haze = true
+shader_parameter/intro_column = false
+shader_parameter/jet_descending = false
+shader_parameter/plume_grey_scale = 1.0
+shader_parameter/jet_settle = 0.0
+shader_parameter/jet_floor_glow = 1.0
+shader_parameter/jet_core_opacity = 0.0
+shader_parameter/jet_surge = 1.2
+shader_parameter/jet_fill = 0.0
+shader_parameter/jet_roof_fade = 0.0
+shader_parameter/jet_roof_offset = 0.0
+shader_parameter/jet_scroll = 0.0
+shader_parameter/layer_seed = 0.71
+shader_parameter/fall_speed = 0.38
+shader_parameter/interactive_mist = false
+shader_parameter/arena_light_mix = 0.0
+shader_parameter/phase_breakup = 0.0
+shader_parameter/flow_bounds = Vector4(0, 0, 0, 0)
+
+[sub_resource type="ShaderMaterial" id="depth_frame"]
+shader = ExtResource("arena_depth")
+shader_parameter/shadow_depth = 0.0
+shader_parameter/shadow_pockets = 0.0
+shader_parameter/light_response = 1.0
+shader_parameter/bank_shadow_strength = 0.0
+shader_parameter/pipe_rim_strength = 0.0
+shader_parameter/layer = 2
+
+[sub_resource type="ShaderMaterial" id="mistmat"]
+shader = ExtResource("drift")
+shader_parameter/local_plume = false
+shader_parameter/upper_haze = false
+shader_parameter/intro_column = false
+shader_parameter/jet_descending = false
+shader_parameter/plume_grey_scale = 1.0
+shader_parameter/jet_settle = 0.0
+shader_parameter/jet_floor_glow = 1.0
+shader_parameter/jet_core_opacity = 0.0
+shader_parameter/jet_surge = 1.2
+shader_parameter/jet_fill = 0.0
+shader_parameter/jet_roof_fade = 0.0
+shader_parameter/jet_roof_offset = 0.0
+shader_parameter/jet_scroll = 0.0
+shader_parameter/layer_seed = 0.0
+shader_parameter/fall_speed = 1.0
+shader_parameter/interactive_mist = false
+shader_parameter/arena_light_mix = 0.0
+shader_parameter/phase_breakup = 0.0
+shader_parameter/flow_bounds = Vector4(0, 0, 0, 0)
+
+[sub_resource type="ShaderMaterial" id="upper_mist"]
+shader = ExtResource("drift")
+shader_parameter/local_plume = false
+shader_parameter/upper_haze = true
+shader_parameter/intro_column = false
+shader_parameter/jet_descending = false
+shader_parameter/plume_grey_scale = 1.0
+shader_parameter/jet_settle = 0.0
+shader_parameter/jet_floor_glow = 1.0
+shader_parameter/jet_core_opacity = 0.0
+shader_parameter/jet_surge = 1.2
+shader_parameter/jet_fill = 0.0
+shader_parameter/jet_roof_fade = 0.0
+shader_parameter/jet_roof_offset = 0.0
+shader_parameter/jet_scroll = 0.0
+shader_parameter/layer_seed = 0.0
+shader_parameter/fall_speed = 1.0
+shader_parameter/interactive_mist = false
+shader_parameter/arena_light_mix = 0.0
+shader_parameter/phase_breakup = 0.0
+shader_parameter/flow_bounds = Vector4(0, 0, 0, 0)
+
+[sub_resource type="ShaderMaterial" id="near_haze"]
+shader = ExtResource("drift")
+shader_parameter/local_plume = false
+shader_parameter/upper_haze = true
+shader_parameter/intro_column = false
+shader_parameter/jet_descending = false
+shader_parameter/plume_grey_scale = 1.0
+shader_parameter/jet_settle = 0.0
+shader_parameter/jet_floor_glow = 1.0
+shader_parameter/jet_core_opacity = 0.0
+shader_parameter/jet_surge = 1.2
+shader_parameter/jet_fill = 0.0
+shader_parameter/jet_roof_fade = 0.0
+shader_parameter/jet_roof_offset = 0.0
+shader_parameter/jet_scroll = 0.0
+shader_parameter/layer_seed = 2.4
+shader_parameter/fall_speed = 1.17
+shader_parameter/interactive_mist = false
+shader_parameter/arena_light_mix = 0.0
+shader_parameter/phase_breakup = 0.0
+shader_parameter/flow_bounds = Vector4(0, 0, 0, 0)
+
+[sub_resource type="ShaderMaterial" id="near_floor"]
+shader = ExtResource("drift")
+shader_parameter/local_plume = false
+shader_parameter/upper_haze = false
+shader_parameter/intro_column = false
+shader_parameter/jet_descending = false
+shader_parameter/plume_grey_scale = 1.0
+shader_parameter/jet_settle = 0.0
+shader_parameter/jet_floor_glow = 1.0
+shader_parameter/jet_core_opacity = 0.0
+shader_parameter/jet_surge = 1.2
+shader_parameter/jet_fill = 0.0
+shader_parameter/jet_roof_fade = 0.0
+shader_parameter/jet_roof_offset = 0.0
+shader_parameter/jet_scroll = 0.0
+shader_parameter/layer_seed = 1.73
+shader_parameter/fall_speed = 1.0
+shader_parameter/interactive_mist = false
+shader_parameter/arena_light_mix = 0.0
+shader_parameter/phase_breakup = 0.0
+shader_parameter/flow_bounds = Vector4(0, 0, 0, 0)
+
+[sub_resource type="ShaderMaterial" id="plume_mist"]
+shader = ExtResource("drift")
+shader_parameter/local_plume = true
+shader_parameter/upper_haze = false
+shader_parameter/intro_column = false
+shader_parameter/jet_descending = false
+shader_parameter/plume_grey_scale = 1.0
+shader_parameter/jet_settle = 0.0
+shader_parameter/jet_floor_glow = 1.0
+shader_parameter/jet_core_opacity = 0.0
+shader_parameter/jet_surge = 1.2
+shader_parameter/jet_fill = 0.0
+shader_parameter/jet_roof_fade = 0.0
+shader_parameter/jet_roof_offset = 0.0
+shader_parameter/jet_scroll = 0.0
+shader_parameter/layer_seed = 0.0
+shader_parameter/fall_speed = 1.0
+shader_parameter/interactive_mist = false
+shader_parameter/arena_light_mix = 0.0
+shader_parameter/phase_breakup = 0.0
+shader_parameter/flow_bounds = Vector4(0, 0, 0, 0)
+
+[sub_resource type="RectangleShape2D" id="floor"]
+size = Vector2(1900, 100)
+
+[sub_resource type="RectangleShape2D" id="side"]
+size = Vector2(80, 1800)
+
+[sub_resource type="ShaderMaterial" id="depth_air"]
+shader = ExtResource("arena_depth")
+shader_parameter/shadow_depth = 0.0
+shader_parameter/shadow_pockets = 0.0
+shader_parameter/light_response = 1.0
+shader_parameter/bank_shadow_strength = 0.0
+shader_parameter/pipe_rim_strength = 0.0
+shader_parameter/layer = 1
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_q45od"]
+
+[sub_resource type="ShaderMaterial" id="depth_organ"]
+shader = ExtResource("arena_depth")
+shader_parameter/shadow_depth = 0.34
+shader_parameter/shadow_pockets = 0.12
+shader_parameter/light_response = 1.4
+shader_parameter/bank_shadow_strength = 0.0
+shader_parameter/pipe_rim_strength = 0.0
+shader_parameter/layer = 0
+
+[sub_resource type="ShaderMaterial" id="depth_arch"]
+shader = ExtResource("arena_depth")
+shader_parameter/shadow_depth = 0.75
+shader_parameter/shadow_pockets = 0.46
+shader_parameter/light_response = 1.0
+shader_parameter/bank_shadow_strength = 0.76
+shader_parameter/pipe_rim_strength = 0.0
+shader_parameter/layer = 0
+
+[sub_resource type="ShaderMaterial" id="depth_recess"]
+shader = ExtResource("arena_depth")
+shader_parameter/shadow_depth = 0.92
+shader_parameter/shadow_pockets = 0.72
+shader_parameter/light_response = 1.0
+shader_parameter/bank_shadow_strength = 0.9
+shader_parameter/pipe_rim_strength = 0.0
+shader_parameter/layer = 0
+
+[sub_resource type="ShaderMaterial" id="depth_principal_pipe"]
+shader = ExtResource("arena_depth")
+shader_parameter/shadow_depth = 0.24
+shader_parameter/shadow_pockets = 0.0
+shader_parameter/light_response = 1.0
+shader_parameter/bank_shadow_strength = 0.41
+shader_parameter/pipe_rim_strength = 0.56
+shader_parameter/layer = 0
+
+[sub_resource type="ShaderMaterial" id="depth_octave_pipe"]
+shader = ExtResource("arena_depth")
+shader_parameter/shadow_depth = 0.13
+shader_parameter/shadow_pockets = 0.0
+shader_parameter/light_response = 1.0
+shader_parameter/bank_shadow_strength = 0.32
+shader_parameter/pipe_rim_strength = 0.68
+shader_parameter/layer = 0
+
+[sub_resource type="ShaderMaterial" id="depth_large_pipe"]
+shader = ExtResource("arena_depth")
+shader_parameter/shadow_depth = 0.47
+shader_parameter/shadow_pockets = 0.0
+shader_parameter/light_response = 0.55
+shader_parameter/bank_shadow_strength = 0.32
+shader_parameter/pipe_rim_strength = 0.29
+shader_parameter/layer = 0
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_q45od"]
+size = Vector2(8, 756)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_3o1bh"]
+size = Vector2(128, 1152)
+
+[node name="PhantomArena" type="Node2D" unique_id=104903429]
+script = ExtResource("arena_mist")
+
+[node name="ChamberDepth" type="Polygon2D" parent="." unique_id=301744791]
+z_index = -10
+color = Color(0.015, 0.028, 0.031, 1)
+polygon = PackedVector2Array(-1800, -1400, 1800, -1400, 1800, 450, -1800, 450)
+metadata/_edit_lock_ = true
+
+[node name="BackWall" type="Sprite2D" parent="." unique_id=1869493650]
+modulate = Color(0.27, 0.47, 0.5, 1)
+self_modulate = Color(0.76, 0.8, 0.81, 1)
+z_index = -10
+texture_repeat = 2
+material = SubResource("depth_wall")
+position = Vector2(0, -300)
+scale = Vector2(1.85, 2.45)
+texture = ExtResource("wall")
+region_enabled = true
+region_rect = Rect2(0, 0, 1400, 397)
+metadata/_edit_lock_ = true
+
+[node name="DistantMist" type="Sprite2D" parent="." unique_id=5908320]
+modulate = Color(1, 1, 1, 0.33)
+z_index = -2
+texture_repeat = 2
+material = SubResource("distant_haze")
+position = Vector2(-50, -372)
+scale = Vector2(1.1, 4.7)
+texture = ExtResource("dust")
+region_enabled = true
+region_rect = Rect2(0, 0, 2300, 225)
+metadata/_edit_lock_ = true
+
+[node name="LeftButtress" type="Polygon2D" parent="." unique_id=1894994403]
+material = SubResource("depth_frame")
+position = Vector2(-25, -50)
+color = Color(0.041, 0.066, 0.08, 1)
+polygon = PackedVector2Array(-1400, -1150, -385, -1150, -385, 125, -1400, 125)
+
+[node name="RightButtress" type="Polygon2D" parent="." unique_id=1137213879]
+material = SubResource("depth_frame")
+color = Color(0.052, 0.079, 0.09, 1)
+polygon = PackedVector2Array(385, -1150, 1400, -1150, 1400, 125, 385, 125)
+
+[node name="InnerVault" type="Polygon2D" parent="." unique_id=1093675254]
+z_index = -9
+polygon = PackedVector2Array(-720, 105, -590, -385, -480, -570, -220, -715, 420, -760, 600, -610, 735, -125, 675, 105, 615, 105, 680, -120, 550, -585, 408, -706, -208, -665, -441, -532, -542, -365, -670, 105)
+vertex_colors = PackedColorArray(0.052, 0.1, 0.11, 0.54, 0.052, 0.1, 0.11, 0.54, 0.052, 0.1, 0.11, 0.54, 0.052, 0.1, 0.11, 0.54, 0.052, 0.1, 0.11, 0.54, 0.052, 0.1, 0.11, 0.54, 0.052, 0.1, 0.11, 0.54, 0.052, 0.1, 0.11, 0.54, 0.027, 0.053, 0.06, 0.08, 0.027, 0.053, 0.06, 0.08, 0.027, 0.053, 0.06, 0.08, 0.027, 0.053, 0.06, 0.08, 0.027, 0.053, 0.06, 0.08, 0.027, 0.053, 0.06, 0.08, 0.027, 0.053, 0.06, 0.08, 0.027, 0.053, 0.06, 0.08)
+
+[node name="Mist" type="Sprite2D" parent="." unique_id=809097125]
+modulate = Color(1, 1, 1, 0.75)
+z_index = -1
+texture_repeat = 2
+material = SubResource("mistmat")
+position = Vector2(0, 10)
+scale = Vector2(1, 0.82)
+texture = ExtResource("mist")
+region_enabled = true
+region_rect = Rect2(0, 0, 2200, 225)
+metadata/_edit_lock_ = true
+
+[node name="RisingMist" type="Sprite2D" parent="." unique_id=373238784]
+modulate = Color(1, 1, 1, 0.26)
+texture_repeat = 2
+material = SubResource("upper_mist")
+position = Vector2(0, -315)
+scale = Vector2(1, 4.1)
+texture = ExtResource("dust")
+region_enabled = true
+region_rect = Rect2(0, 0, 2300, 225)
+metadata/_edit_lock_ = true
+
+[node name="ForegroundMist" type="Sprite2D" parent="." unique_id=1406777062]
+modulate = Color(1, 1, 1, 0.09)
+z_index = 1
+texture_repeat = 2
+material = SubResource("near_haze")
+position = Vector2(50, -265)
+scale = Vector2(1.03, 3.5)
+texture = ExtResource("dust")
+region_enabled = true
+region_rect = Rect2(0, 0, 2300, 225)
+metadata/_edit_lock_ = true
+
+[node name="ForegroundFloorMist" type="Sprite2D" parent="." unique_id=481243042]
+modulate = Color(1, 1, 1, 0.25)
+z_index = 1
+texture_repeat = 2
+material = SubResource("near_floor")
+position = Vector2(0, 41)
+scale = Vector2(1, 0.56)
+texture = ExtResource("mist")
+region_enabled = true
+region_rect = Rect2(0, 0, 2200, 225)
+metadata/_edit_lock_ = true
+
+[node name="DiveMist" type="Sprite2D" parent="." unique_id=1066196565]
+modulate = Color(1, 1, 1, 0)
+z_index = 1
+texture_repeat = 2
+material = SubResource("plume_mist")
+position = Vector2(0, -98)
+scale = Vector2(1, 1.93)
+texture = ExtResource("mist")
+region_enabled = true
+region_rect = Rect2(0, 0, 740, 225)
+metadata/_edit_lock_ = true
+
+[node name="ArenaCamera" type="Camera2D" parent="." unique_id=257768064]
+position = Vector2(0, -250)
+script = ExtResource("cam_script")
+
+[node name="PhantomCombatFloor" type="Marker2D" parent="." unique_id=740074456]
+position = Vector2(0, 50)
+
+[node name="Stage" type="StaticBody2D" parent="." unique_id=1595549608 groups=["terrain"]]
+
+[node name="Floor" type="CollisionShape2D" parent="Stage" unique_id=434973260]
+position = Vector2(0, 150)
+shape = SubResource("floor")
+
+[node name="Left" type="CollisionShape2D" parent="Stage" unique_id=1068217669]
+position = Vector2(-890, -700)
+shape = SubResource("side")
+
+[node name="Right" type="CollisionShape2D" parent="Stage" unique_id=1664354634]
+position = Vector2(890, -700)
+shape = SubResource("side")
+
+[node name="FloorArt" type="Node2D" parent="Stage" unique_id=21365542]
+z_index = -2
+
+[node name="UnderstageShadow" type="Polygon2D" parent="Stage/FloorArt" unique_id=204227727]
+polygon = PackedVector2Array(-1200, 100, 1200, 100, 1200, 500, -1200, 500)
+vertex_colors = PackedColorArray(0.024, 0.029, 0.032, 1, 0.024, 0.029, 0.032, 1, 0.008, 0.012, 0.015, 1, 0.008, 0.012, 0.015, 1)
+
+[node name="PlatformLeft3" type="Sprite2D" parent="Stage/FloorArt" unique_id=1863845969]
+position = Vector2(-988, 138)
+scale = Vector2(1.1434783, 1)
+texture = ExtResource("14_0vn3a")
+
+[node name="PlatformLeft2" type="Sprite2D" parent="Stage/FloorArt" unique_id=1890806606]
+position = Vector2(-738, 138)
+scale = Vector2(1.1434783, 1)
+texture = ExtResource("14_0vn3a")
+
+[node name="PlatformLeft1" type="Sprite2D" parent="Stage/FloorArt" unique_id=1646607575]
+position = Vector2(-488, 138)
+scale = Vector2(1.1434783, 1)
+texture = ExtResource("14_0vn3a")
+
+[node name="groun2" type="Sprite2D" parent="Stage/FloorArt" unique_id=2112574353]
+position = Vector2(-238.00002, 138)
+scale = Vector2(1.1434783, 1)
+texture = ExtResource("14_0vn3a")
+
+[node name="groun1" type="Sprite2D" parent="Stage/FloorArt" unique_id=1784136698]
+position = Vector2(12, 138)
+scale = Vector2(1.1434783, 1)
+texture = ExtResource("14_0vn3a")
+
+[node name="ground" type="Sprite2D" parent="Stage/FloorArt" unique_id=29518975]
+position = Vector2(261, 138)
+scale = Vector2(1.1434783, 1)
+texture = ExtResource("14_0vn3a")
+
+[node name="PlatformRight1" type="Sprite2D" parent="Stage/FloorArt" unique_id=1483569203]
+position = Vector2(510, 138)
+scale = Vector2(1.1434783, 1)
+texture = ExtResource("14_0vn3a")
+
+[node name="PlatformRight2" type="Sprite2D" parent="Stage/FloorArt" unique_id=530426575]
+position = Vector2(759, 138)
+scale = Vector2(1.1434783, 1)
+texture = ExtResource("14_0vn3a")
+
+[node name="PlatformRight3" type="Sprite2D" parent="Stage/FloorArt" unique_id=1010999385]
+position = Vector2(1008, 138)
+scale = Vector2(1.1434783, 1)
+texture = ExtResource("14_0vn3a")
+
+[node name="BracketLeft3" type="Sprite2D" parent="Stage/FloorArt" unique_id=1590696668]
+position = Vector2(-860, 162)
+scale = Vector2(1.1434783, 1)
+texture = ExtResource("9_gfaqu")
+
+[node name="BracketLeft2" type="Sprite2D" parent="Stage/FloorArt" unique_id=1778717854]
+position = Vector2(-610, 162)
+scale = Vector2(1.1434783, 1)
+texture = ExtResource("9_gfaqu")
+
+[node name="BracketLeft1" type="Sprite2D" parent="Stage/FloorArt" unique_id=527233789]
+position = Vector2(-360, 162)
+scale = Vector2(1.1434783, 1)
+texture = ExtResource("9_gfaqu")
+
+[node name="groun3" type="Sprite2D" parent="Stage/FloorArt" unique_id=1554151914]
+position = Vector2(-110.000015, 162)
+scale = Vector2(1.1434783, 1)
+texture = ExtResource("9_gfaqu")
+
+[node name="groun4" type="Sprite2D" parent="Stage/FloorArt" unique_id=1721966638]
+position = Vector2(144, 161)
+scale = Vector2(1.1434783, 1)
+texture = ExtResource("9_gfaqu")
+
+[node name="BracketRight1" type="Sprite2D" parent="Stage/FloorArt" unique_id=324968187]
+position = Vector2(393, 161)
+scale = Vector2(1.1434783, 1)
+texture = ExtResource("9_gfaqu")
+
+[node name="BracketRight2" type="Sprite2D" parent="Stage/FloorArt" unique_id=100211196]
+position = Vector2(642, 161)
+scale = Vector2(1.1434783, 1)
+texture = ExtResource("9_gfaqu")
+
+[node name="BracketRight3" type="Sprite2D" parent="Stage/FloorArt" unique_id=1130556075]
+position = Vector2(891, 161)
+scale = Vector2(1.1434783, 1)
+texture = ExtResource("9_gfaqu")
+
+[node name="Zemer" parent="." unique_id=1237882622 instance=ExtResource("player")]
+position = Vector2(-430, 0)
+
+[node name="OrganLightScatter" type="Polygon2D" parent="." unique_id=1400515199]
+z_index = -3
+material = SubResource("depth_air")
+polygon = PackedVector2Array(-1400, -1150, 1400, -1150, 1400, 65, -1400, 65)
+metadata/_edit_lock_ = true
+
+[node name="Phantom" parent="." unique_id=337834765 instance=ExtResource("boss")]
+z_index = -3
+position = Vector2(1, -281)
+
+[node name="IdleOrgan" type="AudioStreamPlayer" parent="." unique_id=1268203469]
+stream = ExtResource("idle_organ")
+volume_db = -13.0
+
+[node name="BossMusic" type="AudioStreamPlayer" parent="." unique_id=2088507694]
+stream = ExtResource("boss_music")
+volume_db = 10.0
+
+[node name="Organ" type="Node2D" parent="." unique_id=992708341]
+position = Vector2(-18, -74)
+
+[node name="Sprite2D2" type="AnimatedSprite2D" parent="Organ" unique_id=1975811737]
+position = Vector2(60, -229)
+sprite_frames = SubResource("SpriteFrames_q45od")
+
+[node name="Organcolumn" type="Sprite2D" parent="Organ" unique_id=1476668425]
+z_index = -5
+material = SubResource("depth_organ")
+position = Vector2(-81, -217)
+texture = ExtResource("organ_body")
+
+[node name="Organcolumn1" type="Sprite2D" parent="Organ" unique_id=618908751]
+z_index = -5
+material = SubResource("depth_organ")
+position = Vector2(137, -216)
+texture = ExtResource("organ_body")
+flip_h = true
+
+[node name="Organsupport1" type="Sprite2D" parent="Organ" unique_id=616985868]
+z_index = -4
+material = SubResource("depth_organ")
+position = Vector2(31, 117)
+texture = ExtResource("11_s2ihq")
+flip_h = true
+metadata/_edit_lock_ = true
+
+[node name="Organsuporttowel" type="Sprite2D" parent="Organ" unique_id=1013958]
+z_index = -3
+material = SubResource("depth_organ")
+position = Vector2(-15, 45)
+scale = Vector2(1.1031746, 1.1206896)
+texture = ExtResource("12_i2sa7")
+
+[node name="Organsuporttowel2" type="Sprite2D" parent="Organ" unique_id=1629273542]
+z_index = -4
+material = SubResource("depth_organ")
+position = Vector2(21, -43)
+scale = Vector2(1.1031746, 1.1206896)
+texture = ExtResource("13_rocnj")
+
+[node name="Organsupport3" type="Sprite2D" parent="Organ" unique_id=1081885606]
+z_index = -5
+material = SubResource("depth_organ")
+position = Vector2(25, -45)
+scale = Vector2(1.6173913, 1.0526316)
+texture = ExtResource("14_0vn3a")
+metadata/_edit_lock_ = true
+
+[node name="Keyboard" type="Sprite2D" parent="Organ" unique_id=819612220]
+z_index = -6
+material = SubResource("depth_organ")
+position = Vector2(22, -269)
+texture = ExtResource("keys")
+metadata/_edit_lock_ = true
+
+[node name="OrganBase" type="Sprite2D" parent="Organ" unique_id=654640363]
+modulate = Color(0.65, 0.54, 0.45, 1)
+z_index = -5
+material = SubResource("depth_organ")
+position = Vector2(22, -92)
+texture = ExtResource("16_8kmcv")
+
+[node name="Organbg" type="Sprite2D" parent="Organ" unique_id=1923876493]
+z_index = -8
+position = Vector2(36, -224.99997)
+scale = Vector2(3.6372547, 2.896)
+texture = ExtResource("9_xa7mf")
+metadata/_edit_lock_ = true
+
+[node name="Organparts" type="Node2D" parent="." unique_id=273864702]
+
+[node name="column" type="Sprite2D" parent="Organparts" unique_id=1939447031]
+self_modulate = Color(0.91, 0.93, 0.94, 1)
+z_index = -6
+material = SubResource("depth_arch")
+position = Vector2(345, -448)
+texture = ExtResource("17_i2sa7")
+metadata/_edit_lock_ = true
+
+[node name="column4" type="Sprite2D" parent="Organparts" unique_id=103882374]
+self_modulate = Color(0.91, 0.93, 0.94, 1)
+z_index = -6
+material = SubResource("depth_arch")
+position = Vector2(-598, -442)
+texture = ExtResource("17_i2sa7")
+metadata/_edit_lock_ = true
+
+[node name="column13" type="Sprite2D" parent="Organparts" unique_id=1040544989]
+self_modulate = Color(0.91, 0.93, 0.94, 1)
+z_index = -6
+material = SubResource("depth_arch")
+position = Vector2(8, -766.00006)
+scale = Vector2(1.3, 1.3)
+texture = ExtResource("base")
+metadata/_edit_lock_ = true
+
+[node name="column14" type="Sprite2D" parent="Organparts" unique_id=1042127322]
+self_modulate = Color(0.91, 0.93, 0.94, 1)
+z_index = -6
+material = SubResource("depth_arch")
+position = Vector2(716, 67)
+scale = Vector2(1.3, 1.3)
+texture = ExtResource("19_8kmcv")
+metadata/_edit_lock_ = true
+
+[node name="column15" type="Sprite2D" parent="Organparts" unique_id=2005009158]
+self_modulate = Color(0.91, 0.93, 0.94, 1)
+z_index = -6
+material = SubResource("depth_arch")
+position = Vector2(-714.00006, 82)
+scale = Vector2(1.3, 1.3)
+texture = ExtResource("19_8kmcv")
+flip_h = true
+metadata/_edit_lock_ = true
+
+[node name="column2" type="Sprite2D" parent="Organparts" unique_id=541409062]
+self_modulate = Color(0.91, 0.93, 0.94, 1)
+z_index = -6
+material = SubResource("depth_arch")
+position = Vector2(607, -448)
+texture = ExtResource("17_i2sa7")
+flip_h = true
+metadata/_edit_lock_ = true
+
+[node name="column3" type="Sprite2D" parent="Organparts" unique_id=1948356754]
+self_modulate = Color(0.91, 0.93, 0.94, 1)
+z_index = -6
+material = SubResource("depth_arch")
+position = Vector2(-334, -441)
+texture = ExtResource("17_i2sa7")
+flip_h = true
+metadata/_edit_lock_ = true
+
+[node name="column5" type="Sprite2D" parent="Organparts" unique_id=218530158]
+self_modulate = Color(0.91, 0.93, 0.94, 1)
+z_index = -7
+material = SubResource("depth_recess")
+position = Vector2(476, -290)
+texture = ExtResource("18_rocnj")
+flip_h = true
+metadata/_edit_lock_ = true
+
+[node name="column6" type="Sprite2D" parent="Organparts" unique_id=691419270]
+self_modulate = Color(0.91, 0.93, 0.94, 1)
+z_index = -7
+material = SubResource("depth_recess")
+position = Vector2(-468, -288)
+texture = ExtResource("18_rocnj")
+flip_h = true
+metadata/_edit_lock_ = true
+
+[node name="column7" type="Sprite2D" parent="Organparts" unique_id=910607403]
+self_modulate = Color(0.91, 0.93, 0.94, 1)
+z_index = -6
+material = SubResource("depth_arch")
+position = Vector2(-467, -58)
+texture = ExtResource("18_rocnj")
+flip_h = true
+metadata/_edit_lock_ = true
+
+[node name="column9" type="Sprite2D" parent="Organparts" unique_id=1551603512]
+self_modulate = Color(0.83, 0.86, 0.87, 1)
+z_index = -7
+material = SubResource("depth_recess")
+position = Vector2(-158, -548)
+texture = ExtResource("18_rocnj")
+flip_h = true
+metadata/_edit_lock_ = true
+
+[node name="column10" type="Sprite2D" parent="Organparts" unique_id=17029845]
+self_modulate = Color(0.83, 0.86, 0.87, 1)
+z_index = -7
+material = SubResource("depth_recess")
+position = Vector2(176, -559)
+texture = ExtResource("18_rocnj")
+flip_h = true
+metadata/_edit_lock_ = true
+
+[node name="column8" type="Sprite2D" parent="Organparts" unique_id=1281156596]
+self_modulate = Color(0.91, 0.93, 0.94, 1)
+z_index = -6
+material = SubResource("depth_arch")
+position = Vector2(478, -61)
+texture = ExtResource("18_rocnj")
+flip_h = true
+metadata/_edit_lock_ = true
+
+[node name="Principal8ftPipe07" type="Sprite2D" parent="Organparts" unique_id=1890713501]
+self_modulate = Color(0.97, 0.98, 0.98, 1)
+z_index = -8
+material = SubResource("depth_principal_pipe")
+position = Vector2(293, -72)
+scale = Vector2(1, 1.8647686)
+texture = ExtResource("21_1jx17")
+flip_h = true
+metadata/_edit_lock_ = true
+
+[node name="Principal8ftPipe38" type="Sprite2D" parent="Organparts" unique_id=1155076198]
+self_modulate = Color(0.97, 0.98, 0.98, 1)
+z_index = -8
+material = SubResource("depth_principal_pipe")
+position = Vector2(-637, -66.00001)
+scale = Vector2(1, 1.8647686)
+texture = ExtResource("21_1jx17")
+flip_h = true
+metadata/_edit_lock_ = true
+
+[node name="Principal8ftPipe36" type="Sprite2D" parent="Organparts" unique_id=649729584]
+self_modulate = Color(0.97, 0.98, 0.98, 1)
+z_index = -8
+material = SubResource("depth_principal_pipe")
+position = Vector2(-615, -80.00001)
+scale = Vector2(1, 1.8647686)
+texture = ExtResource("21_1jx17")
+flip_h = true
+metadata/_edit_lock_ = true
+
+[node name="Octave4ftPipe05" type="Sprite2D" parent="Organparts" unique_id=92888281]
+self_modulate = Color(0.97, 0.98, 0.98, 1)
+z_index = -6
+material = SubResource("depth_octave_pipe")
+position = Vector2(-642, 210)
+scale = Vector2(1, 1.8647686)
+texture = ExtResource("21_1jx17")
+flip_h = true
+
+[node name="Octave4ftPipe01" type="Sprite2D" parent="Organparts" unique_id=454815602]
+self_modulate = Color(0.97, 0.98, 0.98, 1)
+z_index = -6
+material = SubResource("depth_octave_pipe")
+position = Vector2(-664, 229)
+scale = Vector2(1, 1.8647686)
+texture = ExtResource("21_1jx17")
+flip_h = true
+
+[node name="Octave4ftPipe09" type="Sprite2D" parent="Organparts" unique_id=74369138]
+self_modulate = Color(0.97, 0.98, 0.98, 1)
+z_index = -6
+material = SubResource("depth_octave_pipe")
+position = Vector2(-616, 193.00002)
+scale = Vector2(1, 1.8647686)
+texture = ExtResource("21_1jx17")
+flip_h = true
+
+[node name="Octave4ftPipe13" type="Sprite2D" parent="Organparts" unique_id=111925627]
+self_modulate = Color(0.97, 0.98, 0.98, 1)
+z_index = -6
+material = SubResource("depth_octave_pipe")
+position = Vector2(-589, 177.00002)
+scale = Vector2(1, 1.8647686)
+texture = ExtResource("21_1jx17")
+flip_h = true
+
+[node name="Octave4ftPipe18" type="Sprite2D" parent="Organparts" unique_id=1347304153]
+self_modulate = Color(0.97, 0.98, 0.98, 1)
+z_index = -6
+material = SubResource("depth_octave_pipe")
+position = Vector2(-563, 160.00002)
+scale = Vector2(1, 1.8647686)
+texture = ExtResource("21_1jx17")
+flip_h = true
+
+[node name="Octave4ftPipe22" type="Sprite2D" parent="Organparts" unique_id=399637260]
+self_modulate = Color(0.97, 0.98, 0.98, 1)
+z_index = -6
+material = SubResource("depth_octave_pipe")
+position = Vector2(-539, 145.00002)
+scale = Vector2(1, 1.8647686)
+texture = ExtResource("21_1jx17")
+flip_h = true
+
+[node name="Octave4ftPipe24" type="Sprite2D" parent="Organparts" unique_id=1440926094]
+self_modulate = Color(0.97, 0.98, 0.98, 1)
+z_index = -6
+material = SubResource("depth_octave_pipe")
+position = Vector2(-514, 128.99998)
+scale = Vector2(1, 1.8647686)
+texture = ExtResource("21_1jx17")
+flip_h = true
+
+[node name="Octave4ftPipe28" type="Sprite2D" parent="Organparts" unique_id=166007823]
+self_modulate = Color(0.97, 0.98, 0.98, 1)
+z_index = -6
+material = SubResource("depth_octave_pipe")
+position = Vector2(-497, 111)
+scale = Vector2(1, 1.8647686)
+texture = ExtResource("21_1jx17")
+flip_h = true
+
+[node name="Octave4ftPipe31" type="Sprite2D" parent="Organparts" unique_id=911331837]
+self_modulate = Color(0.97, 0.98, 0.98, 1)
+z_index = -6
+material = SubResource("depth_octave_pipe")
+position = Vector2(-477, 86)
+scale = Vector2(1, 1.8647686)
+texture = ExtResource("21_1jx17")
+flip_h = true
+
+[node name="Octave4ftPipe32" type="Sprite2D" parent="Organparts" unique_id=1133542273]
+self_modulate = Color(0.97, 0.98, 0.98, 1)
+z_index = -6
+material = SubResource("depth_octave_pipe")
+position = Vector2(-458, 87.00001)
+scale = Vector2(1, 1.8647686)
+texture = ExtResource("21_1jx17")
+
+[node name="Octave4ftPipe25" type="Sprite2D" parent="Organparts" unique_id=969187692]
+self_modulate = Color(0.97, 0.98, 0.98, 1)
+z_index = -6
+material = SubResource("depth_octave_pipe")
+position = Vector2(-433, 124)
+scale = Vector2(1, 1.8647686)
+texture = ExtResource("21_1jx17")
+
+[node name="Octave4ftPipe21" type="Sprite2D" parent="Organparts" unique_id=539651230]
+self_modulate = Color(0.97, 0.98, 0.98, 1)
+z_index = -6
+material = SubResource("depth_octave_pipe")
+position = Vector2(-410, 148.00002)
+scale = Vector2(1, 1.8647686)
+texture = ExtResource("21_1jx17")
+
+[node name="Octave4ftPipe17" type="Sprite2D" parent="Organparts" unique_id=1547246996]
+self_modulate = Color(0.97, 0.98, 0.98, 1)
+z_index = -6
+material = SubResource("depth_octave_pipe")
+position = Vector2(-385, 165.00002)
+scale = Vector2(1, 1.8647686)
+texture = ExtResource("21_1jx17")
+
+[node name="Octave4ftPipe14" type="Sprite2D" parent="Organparts" unique_id=438824295]
+self_modulate = Color(0.97, 0.98, 0.98, 1)
+z_index = -6
+material = SubResource("depth_octave_pipe")
+position = Vector2(-359, 176.00002)
+scale = Vector2(1, 1.8647686)
+texture = ExtResource("21_1jx17")
+
+[node name="Octave4ftPipe10" type="Sprite2D" parent="Organparts" unique_id=1649536590]
+self_modulate = Color(0.97, 0.98, 0.98, 1)
+z_index = -6
+material = SubResource("depth_octave_pipe")
+position = Vector2(-331, 195)
+scale = Vector2(1, 1.8647686)
+texture = ExtResource("21_1jx17")
+
+[node name="Octave4ftPipe06" type="Sprite2D" parent="Organparts" unique_id=67490021]
+self_modulate = Color(0.97, 0.98, 0.98, 1)
+z_index = -6
+material = SubResource("depth_octave_pipe")
+position = Vector2(-303, 212.00002)
+scale = Vector2(1, 1.8647686)
+texture = ExtResource("21_1jx17")
+
+[node name="Octave4ftPipe02" type="Sprite2D" parent="Organparts" unique_id=1281017632]
+self_modulate = Color(0.97, 0.98, 0.98, 1)
+z_index = -6
+material = SubResource("depth_octave_pipe")
+position = Vector2(-278, 231)
+scale = Vector2(1, 1.8647686)
+texture = ExtResource("21_1jx17")
+
+[node name="Octave4ftPipe34" type="Sprite2D" parent="Organparts" unique_id=1379222258]
+self_modulate = Color(0.97, 0.98, 0.98, 1)
+z_index = -6
+material = SubResource("depth_octave_pipe")
+position = Vector2(490, 81)
+scale = Vector2(1, 1.8647686)
+texture = ExtResource("21_1jx17")
+
+[node name="Octave4ftPipe30" type="Sprite2D" parent="Organparts" unique_id=1366119029]
+self_modulate = Color(0.97, 0.98, 0.98, 1)
+z_index = -6
+material = SubResource("depth_octave_pipe")
+position = Vector2(513, 99)
+scale = Vector2(1, 1.8647686)
+texture = ExtResource("21_1jx17")
+
+[node name="Octave4ftPipe27" type="Sprite2D" parent="Organparts" unique_id=973986931]
+self_modulate = Color(0.97, 0.98, 0.98, 1)
+z_index = -6
+material = SubResource("depth_octave_pipe")
+position = Vector2(535, 117.00001)
+scale = Vector2(1, 1.8647686)
+texture = ExtResource("21_1jx17")
+
+[node name="Octave4ftPipe23" type="Sprite2D" parent="Organparts" unique_id=1918508098]
+self_modulate = Color(0.97, 0.98, 0.98, 1)
+z_index = -6
+material = SubResource("depth_octave_pipe")
+position = Vector2(557, 139)
+scale = Vector2(1, 1.8647686)
+texture = ExtResource("21_1jx17")
+
+[node name="Octave4ftPipe19" type="Sprite2D" parent="Organparts" unique_id=137326748]
+self_modulate = Color(0.97, 0.98, 0.98, 1)
+z_index = -6
+material = SubResource("depth_octave_pipe")
+position = Vector2(578, 158.00002)
+scale = Vector2(1, 1.8647686)
+texture = ExtResource("21_1jx17")
+
+[node name="Octave4ftPipe15" type="Sprite2D" parent="Organparts" unique_id=50532343]
+self_modulate = Color(0.97, 0.98, 0.98, 1)
+z_index = -6
+material = SubResource("depth_octave_pipe")
+position = Vector2(602, 175)
+scale = Vector2(1, 1.8647686)
+texture = ExtResource("21_1jx17")
+
+[node name="Octave4ftPipe11" type="Sprite2D" parent="Organparts" unique_id=741198157]
+self_modulate = Color(0.97, 0.98, 0.98, 1)
+z_index = -6
+material = SubResource("depth_octave_pipe")
+position = Vector2(625, 191.00002)
+scale = Vector2(1, 1.8647686)
+texture = ExtResource("21_1jx17")
+
+[node name="Octave4ftPipe07" type="Sprite2D" parent="Organparts" unique_id=29548699]
+self_modulate = Color(0.97, 0.98, 0.98, 1)
+z_index = -6
+material = SubResource("depth_octave_pipe")
+position = Vector2(650, 207)
+scale = Vector2(1, 1.8647686)
+texture = ExtResource("21_1jx17")
+
+[node name="Octave4ftPipe03" type="Sprite2D" parent="Organparts" unique_id=1573231242]
+self_modulate = Color(0.97, 0.98, 0.98, 1)
+z_index = -6
+material = SubResource("depth_octave_pipe")
+position = Vector2(670, 221)
+scale = Vector2(1, 1.8647686)
+texture = ExtResource("21_1jx17")
+
+[node name="Octave4ftPipe33" type="Sprite2D" parent="Organparts" unique_id=1453090273]
+self_modulate = Color(0.97, 0.98, 0.98, 1)
+z_index = -6
+material = SubResource("depth_octave_pipe")
+position = Vector2(468, 81.00001)
+scale = Vector2(1, 1.8647686)
+texture = ExtResource("21_1jx17")
+flip_h = true
+
+[node name="Octave4ftPipe29" type="Sprite2D" parent="Organparts" unique_id=392215406]
+self_modulate = Color(0.97, 0.98, 0.98, 1)
+z_index = -6
+material = SubResource("depth_octave_pipe")
+position = Vector2(446, 102.00001)
+scale = Vector2(1, 1.8647686)
+texture = ExtResource("21_1jx17")
+flip_h = true
+
+[node name="Octave4ftPipe26" type="Sprite2D" parent="Organparts" unique_id=1613833330]
+self_modulate = Color(0.97, 0.98, 0.98, 1)
+z_index = -6
+material = SubResource("depth_octave_pipe")
+position = Vector2(424, 124)
+scale = Vector2(1, 1.8647686)
+texture = ExtResource("21_1jx17")
+flip_h = true
+
+[node name="Octave4ftPipe20" type="Sprite2D" parent="Organparts" unique_id=225618362]
+self_modulate = Color(0.97, 0.98, 0.98, 1)
+z_index = -6
+material = SubResource("depth_octave_pipe")
+position = Vector2(402, 147)
+scale = Vector2(1, 1.8647686)
+texture = ExtResource("21_1jx17")
+flip_h = true
+
+[node name="Octave4ftPipe16" type="Sprite2D" parent="Organparts" unique_id=1134130504]
+self_modulate = Color(0.97, 0.98, 0.98, 1)
+z_index = -6
+material = SubResource("depth_octave_pipe")
+position = Vector2(382, 168.00002)
+scale = Vector2(1, 1.8647686)
+texture = ExtResource("21_1jx17")
+flip_h = true
+
+[node name="Octave4ftPipe12" type="Sprite2D" parent="Organparts" unique_id=1293969175]
+self_modulate = Color(0.97, 0.98, 0.98, 1)
+z_index = -6
+material = SubResource("depth_octave_pipe")
+position = Vector2(357, 184)
+scale = Vector2(1, 1.8647686)
+texture = ExtResource("21_1jx17")
+flip_h = true
+
+[node name="Octave4ftPipe08" type="Sprite2D" parent="Organparts" unique_id=977801618]
+self_modulate = Color(0.97, 0.98, 0.98, 1)
+z_index = -6
+material = SubResource("depth_octave_pipe")
+position = Vector2(334, 198.00002)
+scale = Vector2(1, 1.8647686)
+texture = ExtResource("21_1jx17")
+flip_h = true
+
+[node name="Octave4ftPipe04" type="Sprite2D" parent="Organparts" unique_id=1448933972]
+self_modulate = Color(0.97, 0.98, 0.98, 1)
+z_index = -6
+material = SubResource("depth_octave_pipe")
+position = Vector2(311, 223.00002)
+scale = Vector2(1, 1.8647686)
+texture = ExtResource("21_1jx17")
+flip_h = true
+
+[node name="Principal8ftPipe34" type="Sprite2D" parent="Organparts" unique_id=795689437]
+self_modulate = Color(0.97, 0.98, 0.98, 1)
+z_index = -8
+material = SubResource("depth_principal_pipe")
+position = Vector2(-594, -102.00001)
+scale = Vector2(1, 1.8647686)
+texture = ExtResource("21_1jx17")
+flip_h = true
+metadata/_edit_lock_ = true
+
+[node name="Principal8ftPipe32" type="Sprite2D" parent="Organparts" unique_id=1086391430]
+self_modulate = Color(0.97, 0.98, 0.98, 1)
+z_index = -8
+material = SubResource("depth_principal_pipe")
+position = Vector2(-573, -135)
+scale = Vector2(1, 1.8647686)
+texture = ExtResource("21_1jx17")
+flip_h = true
+metadata/_edit_lock_ = true
+
+[node name="Principal8ftPipe30" type="Sprite2D" parent="Organparts" unique_id=1098694362]
+self_modulate = Color(0.97, 0.98, 0.98, 1)
+z_index = -8
+material = SubResource("depth_principal_pipe")
+position = Vector2(-546, -146)
+scale = Vector2(1, 1.8647686)
+texture = ExtResource("21_1jx17")
+flip_h = true
+metadata/_edit_lock_ = true
+
+[node name="Principal8ftPipe28" type="Sprite2D" parent="Organparts" unique_id=52625692]
+self_modulate = Color(0.97, 0.98, 0.98, 1)
+z_index = -8
+material = SubResource("depth_principal_pipe")
+position = Vector2(-523, -213)
+scale = Vector2(1, 1.8647686)
+texture = ExtResource("21_1jx17")
+flip_h = true
+metadata/_edit_lock_ = true
+
+[node name="Principal8ftPipe26" type="Sprite2D" parent="Organparts" unique_id=1521846008]
+self_modulate = Color(0.97, 0.98, 0.98, 1)
+z_index = -8
+material = SubResource("depth_principal_pipe")
+position = Vector2(-504, -231)
+scale = Vector2(1, 1.8647686)
+texture = ExtResource("21_1jx17")
+flip_h = true
+metadata/_edit_lock_ = true
+
+[node name="Principal8ftPipe24" type="Sprite2D" parent="Organparts" unique_id=1408720710]
+self_modulate = Color(0.97, 0.98, 0.98, 1)
+z_index = -8
+material = SubResource("depth_principal_pipe")
+position = Vector2(-485, -245)
+scale = Vector2(1, 1.8647686)
+texture = ExtResource("21_1jx17")
+flip_h = true
+metadata/_edit_lock_ = true
+
+[node name="Principal8ftPipe22" type="Sprite2D" parent="Organparts" unique_id=1206407533]
+self_modulate = Color(0.97, 0.98, 0.98, 1)
+z_index = -8
+material = SubResource("depth_principal_pipe")
+position = Vector2(-454, -245.00002)
+scale = Vector2(1, 1.8647686)
+texture = ExtResource("21_1jx17")
+metadata/_edit_lock_ = true
+
+[node name="Principal8ftPipe20" type="Sprite2D" parent="Organparts" unique_id=1637838348]
+self_modulate = Color(0.97, 0.98, 0.98, 1)
+z_index = -8
+material = SubResource("depth_principal_pipe")
+position = Vector2(-436, -231)
+scale = Vector2(1, 1.8647686)
+texture = ExtResource("21_1jx17")
+metadata/_edit_lock_ = true
+
+[node name="Principal8ftPipe18" type="Sprite2D" parent="Organparts" unique_id=364514298]
+self_modulate = Color(0.97, 0.98, 0.98, 1)
+z_index = -8
+material = SubResource("depth_principal_pipe")
+position = Vector2(-417, -217)
+scale = Vector2(1, 1.8647686)
+texture = ExtResource("21_1jx17")
+metadata/_edit_lock_ = true
+
+[node name="Principal8ftPipe16" type="Sprite2D" parent="Organparts" unique_id=287286818]
+self_modulate = Color(0.97, 0.98, 0.98, 1)
+z_index = -8
+material = SubResource("depth_principal_pipe")
+position = Vector2(-395, -148)
+scale = Vector2(1, 1.8647686)
+texture = ExtResource("21_1jx17")
+metadata/_edit_lock_ = true
+
+[node name="Principal8ftPipe14" type="Sprite2D" parent="Organparts" unique_id=128356894]
+self_modulate = Color(0.97, 0.98, 0.98, 1)
+z_index = -8
+material = SubResource("depth_principal_pipe")
+position = Vector2(-369, -131.00002)
+scale = Vector2(1, 1.8647686)
+texture = ExtResource("21_1jx17")
+metadata/_edit_lock_ = true
+
+[node name="Principal8ftPipe12" type="Sprite2D" parent="Organparts" unique_id=1063123377]
+self_modulate = Color(0.97, 0.98, 0.98, 1)
+z_index = -8
+material = SubResource("depth_principal_pipe")
+position = Vector2(-343, -114.000015)
+scale = Vector2(1, 1.8647686)
+texture = ExtResource("21_1jx17")
+metadata/_edit_lock_ = true
+
+[node name="Principal8ftPipe10" type="Sprite2D" parent="Organparts" unique_id=1406520500]
+self_modulate = Color(0.97, 0.98, 0.98, 1)
+z_index = -8
+material = SubResource("depth_principal_pipe")
+position = Vector2(-318, -89)
+scale = Vector2(1, 1.8647686)
+texture = ExtResource("21_1jx17")
+metadata/_edit_lock_ = true
+
+[node name="Principal8ftPipe01" type="Sprite2D" parent="Organparts" unique_id=1015673629]
+self_modulate = Color(0.97, 0.98, 0.98, 1)
+z_index = -7
+material = SubResource("depth_principal_pipe")
+position = Vector2(-232, 116)
+scale = Vector2(1, 1.8647686)
+texture = ExtResource("21_1jx17")
+metadata/_edit_lock_ = true
+
+[node name="Principal8ftPipe03" type="Sprite2D" parent="Organparts" unique_id=169159114]
+self_modulate = Color(0.97, 0.98, 0.98, 1)
+z_index = -7
+material = SubResource("depth_principal_pipe")
+position = Vector2(-255, 99.00001)
+scale = Vector2(1, 1.8647686)
+texture = ExtResource("21_1jx17")
+metadata/_edit_lock_ = true
+
+[node name="Principal8ftPipe05" type="Sprite2D" parent="Organparts" unique_id=489122192]
+self_modulate = Color(0.97, 0.98, 0.98, 1)
+z_index = -7
+material = SubResource("depth_principal_pipe")
+position = Vector2(-275, 82.00001)
+scale = Vector2(1, 1.8647686)
+texture = ExtResource("21_1jx17")
+metadata/_edit_lock_ = true
+
+[node name="Principal8ftPipe06" type="Sprite2D" parent="Organparts" unique_id=105163862]
+self_modulate = Color(0.97, 0.98, 0.98, 1)
+z_index = -7
+material = SubResource("depth_principal_pipe")
+position = Vector2(276, 71.00001)
+scale = Vector2(1, 1.8647686)
+texture = ExtResource("21_1jx17")
+flip_h = true
+metadata/_edit_lock_ = true
+
+[node name="Principal8ftPipe04" type="Sprite2D" parent="Organparts" unique_id=406071275]
+self_modulate = Color(0.97, 0.98, 0.98, 1)
+z_index = -7
+material = SubResource("depth_principal_pipe")
+position = Vector2(257, 90)
+scale = Vector2(1, 1.8647686)
+texture = ExtResource("21_1jx17")
+flip_h = true
+metadata/_edit_lock_ = true
+
+[node name="Principal8ftPipe02" type="Sprite2D" parent="Organparts" unique_id=830411283]
+self_modulate = Color(0.97, 0.98, 0.98, 1)
+z_index = -8
+material = SubResource("depth_principal_pipe")
+position = Vector2(238, 107)
+scale = Vector2(1, 1.8647686)
+texture = ExtResource("21_1jx17")
+flip_h = true
+metadata/_edit_lock_ = true
+
+[node name="Principal8ftPipe08" type="Sprite2D" parent="Organparts" unique_id=228029229]
+self_modulate = Color(0.97, 0.98, 0.98, 1)
+z_index = -8
+material = SubResource("depth_principal_pipe")
+position = Vector2(-292, -71)
+scale = Vector2(1, 1.8647686)
+texture = ExtResource("21_1jx17")
+metadata/_edit_lock_ = true
+
+[node name="Principal8ftPipe11" type="Sprite2D" parent="Organparts" unique_id=1144062077]
+self_modulate = Color(0.97, 0.98, 0.98, 1)
+z_index = -8
+material = SubResource("depth_principal_pipe")
+position = Vector2(337, -102.000015)
+scale = Vector2(1, 1.8647686)
+texture = ExtResource("21_1jx17")
+flip_h = true
+metadata/_edit_lock_ = true
+
+[node name="Principal8ftPipe09" type="Sprite2D" parent="Organparts" unique_id=1093229968]
+self_modulate = Color(0.97, 0.98, 0.98, 1)
+z_index = -8
+material = SubResource("depth_principal_pipe")
+position = Vector2(314, -84.000015)
+scale = Vector2(1, 1.8647686)
+texture = ExtResource("21_1jx17")
+flip_h = true
+metadata/_edit_lock_ = true
+
+[node name="Principal8ftPipe13" type="Sprite2D" parent="Organparts" unique_id=1913240726]
+self_modulate = Color(0.97, 0.98, 0.98, 1)
+z_index = -8
+material = SubResource("depth_principal_pipe")
+position = Vector2(359, -125.000015)
+scale = Vector2(1, 1.8647686)
+texture = ExtResource("21_1jx17")
+flip_h = true
+metadata/_edit_lock_ = true
+
+[node name="Pedal16ftPipe05" type="Sprite2D" parent="Organparts" unique_id=1022403586]
+self_modulate = Color(0.86, 0.88, 0.89, 1)
+z_index = -9
+material = SubResource("depth_large_pipe")
+position = Vector2(347, -95.99999)
+scale = Vector2(3.818626, 3.9346151)
+texture = ExtResource("22_e77ib")
+flip_h = true
+metadata/_edit_lock_ = true
+
+[node name="Pedal16ftPipe03" type="Sprite2D" parent="Organparts" unique_id=2136896538]
+self_modulate = Color(0.86, 0.88, 0.89, 1)
+z_index = -9
+material = SubResource("depth_large_pipe")
+position = Vector2(179, -152.00002)
+scale = Vector2(3.818626, 3.9346151)
+texture = ExtResource("22_e77ib")
+flip_h = true
+metadata/_edit_lock_ = true
+
+[node name="Pedal16ftPipe01" type="Sprite2D" parent="Organparts" unique_id=867901730]
+self_modulate = Color(0.86, 0.88, 0.89, 1)
+z_index = -9
+material = SubResource("depth_large_pipe")
+position = Vector2(9.000002, -211)
+scale = Vector2(3.818626, 3.9346151)
+texture = ExtResource("22_e77ib")
+flip_h = true
+metadata/_edit_lock_ = true
+
+[node name="Pedal16ftPipe04" type="Sprite2D" parent="Organparts" unique_id=479833989]
+self_modulate = Color(0.86, 0.88, 0.89, 1)
+z_index = -9
+material = SubResource("depth_large_pipe")
+position = Vector2(-336, -103)
+scale = Vector2(3.818626, 3.9346151)
+texture = ExtResource("22_e77ib")
+flip_h = true
+metadata/_edit_lock_ = true
+
+[node name="Pedal16ftPipe02" type="Sprite2D" parent="Organparts" unique_id=1810241114]
+self_modulate = Color(0.86, 0.88, 0.89, 1)
+z_index = -9
+material = SubResource("depth_large_pipe")
+position = Vector2(-168, -156.00002)
+scale = Vector2(3.818626, 3.9346151)
+texture = ExtResource("22_e77ib")
+flip_h = true
+metadata/_edit_lock_ = true
+
+[node name="Pedal16ftPipe06" type="Sprite2D" parent="Organparts" unique_id=1473002760]
+self_modulate = Color(0.86, 0.88, 0.89, 1)
+z_index = -8
+material = SubResource("depth_large_pipe")
+position = Vector2(-275.00003, 10.999998)
+scale = Vector2(3.818626, 3.9346151)
+texture = ExtResource("22_e77ib")
+flip_h = true
+metadata/_edit_lock_ = true
+
+[node name="Pedal16ftPipe10" type="Sprite2D" parent="Organparts" unique_id=1839620351]
+self_modulate = Color(0.86, 0.88, 0.89, 1)
+z_index = -10
+material = SubResource("depth_large_pipe")
+position = Vector2(-103, -182)
+scale = Vector2(3.818626, 3.9346151)
+texture = ExtResource("22_e77ib")
+flip_h = true
+metadata/_edit_lock_ = true
+
+[node name="Pedal16ftPipe11" type="Sprite2D" parent="Organparts" unique_id=549172701]
+self_modulate = Color(0.86, 0.88, 0.89, 1)
+z_index = -10
+material = SubResource("depth_large_pipe")
+position = Vector2(118.00001, -182)
+scale = Vector2(3.818626, 3.9346151)
+texture = ExtResource("22_e77ib")
+flip_h = true
+metadata/_edit_lock_ = true
+
+[node name="Pedal16ftPipe07" type="Sprite2D" parent="Organparts" unique_id=67674053]
+self_modulate = Color(0.86, 0.88, 0.89, 1)
+z_index = -8
+material = SubResource("depth_large_pipe")
+position = Vector2(-106.000046, -69)
+scale = Vector2(3.818626, 3.9346151)
+texture = ExtResource("22_e77ib")
+flip_h = true
+metadata/_edit_lock_ = true
+
+[node name="Pedal16ftPipe08" type="Sprite2D" parent="Organparts" unique_id=493228644]
+self_modulate = Color(0.86, 0.88, 0.89, 1)
+z_index = -8
+material = SubResource("depth_large_pipe")
+position = Vector2(119, -71)
+scale = Vector2(3.818626, 3.9346151)
+texture = ExtResource("22_e77ib")
+flip_h = true
+metadata/_edit_lock_ = true
+
+[node name="Pedal16ftPipe09" type="Sprite2D" parent="Organparts" unique_id=1841331932]
+self_modulate = Color(0.86, 0.88, 0.89, 1)
+z_index = -8
+material = SubResource("depth_large_pipe")
+position = Vector2(294, 13.999998)
+scale = Vector2(3.818626, 3.9346151)
+texture = ExtResource("22_e77ib")
+flip_h = true
+metadata/_edit_lock_ = true
+
+[node name="Principal8ftPipe15" type="Sprite2D" parent="Organparts" unique_id=958720160]
+self_modulate = Color(0.97, 0.98, 0.98, 1)
+z_index = -8
+material = SubResource("depth_principal_pipe")
+position = Vector2(378, -141.00002)
+scale = Vector2(1, 1.8647686)
+texture = ExtResource("21_1jx17")
+flip_h = true
+metadata/_edit_lock_ = true
+
+[node name="Principal8ftPipe17" type="Sprite2D" parent="Organparts" unique_id=866652587]
+self_modulate = Color(0.97, 0.98, 0.98, 1)
+z_index = -8
+material = SubResource("depth_principal_pipe")
+position = Vector2(402, -153.00002)
+scale = Vector2(1, 1.8647686)
+texture = ExtResource("21_1jx17")
+flip_h = true
+metadata/_edit_lock_ = true
+
+[node name="Principal8ftPipe19" type="Sprite2D" parent="Organparts" unique_id=432653585]
+self_modulate = Color(0.97, 0.98, 0.98, 1)
+z_index = -8
+material = SubResource("depth_principal_pipe")
+position = Vector2(421, -226.99998)
+scale = Vector2(1, 1.8647686)
+texture = ExtResource("21_1jx17")
+flip_h = true
+metadata/_edit_lock_ = true
+
+[node name="Principal8ftPipe21" type="Sprite2D" parent="Organparts" unique_id=2000458830]
+self_modulate = Color(0.97, 0.98, 0.98, 1)
+z_index = -8
+material = SubResource("depth_principal_pipe")
+position = Vector2(441, -242)
+scale = Vector2(1, 1.8647686)
+texture = ExtResource("21_1jx17")
+flip_h = true
+metadata/_edit_lock_ = true
+
+[node name="Principal8ftPipe23" type="Sprite2D" parent="Organparts" unique_id=1057935469]
+self_modulate = Color(0.97, 0.98, 0.98, 1)
+z_index = -8
+material = SubResource("depth_principal_pipe")
+position = Vector2(460, -254.99998)
+scale = Vector2(1, 1.8647686)
+texture = ExtResource("21_1jx17")
+flip_h = true
+metadata/_edit_lock_ = true
+
+[node name="Principal8ftPipe25" type="Sprite2D" parent="Organparts" unique_id=2037886137]
+self_modulate = Color(0.97, 0.98, 0.98, 1)
+z_index = -8
+material = SubResource("depth_principal_pipe")
+position = Vector2(487, -254.00002)
+scale = Vector2(1, 1.8647686)
+texture = ExtResource("21_1jx17")
+metadata/_edit_lock_ = true
+
+[node name="Principal8ftPipe29" type="Sprite2D" parent="Organparts" unique_id=778537323]
+self_modulate = Color(0.97, 0.98, 0.98, 1)
+z_index = -8
+material = SubResource("depth_principal_pipe")
+position = Vector2(528, -224)
+scale = Vector2(1, 1.8647686)
+texture = ExtResource("21_1jx17")
+metadata/_edit_lock_ = true
+
+[node name="Principal8ftPipe27" type="Sprite2D" parent="Organparts" unique_id=823824923]
+self_modulate = Color(0.97, 0.98, 0.98, 1)
+z_index = -8
+material = SubResource("depth_principal_pipe")
+position = Vector2(507, -238)
+scale = Vector2(1, 1.8647686)
+texture = ExtResource("21_1jx17")
+metadata/_edit_lock_ = true
+
+[node name="Principal8ftPipe31" type="Sprite2D" parent="Organparts" unique_id=1887336961]
+self_modulate = Color(0.97, 0.98, 0.98, 1)
+z_index = -8
+material = SubResource("depth_principal_pipe")
+position = Vector2(551, -158)
+scale = Vector2(1, 1.8647686)
+texture = ExtResource("21_1jx17")
+metadata/_edit_lock_ = true
+
+[node name="Principal8ftPipe33" type="Sprite2D" parent="Organparts" unique_id=102059457]
+self_modulate = Color(0.97, 0.98, 0.98, 1)
+z_index = -8
+material = SubResource("depth_principal_pipe")
+position = Vector2(575, -141)
+scale = Vector2(1, 1.8647686)
+texture = ExtResource("21_1jx17")
+metadata/_edit_lock_ = true
+
+[node name="Principal8ftPipe35" type="Sprite2D" parent="Organparts" unique_id=1821276716]
+self_modulate = Color(0.97, 0.98, 0.98, 1)
+z_index = -8
+material = SubResource("depth_principal_pipe")
+position = Vector2(600, -122)
+scale = Vector2(1, 1.8647686)
+texture = ExtResource("21_1jx17")
+metadata/_edit_lock_ = true
+
+[node name="Principal8ftPipe37" type="Sprite2D" parent="Organparts" unique_id=1900944469]
+self_modulate = Color(0.97, 0.98, 0.98, 1)
+z_index = -8
+material = SubResource("depth_principal_pipe")
+position = Vector2(626, -93)
+scale = Vector2(1, 1.8647686)
+texture = ExtResource("21_1jx17")
+metadata/_edit_lock_ = true
+
+[node name="Principal8ftPipe39" type="Sprite2D" parent="Organparts" unique_id=213498422]
+self_modulate = Color(0.97, 0.98, 0.98, 1)
+z_index = -8
+material = SubResource("depth_principal_pipe")
+position = Vector2(653, -75)
+scale = Vector2(1, 1.8647686)
+texture = ExtResource("21_1jx17")
+metadata/_edit_lock_ = true
+
+[node name="OrganExhaustRoof" type="Marker2D" parent="." unique_id=1205667084]
+position = Vector2(0, -830)
+
+[node name="Exhaustspawners" type="Node2D" parent="." unique_id=1648151584]
+
+[node name="Pedal16ftPipe04" type="Marker2D" parent="Exhaustspawners" unique_id=160234246]
+position = Vector2(-348, -606)
+metadata/_edit_lock_ = true
+
+[node name="Pedal16ftPipe06" type="Marker2D" parent="Exhaustspawners" unique_id=1232597326]
+position = Vector2(-293, -442)
+
+[node name="Pedal16ftPipe07" type="Marker2D" parent="Exhaustspawners" unique_id=1215086387]
+position = Vector2(-114, -544)
+
+[node name="Pedal16ftPipe08" type="Marker2D" parent="Exhaustspawners" unique_id=442405638]
+position = Vector2(117, -541)
+
+[node name="Pedal16ftPipe09" type="Marker2D" parent="Exhaustspawners" unique_id=1930251120]
+position = Vector2(288, -458)
+
+[node name="Pedal16ftPipe10" type="Marker2D" parent="Exhaustspawners" unique_id=166975751]
+position = Vector2(-99, -641)
+
+[node name="Pedal16ftPipe11" type="Marker2D" parent="Exhaustspawners" unique_id=585460608]
+position = Vector2(124, -639)
+
+[node name="Pedal16ftPipe02" type="Marker2D" parent="Exhaustspawners" unique_id=1129513627]
+position = Vector2(-163, -661)
+metadata/_edit_lock_ = true
+
+[node name="Pedal16ftPipe01" type="Marker2D" parent="Exhaustspawners" unique_id=888610782]
+position = Vector2(14, -718)
+metadata/_edit_lock_ = true
+
+[node name="Pedal16ftPipe03" type="Marker2D" parent="Exhaustspawners" unique_id=59945053]
+position = Vector2(176, -659)
+metadata/_edit_lock_ = true
+
+[node name="Pedal16ftPipe05" type="Marker2D" parent="Exhaustspawners" unique_id=2145299835]
+position = Vector2(349, -596)
+metadata/_edit_lock_ = true
+
+[node name="Principal8ftPipe39" type="Marker2D" parent="Exhaustspawners" unique_id=936139828]
+position = Vector2(653, -315)
+
+[node name="Principal8ftPipe37" type="Marker2D" parent="Exhaustspawners" unique_id=1717445693]
+position = Vector2(626, -332)
+
+[node name="Principal8ftPipe35" type="Marker2D" parent="Exhaustspawners" unique_id=2103313910]
+position = Vector2(601, -360)
+
+[node name="Principal8ftPipe33" type="Marker2D" parent="Exhaustspawners" unique_id=661557919]
+position = Vector2(576, -377)
+
+[node name="Principal8ftPipe01" type="Marker2D" parent="Exhaustspawners" unique_id=926600498]
+position = Vector2(-232, -121)
+
+[node name="Principal8ftPipe03" type="Marker2D" parent="Exhaustspawners" unique_id=670253014]
+position = Vector2(-256, -134)
+
+[node name="Principal8ftPipe04" type="Marker2D" parent="Exhaustspawners" unique_id=196996815]
+position = Vector2(257, -147)
+
+[node name="Principal8ftPipe06" type="Marker2D" parent="Exhaustspawners" unique_id=1797736716]
+position = Vector2(277, -161)
+
+[node name="Principal8ftPipe02" type="Marker2D" parent="Exhaustspawners" unique_id=2008545214]
+position = Vector2(237, -126)
+
+[node name="Principal8ftPipe05" type="Marker2D" parent="Exhaustspawners" unique_id=1141190101]
+position = Vector2(-276, -154)
+
+[node name="Principal8ftPipe31" type="Marker2D" parent="Exhaustspawners" unique_id=1174412252]
+position = Vector2(551, -393)
+
+[node name="Principal8ftPipe29" type="Marker2D" parent="Exhaustspawners" unique_id=801272158]
+position = Vector2(529, -466)
+
+[node name="Principal8ftPipe27" type="Marker2D" parent="Exhaustspawners" unique_id=1421763188]
+position = Vector2(508, -479)
+
+[node name="Principal8ftPipe25" type="Marker2D" parent="Exhaustspawners" unique_id=2088490938]
+position = Vector2(487, -494)
+
+[node name="Principal8ftPipe23" type="Marker2D" parent="Exhaustspawners" unique_id=628414197]
+position = Vector2(461, -491)
+
+[node name="Principal8ftPipe21" type="Marker2D" parent="Exhaustspawners" unique_id=1518866940]
+position = Vector2(442, -477)
+
+[node name="Principal8ftPipe19" type="Marker2D" parent="Exhaustspawners" unique_id=920104094]
+position = Vector2(422, -463)
+
+[node name="Principal8ftPipe17" type="Marker2D" parent="Exhaustspawners" unique_id=960773384]
+position = Vector2(402, -391)
+
+[node name="Principal8ftPipe15" type="Marker2D" parent="Exhaustspawners" unique_id=831297268]
+position = Vector2(379, -377)
+
+[node name="Principal8ftPipe13" type="Marker2D" parent="Exhaustspawners" unique_id=1498583401]
+position = Vector2(359, -358)
+
+[node name="Principal8ftPipe11" type="Marker2D" parent="Exhaustspawners" unique_id=2108225591]
+position = Vector2(338, -336)
+
+[node name="Principal8ftPipe09" type="Marker2D" parent="Exhaustspawners" unique_id=1008000942]
+position = Vector2(315, -322)
+
+[node name="Principal8ftPipe07" type="Marker2D" parent="Exhaustspawners" unique_id=258221529]
+position = Vector2(289, -311)
+
+[node name="Principal8ftPipe08" type="Marker2D" parent="Exhaustspawners" unique_id=275503842]
+position = Vector2(-293, -306)
+
+[node name="Principal8ftPipe10" type="Marker2D" parent="Exhaustspawners" unique_id=527177292]
+position = Vector2(-318, -326)
+
+[node name="Principal8ftPipe12" type="Marker2D" parent="Exhaustspawners" unique_id=1241535040]
+position = Vector2(-343, -350)
+
+[node name="Principal8ftPipe14" type="Marker2D" parent="Exhaustspawners" unique_id=372783190]
+position = Vector2(-370, -366)
+
+[node name="Principal8ftPipe16" type="Marker2D" parent="Exhaustspawners" unique_id=1370513684]
+position = Vector2(-395, -382)
+
+[node name="Principal8ftPipe18" type="Marker2D" parent="Exhaustspawners" unique_id=1941119479]
+position = Vector2(-417, -452)
+
+[node name="Principal8ftPipe20" type="Marker2D" parent="Exhaustspawners" unique_id=2099672906]
+position = Vector2(-438, -461)
+
+[node name="Principal8ftPipe22" type="Marker2D" parent="Exhaustspawners" unique_id=1069330751]
+position = Vector2(-455, -479)
+
+[node name="Principal8ftPipe24" type="Marker2D" parent="Exhaustspawners" unique_id=2123190071]
+position = Vector2(-483, -478)
+
+[node name="Principal8ftPipe26" type="Marker2D" parent="Exhaustspawners" unique_id=257330354]
+position = Vector2(-504, -465)
+
+[node name="Principal8ftPipe28" type="Marker2D" parent="Exhaustspawners" unique_id=937769909]
+position = Vector2(-523, -450)
+
+[node name="Principal8ftPipe30" type="Marker2D" parent="Exhaustspawners" unique_id=1272056439]
+position = Vector2(-547, -383)
+
+[node name="Principal8ftPipe32" type="Marker2D" parent="Exhaustspawners" unique_id=2056211043]
+position = Vector2(-573, -371)
+
+[node name="Principal8ftPipe34" type="Marker2D" parent="Exhaustspawners" unique_id=153263913]
+position = Vector2(-593, -340)
+
+[node name="Principal8ftPipe36" type="Marker2D" parent="Exhaustspawners" unique_id=329108314]
+position = Vector2(-615, -316)
+
+[node name="Octave4ftPipe02" type="Marker2D" parent="Exhaustspawners" unique_id=1591830271]
+position = Vector2(-277, -5)
+
+[node name="Octave4ftPipe06" type="Marker2D" parent="Exhaustspawners" unique_id=1717165250]
+position = Vector2(-304, -27)
+
+[node name="Octave4ftPipe10" type="Marker2D" parent="Exhaustspawners" unique_id=1035865475]
+position = Vector2(-332, -42)
+
+[node name="Octave4ftPipe14" type="Marker2D" parent="Exhaustspawners" unique_id=1482131361]
+position = Vector2(-359, -59)
+
+[node name="Octave4ftPipe17" type="Marker2D" parent="Exhaustspawners" unique_id=974210013]
+position = Vector2(-386, -68)
+
+[node name="Octave4ftPipe21" type="Marker2D" parent="Exhaustspawners" unique_id=1554523456]
+position = Vector2(-410, -88)
+
+[node name="Octave4ftPipe25" type="Marker2D" parent="Exhaustspawners" unique_id=779805966]
+position = Vector2(-433, -111)
+
+[node name="Octave4ftPipe32" type="Marker2D" parent="Exhaustspawners" unique_id=1400513374]
+position = Vector2(-458, -148)
+
+[node name="Octave4ftPipe31" type="Marker2D" parent="Exhaustspawners" unique_id=88230729]
+position = Vector2(-477, -148)
+
+[node name="Octave4ftPipe28" type="Marker2D" parent="Exhaustspawners" unique_id=1701527988]
+position = Vector2(-496, -123)
+
+[node name="Octave4ftPipe04" type="Marker2D" parent="Exhaustspawners" unique_id=1086327014]
+position = Vector2(312, -15)
+
+[node name="Octave4ftPipe08" type="Marker2D" parent="Exhaustspawners" unique_id=789826975]
+position = Vector2(334, -40)
+
+[node name="Octave4ftPipe12" type="Marker2D" parent="Exhaustspawners" unique_id=1194185320]
+position = Vector2(358, -52)
+
+[node name="Octave4ftPipe16" type="Marker2D" parent="Exhaustspawners" unique_id=1507007107]
+position = Vector2(382, -67)
+
+[node name="Octave4ftPipe20" type="Marker2D" parent="Exhaustspawners" unique_id=306827815]
+position = Vector2(403, -87)
+
+[node name="Octave4ftPipe26" type="Marker2D" parent="Exhaustspawners" unique_id=1877702157]
+position = Vector2(425, -112)
+
+[node name="Octave4ftPipe29" type="Marker2D" parent="Exhaustspawners" unique_id=1248993999]
+position = Vector2(447, -134)
+
+[node name="Octave4ftPipe33" type="Marker2D" parent="Exhaustspawners" unique_id=26744805]
+position = Vector2(468, -154)
+
+[node name="Octave4ftPipe34" type="Marker2D" parent="Exhaustspawners" unique_id=2131906520]
+position = Vector2(490, -154)
+
+[node name="Octave4ftPipe30" type="Marker2D" parent="Exhaustspawners" unique_id=683648670]
+position = Vector2(513, -136)
+
+[node name="Octave4ftPipe27" type="Marker2D" parent="Exhaustspawners" unique_id=2064512701]
+position = Vector2(535, -119)
+
+[node name="Octave4ftPipe23" type="Marker2D" parent="Exhaustspawners" unique_id=571594189]
+position = Vector2(558, -97)
+
+[node name="Octave4ftPipe19" type="Marker2D" parent="Exhaustspawners" unique_id=1786065585]
+position = Vector2(578, -78)
+
+[node name="Octave4ftPipe15" type="Marker2D" parent="Exhaustspawners" unique_id=527372747]
+position = Vector2(602, -62)
+
+[node name="Octave4ftPipe11" type="Marker2D" parent="Exhaustspawners" unique_id=1145007924]
+position = Vector2(626, -46)
+
+[node name="Octave4ftPipe07" type="Marker2D" parent="Exhaustspawners" unique_id=1702525722]
+position = Vector2(651, -31)
+
+[node name="Octave4ftPipe03" type="Marker2D" parent="Exhaustspawners" unique_id=65316804]
+position = Vector2(671, -14)
+
+[node name="Octave4ftPipe24" type="Marker2D" parent="Exhaustspawners" unique_id=1823111418]
+position = Vector2(-513, -107)
+
+[node name="Octave4ftPipe22" type="Marker2D" parent="Exhaustspawners" unique_id=782305056]
+position = Vector2(-538, -90)
+
+[node name="Octave4ftPipe18" type="Marker2D" parent="Exhaustspawners" unique_id=1929562888]
+position = Vector2(-562, -73)
+
+[node name="Octave4ftPipe13" type="Marker2D" parent="Exhaustspawners" unique_id=2066916428]
+position = Vector2(-589, -57)
+
+[node name="Octave4ftPipe09" type="Marker2D" parent="Exhaustspawners" unique_id=1749531043]
+position = Vector2(-615, -42)
+
+[node name="Octave4ftPipe05" type="Marker2D" parent="Exhaustspawners" unique_id=1284614624]
+position = Vector2(-641, -23)
+
+[node name="Octave4ftPipe01" type="Marker2D" parent="Exhaustspawners" unique_id=736133164]
+position = Vector2(-663, -4)
+
+[node name="Principal8ftPipe38" type="Marker2D" parent="Exhaustspawners" unique_id=1252192826]
+position = Vector2(-640, -303)
+metadata/_edit_lock_ = true
+
+[node name="Exhaustsizes" type="Area2D" parent="." unique_id=154719973]
+
+[node name="Smallpipe" type="CollisionShape2D" parent="Exhaustsizes" unique_id=986564017]
+position = Vector2(-232, -121)
+shape = SubResource("RectangleShape2D_q45od")
+metadata/_edit_lock_ = true
+
+[node name="Bigpipe" type="CollisionShape2D" parent="Exhaustsizes" unique_id=1113239658]
+position = Vector2(349, -596)
+shape = SubResource("RectangleShape2D_3o1bh")
+metadata/_edit_lock_ = true
+
+[connection signal="finished" from="IdleOrgan" to="IdleOrgan" method="play"]
+[connection signal="finished" from="BossMusic" to="BossMusic" method="play"]

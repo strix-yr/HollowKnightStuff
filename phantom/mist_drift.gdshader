@@ -1,6 +1,7 @@
 shader_type canvas_item;
 
 uniform bool local_plume = false;
+uniform bool drifting_pipe_mist = false;
 uniform bool upper_haze = false;
 uniform bool intro_column = false;
 uniform bool jet_descending = false;
@@ -15,9 +16,11 @@ uniform float jet_roof_offset = 0.0;
 uniform float jet_scroll = 0.0;
 uniform bool pipe_exhaust = false;
 uniform sampler2D pipe_density_profile : filter_linear, repeat_disable;
+uniform float pipe_mouth_span = 0.12;
 uniform float layer_seed = 0.0;
 uniform float fall_speed = 1.0;
 uniform bool interactive_mist = false;
+uniform bool ground_flow = false;
 uniform float arena_light_mix = 0.0;
 uniform float phase_breakup = 0.0;
 uniform sampler2D flow_map : filter_linear, repeat_disable;
@@ -49,14 +52,17 @@ void fragment() {
 	float x = layer_uv.x + layer_seed;
 	float y = layer_uv.y;
 	float density_change = 0.0;
+	float ground_influence = 0.0;
 	float flow_feather = smoothstep(0.0, 0.23, layer_uv.y) * (1.0 - smoothstep(0.76, 1.0, layer_uv.y));
 	if (interactive_mist) {
 		vec2 field = (world_point - flow_bounds.xy) / flow_bounds.zw;
 		float edge = smoothstep(0.0, 0.04, min(field.x, 1.0 - field.x));
 		edge *= step(0.0, field.y) * (1.0 - smoothstep(1.0, 1.03, field.y));
 		vec3 flow = (texture(flow_map, field).rgb * 255.0 - 128.0) / 127.0 * edge;
-		x -= flow.x * 0.13;
-		y -= flow.y * flow_feather * (upper_haze ? 0.13 : 0.23);
+		float height_above_floor = flow_bounds.y + flow_bounds.w - world_point.y;
+		ground_influence = ground_flow ? 1.0 - smoothstep(60.0, 235.0, height_above_floor) : 0.0;
+		x -= flow.x * mix(0.13, 0.35, ground_influence);
+		y -= flow.y * mix(flow_feather * (upper_haze ? 0.13 : 0.23), upper_haze ? 0.13 : 0.50, ground_influence);
 		density_change = flow.z;
 	}
 	float t = TIME;
@@ -76,10 +82,11 @@ void fragment() {
 		float pockets = fog_noise(vec2(x * 3.2, jet_y * 4.9));
 		float crest = 1.02 - jet_fill + (current - 0.5) * 0.11;
 		float visible_height = smoothstep(crest - 0.045, crest + 0.075, jet_descending ? 1.0 - y : y);
+		float mouth_flow = 0.0;
 		if (pipe_exhaust) {
 			float profile_y = y + (pockets - 0.5) * 0.042;
 			vec2 carried_fog = texture(pipe_density_profile, vec2(0.5, profile_y)).rg;
-			float mouth_flow = smoothstep(0.87, 0.98, y) * jet_floor_glow;
+			mouth_flow = smoothstep(1.0 - pipe_mouth_span, 1.0 - pipe_mouth_span * 0.18, y) * jet_floor_glow;
 			visible_height = max(carried_fog.r * 0.67, mouth_flow);
 			x = (x - 0.5) / mix(0.70, 1.0, carried_fog.g * (1.0 - mouth_flow)) + 0.5;
 		}
@@ -117,7 +124,7 @@ void fragment() {
 
 		float lower_glow = smoothstep(0.80, 0.97, y) * (0.4 + 0.6 * broad_cloud);
 		if (!jet_descending) {
-			lower_glow *= jet_floor_glow;
+			lower_glow = pipe_exhaust ? mouth_flow * (0.58 + 0.42 * broad_cloud) : lower_glow * jet_floor_glow;
 			grey = mix(grey, 0.92, lower_glow);
 			density = max(density, lower_glow * core * floor_feather * visible_height * remaining * 0.84);
 		}
@@ -138,6 +145,17 @@ void fragment() {
 		float vertical_feather = smoothstep(0.0, 0.16, y) * (1.0 - smoothstep(0.75, 1.0, y));
 		density = silhouette * vertical_feather * mix(0.48, 1.0, billow) * texture_breakup;
 		grey = min(1.0, mix(0.50, 0.79, billow) * plume_grey_scale);
+		if (drifting_pipe_mist) {
+			vec2 curl = vec2(fog_noise(flow + 13.0), fog_noise(flow * 1.17 - 9.0)) - 0.5;
+			vec2 p = layer_uv + curl * 0.18;
+			float body = length((p - vec2(0.42, 0.52)) * vec2(2.55, 2.68));
+			float wisp_edge = length((p - vec2(0.68, 0.43)) * vec2(3.8, 3.3));
+			float soft_edge = 1.0 - smoothstep(0.25, 1.0, min(body, wisp_edge) + (0.47 - billow) * 0.30);
+			vec2 sides = min(layer_uv, 1.0 - layer_uv);
+			float feather = smoothstep(0.0, 0.16, min(sides.x, sides.y));
+			density = soft_edge * feather * mix(0.33, 0.88, billow) * texture_breakup;
+			grey = mix(0.44, 0.72, billow);
+		}
 	} else if (upper_haze) {
 		// The broad layer falls toward the stage. A slower second layer adds depth.
 		vec2 flow = vec2(x * 1.60 + t * 0.043, y * 3.0 - t * 0.53 * fall_speed);
@@ -157,16 +175,20 @@ void fragment() {
 		// Keep a continuous floor blanket with an uneven, slowly rolling crest.
 		float crest = 0.56 - roll * 0.31;
 		float blanket = smoothstep(crest - 0.15, crest + 0.27, y);
-		float lower_edge = 1.0 - smoothstep(0.91, 1.0, y);
+		// Wind rolls the crest. The underside stays at the floor instead of clipping as the fog rises.
+		float still_blanket = smoothstep(crest - 0.15, crest + 0.27, layer_uv.y);
+		blanket = max(blanket, still_blanket * ground_influence * 0.82);
+		float lower_edge = 1.0 - smoothstep(0.91, 1.0, layer_uv.y);
 		float thread = fog_noise(vec2(x * 4.0 - t * 0.28, y * 2.0 + t * 0.08));
 		density = blanket * lower_edge * (0.49 + detail * 0.22 + thread * 0.15);
 		grey = mix(0.47, 0.74, thread);
 	}
 	if (interactive_mist) {
 		float texture_breakup = mix(0.59, 1.0, detail) * mix(0.78, 1.0, roll);
-		float displaced_mist = max(density_change, 0.0) * texture_breakup * flow_feather;
-		density *= clamp(1.0 + density_change * 1.95, 0.18, 1.45);
-		density += (1.0 - density) * displaced_mist * (upper_haze ? 1.65 : 0.92);
+		float displaced_mist = max(density_change, 0.0) * texture_breakup * max(flow_feather, ground_influence);
+		float baseline_visibility = mix(0.12, 0.74, ground_influence);
+		density *= clamp(1.0 + density_change * mix(1.95, 3.65, ground_influence), baseline_visibility, 1.55);
+		density += (1.0 - density) * displaced_mist * (upper_haze ? 1.65 : 1.20);
 		grey = mix(grey, 0.62, clamp(displaced_mist * 1.6, 0.0, 0.75));
 	}
 	vec3 fog_color = vec3(grey);

@@ -75,6 +75,7 @@ static func approaches(wave: Node2D, fighter: Node2D, bounds: Rect2, lead: float
 	if wave.has_method(&"hit_bounds"):
 		var floor_y := wave.global_position.y
 		var crest_height := 136.0 * (1.67 * HEAVY_DAMAGE_HEIGHT_RATIO if wave.get(&"heavy") == true else 1.0)
+		crest_height *= wave.global_transform.y.length()
 		current = wave.call(&"hit_bounds")
 		current.position.y = floor_y - crest_height
 		current.size.y = crest_height
@@ -115,7 +116,7 @@ func can_hit() -> bool:
 
 func hit_bounds() -> Rect2:
 	var damage_height := height * (HEAVY_DAMAGE_HEIGHT_RATIO if heavy else 0.88)
-	return Rect2(global_position + Vector2(-width * 0.46, -damage_height), Vector2(width * 0.92, damage_height))
+	return global_transform * Rect2(Vector2(-width * 0.46, -damage_height), Vector2(width * 0.92, damage_height))
 
 func spread_progress(delay := 0.0) -> float:
 	return smoothstep(spread_start_time + delay, SPREAD_END_TIME + delay, age / spread_time_multiplier)

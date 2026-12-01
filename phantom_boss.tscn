@@ -240,6 +240,20 @@
 [ext_resource type="AudioStream" uid="uid://cqbdjbvt6ppnj" path="res://phantom/voices/stun/stun_04.wav" id="voice_stun_04"]
 [ext_resource type="AudioStream" uid="uid://dasu0wfd3800c" path="res://phantom/voices/stun/stun_08.wav" id="voice_stun_08"]
 
+[sub_resource type="Shader" id="Shader_phantom_hit_flash"]
+code = "shader_type canvas_item;
+
+uniform float flash_amount : hint_range(0.0, 1.0) = 0.0;
+
+void fragment() {
+	COLOR.rgb = mix(COLOR.rgb, vec3(1.0), flash_amount);
+}"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_phantom_hit_flash"]
+resource_local_to_scene = true
+shader = SubResource("Shader_phantom_hit_flash")
+shader_parameter/flash_amount = 0.0
+
 [sub_resource type="AtlasTexture" id="ph_parry0008"]
 atlas = ExtResource("parry_sheet")
 region = Rect2(0, 692, 726, 346)
@@ -934,9 +948,6 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": ExtResource("24_688ou")
-}, {
-"duration": 1.0,
 "texture": ExtResource("25_d6tmq")
 }, {
 "duration": 1.0,
@@ -1133,6 +1144,29 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
+"texture": ExtResource("31_hk7fi")
+}, {
+"duration": 1.0,
+"texture": ExtResource("32_jmgeu")
+}, {
+"duration": 1.0,
+"texture": ExtResource("33_7rn7r")
+}, {
+"duration": 1.0,
+"texture": ExtResource("34_6etyi")
+}, {
+"duration": 1.0,
+"texture": ExtResource("35_dn7we")
+}, {
+"duration": 1.0,
+"texture": ExtResource("36_7jnyi")
+}],
+"loop": 1,
+"name": &"Finale Idle",
+"speed": 12.0
+}, {
+"frames": [{
+"duration": 1.0,
 "texture": ExtResource("ph_antic0002")
 }, {
 "duration": 1.0,
@@ -1161,29 +1195,6 @@ animations = [{
 }],
 "loop": 1,
 "name": &"Idle",
-"speed": 12.0
-}, {
-"frames": [{
-"duration": 1.0,
-"texture": ExtResource("31_hk7fi")
-}, {
-"duration": 1.0,
-"texture": ExtResource("32_jmgeu")
-}, {
-"duration": 1.0,
-"texture": ExtResource("33_7rn7r")
-}, {
-"duration": 1.0,
-"texture": ExtResource("34_6etyi")
-}, {
-"duration": 1.0,
-"texture": ExtResource("35_dn7we")
-}, {
-"duration": 1.0,
-"texture": ExtResource("36_7jnyi")
-}],
-"loop": 1,
-"name": &"Finale Idle",
 "speed": 12.0
 }, {
 "frames": [{
@@ -1586,12 +1597,6 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": ExtResource("50_hy27p")
-}, {
-"duration": 1.0,
-"texture": ExtResource("51_aw7x3")
-}, {
-"duration": 1.0,
 "texture": ExtResource("52_ufi11")
 }, {
 "duration": 1.0,
@@ -1609,8 +1614,22 @@ animations = [{
 "duration": 1.0,
 "texture": ExtResource("57_5jkk3")
 }],
-"loop": 0,
+"loop": 1,
 "name": &"Run",
+"speed": 15.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("49_iv8ap")
+}, {
+"duration": 1.0,
+"texture": ExtResource("50_hy27p")
+}, {
+"duration": 1.0,
+"texture": ExtResource("51_aw7x3")
+}],
+"loop": 0,
+"name": &"Run Antic",
 "speed": 15.0
 }, {
 "frames": [{
@@ -2541,9 +2560,11 @@ script = ExtResource("controller")
 [node name="Visual" type="Node2D" parent="." unique_id=285334597]
 
 [node name="Pose" type="AnimatedSprite2D" parent="Visual" unique_id=829847809]
+material = SubResource("ShaderMaterial_phantom_hit_flash")
 scale = Vector2(0.62, 0.62)
 sprite_frames = SubResource("SpriteFrames_phantom")
-animation = &"antic"
+animation = &"Downed Loop"
+frame_progress = 0.60353374
 
 [node name="Hurtbox" type="Area2D" parent="." unique_id=1578196102]
 collision_layer = 8

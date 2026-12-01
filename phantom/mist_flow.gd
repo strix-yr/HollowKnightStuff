@@ -4,6 +4,7 @@ const COLUMNS := 48
 const ROWS := 30
 const CELLS := COLUMNS * ROWS
 const MAX_SPEED := 740.0
+const FLOOR_RESERVE := 0.91
 
 var bounds: Rect2
 var texture: ImageTexture
@@ -33,18 +34,52 @@ func _init(area: Rect2) -> void:
 		for col in COLUMNS:
 			density[row * COLUMNS + col] = baseline
 
-func push_actor(point: Vector2, movement: Vector2, radius: float, delta: float) -> void:
+func push_wind(point: Vector2, force: Vector2, radius: float, delta: float, pressure := 1.0) -> void:
 	var center := (point - bounds.position) / cell_size
 	var reach := Vector2(radius, radius) / cell_size
-	var force := (movement / delta).limit_length(MAX_SPEED)
+	force = force.limit_length(MAX_SPEED)
+	var force_size := force.length()
 	for row in range(maxi(0, floori(center.y - reach.y)), mini(ROWS, ceili(center.y + reach.y))):
 		for col in range(maxi(0, floori(center.x - reach.x)), mini(COLUMNS, ceili(center.x + reach.x))):
 			var offset := (Vector2(col + 0.5, row + 0.5) - center) / reach
 			var weight := maxf(0.0, 1.0 - offset.length_squared())
 			var direction := offset.normalized()
-			var target := force * 0.86 + direction * force.length() * 0.28
+			var floor_distance := bounds.end.y - (bounds.position.y + (row + 0.5) * cell_size.y)
+			var contact := 1.0 - smoothstep(18.0, 105.0, floor_distance)
+			var target := force * 0.86 + direction * force_size * 0.42
+			if force.y > 0.0:
+				# Downward air turns sideways when it meets the stage.
+				target.x += offset.x * force.y * 2.3 * contact
+				target.y *= 1.0 - contact
 			var index := row * COLUMNS + col
-			velocity[index] = velocity[index].lerp(target, weight * (1.0 - exp(-18.0 * delta)))
+			var response := weight * (1.0 - exp(-24.0 * pressure * delta))
+			velocity[index] = velocity[index].lerp(target.limit_length(MAX_SPEED), response)
+
+func push_combat(point: Vector2, wind: Vector2, radius: float, delta: float, pressure: float) -> void:
+	push_wind(point, wind, radius, delta, pressure * 1.8)
+	var height := maxf(0.0, bounds.end.y - point.y)
+	var floor_contact := 1.0 - smoothstep(radius * 0.38, radius + cell_size.y, height)
+	if floor_contact > 0.0:
+		lift_floor_mist(point.x, wind.x, delta, radius * 0.82, floor_contact * pressure * 3.2)
+
+func lift_floor_mist(world_x: float, speed: float, delta: float, radius := 80.0, strength := 1.0) -> void:
+	var center := (world_x - bounds.position.x) / cell_size.x
+	var reach := radius / cell_size.x
+	var pace := smoothstep(0.0, 680.0, absf(speed))
+	var layer := (ROWS - 1) * COLUMNS
+	var loft := (ROWS - 3) * COLUMNS
+	var floor_minimum := resting_density[ROWS - 1] * FLOOR_RESERVE
+	for col in range(maxi(0, floori(center - reach)), mini(COLUMNS, ceili(center + reach))):
+		var offset := (col + 0.5 - center) / reach
+		var weight := maxf(0.0, 1.0 - offset * offset)
+		var available := minf(maxf(0.0, density[layer + col] - floor_minimum), 1.0 - density[loft + col])
+		# Lift a small amount out of the blanket and send it into the trailing air.
+		var lifted := minf(available, lerpf(0.28, 1.28, pace) * delta * weight * strength)
+		density[layer + col] -= lifted
+		density[loft + col] += lifted
+		var wake := Vector2(-speed * 0.16 + offset * 30.0, -lerpf(85.0, 225.0, pace))
+		var response := weight * (1.0 - exp(-16.0 * strength * delta))
+		velocity[loft + col] = velocity[loft + col].lerp(wake, response)
 
 func push_jet(ground: Vector2, width: float, height: float, descending: bool, fill: float, strength: float, delta: float) -> void:
 	var center := (ground.x - bounds.position.x) / cell_size.x
@@ -57,19 +92,38 @@ func push_jet(ground: Vector2, width: float, height: float, descending: bool, fi
 		var coverage := smoothstep(front - 46.0, front + 46.0, above_floor)
 		if not descending:
 			coverage = 1.0 - coverage
-		var floor_spread := (1.0 - smoothstep(15.0, 125.0, above_floor)) if descending else 0.0
+		var floor_contact := 1.0 - smoothstep(15.0, 125.0, above_floor)
+		var floor_spread := floor_contact if descending else 0.0
 		for col in range(maxi(0, floori(center - reach)), mini(COLUMNS, ceili(center + reach))):
 			var offset := (col + 0.5 - center) / reach
 			var core := maxf(0.0, 1.0 - offset * offset)
-			var vertical := 700.0 * (1.0 - floor_spread) if descending else -680.0
+			var vertical := 700.0 * (1.0 - floor_spread) if descending else lerpf(-680.0, -165.0, floor_contact)
 			var horizontal := offset * lerpf(-245.0, 1500.0, floor_spread)
 			var index := row * COLUMNS + col
 			var blend := core * coverage * (1.0 - exp(-13.0 * strength * delta))
 			velocity[index] = velocity[index].lerp(Vector2(horizontal, vertical), blend)
+	if not descending:
+		var lift := smoothstep(0.02, 0.22, fill) * strength
+		lift_floor_mist(ground.x, 0.0, delta, width * 0.68, lift * 3.7)
+
+func deposit_at_floor(world_x: float, width: float, amount: float) -> void:
+	var center := (world_x - bounds.position.x) / cell_size.x
+	var radius := maxf(2.3, width * 1.4 / cell_size.x)
+	var first := maxi(0, floori(center - radius))
+	var last := mini(COLUMNS - 1, ceili(center + radius))
+	for depth in 4:
+		var row := ROWS - 1 - depth
+		var surface_weight := 1.0 - float(depth) / 4.0
+		for col in range(first, last + 1):
+			var offset := (col + 0.5 - center) / radius
+			var footprint := maxf(0.0, 1.0 - offset * offset) * surface_weight
+			var index := row * COLUMNS + col
+			density[index] = minf(1.0, density[index] + amount * 0.26 * footprint)
+			velocity[index].x = lerpf(velocity[index].x, offset * 126.0, minf(0.44, amount * footprint * 0.73))
 
 func step(delta: float) -> void:
-	var momentum := exp(-2.45 * delta)
-	var refill := 1.0 - exp(-0.62 * delta)
+	var momentum := exp(-1.85 * delta)
+	var refill := 1.0 - exp(-0.55 * delta)
 	var settle := lerpf(50.0, 82.0, phase)
 	var inv_cell := Vector2.ONE / cell_size
 	var drift := Vector2(0.0, settle * delta * inv_cell.y)
@@ -88,6 +142,8 @@ func step(delta: float) -> void:
 			# Settling moves displaced mist down while the floor blanket is replenished.
 			var displaced := sample_density(backtrack - drift) - sample_resting(backtrack.y - drift.y)
 			var mist := clampf(lerpf(sample_resting(backtrack.y) + displaced, baseline, refill), 0.0, 1.0)
+			if row == ROWS - 1:
+				mist = maxf(mist, baseline * FLOOR_RESERVE)
 			next_density[index] = mist
 			var encoded := (wind / MAX_SPEED).clamp(-Vector2.ONE, Vector2.ONE) * 127.0
 			image.set_pixel(col, row, Color8(

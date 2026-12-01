@@ -234,6 +234,8 @@ const PLAYER_CROSSING_SPEED_MULTIPLIER := 1.15
 @export_range(1.0, 3.0, 0.05) var e_wave_extra_thickness: float = 1.35
 @export var slam_wave_damage: int = 55
 @export var ground_stab_impact_damage: int = 115
+@export var ground_attack_scale := 1.0
+@export var low_attack_draw_order := -20
 @export_group("Stab the ground: quick camera shake")
 @export var slam_camera_shake_enabled: bool = true
 @export_range(0.02, 0.5, 0.01) var slam_camera_shake_duration: float = 0.13
@@ -526,6 +528,8 @@ var exploration_abilities_free := false:
 		if value != exploration_abilities_free:
 			nail_teleport_requested = false
 		exploration_abilities_free = value
+var heal_queued := false
+var heal_from_buffer := false
 var heal_elapsed := 0.0
 var heal_committed := false
 var heal_frame_offsets := PackedFloat32Array()
@@ -704,6 +708,8 @@ var combo_next_attack: StringName = &"":
 		attack_buffer_remaining = 0.0
 		buffered_attack_direction = 0.0
 var combat_feedback: CombatFeedback
+var grounded_slash_recoil := 0.0
+var recoil_action_generation := -1
 var clash_timer: Timer
 var clash_pause_active := false
 var clash_resume_scale := 1.0
@@ -838,13 +844,11 @@ func _ready() -> void:
 	sprite_original_offset = zemer_sprite.offset
 	sprite_original_x = zemer_sprite.position.x
 	sprite_original_material = zemer_sprite.material
-	var wave_floor := get_tree().get_first_node_in_group(&"shockwave_floor") as CollisionPolygon2D
-	if wave_floor != null and not wave_floor.polygon.is_empty():
-		shockwave_floor_clip = ShaderMaterial.new()
-		shockwave_floor_clip.shader = WAVE_FLOOR_CLIP_SHADER
-		shockwave_floor_clip.set_shader_parameter("floor_y", wave_floor.to_global(wave_floor.polygon[0]).y)
-		zemer_sprite.animation_changed.connect(_update_cast_floor_clip)
-		_update_cast_floor_clip()
+	var wave_floor := get_tree().get_first_node_in_group(&"shockwave_floor")
+	if wave_floor is CollisionPolygon2D and not wave_floor.polygon.is_empty():
+		_setup_wave_floor_clip(wave_floor.to_global(wave_floor.polygon[0]).y)
+	elif wave_floor is CollisionShape2D and wave_floor.shape is RectangleShape2D:
+		_setup_wave_floor_clip(wave_floor.to_global(Vector2.UP * wave_floor.shape.size.y * 0.5).y)
 	_build_frame_body_cache()
 	if estocada_effect != null and estocada_effect.sprite_frames != null and estocada_effect.sprite_frames.has_animation(&"estocada"):
 		var effect_frames := estocada_effect.sprite_frames.duplicate() as SpriteFrames
@@ -862,7 +866,7 @@ func _ready() -> void:
 			# exception: its actual Area2D effect must be visible on impact.
 			if area_name not in ["estocada", "aerial"]:
 				area.z_as_relative = false
-				area.z_index = 1 if area_name == "hypercut" else -20
+				area.z_index = 1 if area_name == "hypercut" else low_attack_draw_order
 			_set_area_enabled(area, false)
 			if area_name == "hypercut":
 				for child: Node in area.get_children():
@@ -878,7 +882,7 @@ func _ready() -> void:
 		# NOT modify the CharacterBody2D floor/wall collision mask.
 		slash_area.collision_mask = attack_collision_mask & ~slash_terrain_exclusion_mask
 		slash_area.z_as_relative = false
-		slash_area.z_index = -20
+		slash_area.z_index = low_attack_draw_order
 		for child: Node in slash_area.get_children():
 			if child is CollisionShape2D:
 				var shape: CollisionShape2D = child as CollisionShape2D
@@ -921,6 +925,14 @@ func _ready() -> void:
 	else:
 		_apply_facing()
 		_play_locomotion()
+
+
+func _setup_wave_floor_clip(floor_y: float) -> void:
+	shockwave_floor_clip = ShaderMaterial.new()
+	shockwave_floor_clip.shader = WAVE_FLOOR_CLIP_SHADER
+	shockwave_floor_clip.set_shader_parameter("floor_y", floor_y)
+	zemer_sprite.animation_changed.connect(_update_cast_floor_clip)
+	_update_cast_floor_clip()
 
 
 func _update_cast_floor_clip() -> void:
@@ -1101,6 +1113,10 @@ func _physics_process(delta: float) -> void:
 		move_and_slide()
 		return
 
+	if not controls_enabled or ai_enabled:
+		heal_queued = false
+	if _try_start_queued_heal():
+		return
 	if state == MoveState.HEAL:
 		_update_heal(delta)
 		return
@@ -1146,6 +1162,7 @@ func _physics_process(delta: float) -> void:
 		return
 	_apply_gravity(delta)
 	move_and_slide()
+	_update_grounded_slash_recoil(delta)
 	if is_on_floor():
 		if (state == MoveState.AERIAL or (register_as_player and state == MoveState.JUMP_STRIKE)) and not aerial_strike_launch_pending:
 			aerial_strike_landed = true
@@ -1342,7 +1359,7 @@ func _input(event: InputEvent) -> void:
 			if is_instance_valid(flying_nail):
 				_recall_nail()
 			else:
-				_start_heal()
+				_request_heal()
 			get_viewport().set_input_as_handled()
 		KEY_E, KEY_F, KEY_R:
 			_request_combat_chord(key)
@@ -1580,20 +1597,39 @@ func _heal_pose_bottom(texture: Texture2D) -> float:
 	return bottom
 
 
-func _start_heal() -> void:
-	if not register_as_player or state != MoveState.FREE or not is_on_floor() or _is_vanished() or health >= max_health or not _has_animation(ANIM_HEAL):
+func _request_heal() -> void:
+	if not register_as_player or health >= max_health:
+		return
+	if state != MoveState.FREE or not is_on_floor() or _is_vanished():
+		heal_queued = true
+		return
+	heal_queued = false
+	_start_heal(false)
+
+
+func _try_start_queued_heal() -> bool:
+	if not heal_queued or state != MoveState.FREE or not is_on_floor() or _is_vanished():
+		return false
+	heal_queued = false
+	_start_heal(true)
+	return state == MoveState.HEAL
+
+
+func _start_heal(from_buffer: bool) -> void:
+	if health >= max_health or not _has_animation(ANIM_HEAL):
 		return
 	if focus < HEAL_FOCUS_COST:
 		focus_blocked.emit(HEAL_FOCUS_COST)
 		return
 	heal_elapsed = 0.0
 	heal_committed = false
+	heal_from_buffer = from_buffer
 	velocity = Vector2.ZERO
 	_begin_action(MoveState.HEAL, ANIM_HEAL)
 	zemer_sprite.speed_scale = 1.0
 	heal_petals = HealPetals.new()
 	heal_petals.z_as_relative = false
-	heal_petals.z_index = 3
+	heal_petals.z_index = zemer_sprite.z_index + (z_index if zemer_sprite.z_as_relative else 0) - 1
 	heal_petals.flash_center = Vector2(facing * 20.0, -17.0)
 	add_child(heal_petals)
 	heal_petals.top_level = true
@@ -1602,7 +1638,7 @@ func _start_heal() -> void:
 
 
 func _update_heal(delta: float) -> void:
-	if ai_enabled or not controls_enabled or (not heal_committed and not Input.is_physical_key_pressed(KEY_C)):
+	if ai_enabled or not controls_enabled or (not heal_committed and not heal_from_buffer and not Input.is_physical_key_pressed(KEY_C)):
 		_end_heal()
 		return
 	velocity.x = 0.0
@@ -3145,6 +3181,9 @@ func _update_flying_nail(delta: float) -> void:
 					# The tip touches the surface. The nail's center stays outside
 					# terrain instead of burying half its sprite in the TileMap.
 					destination = hit_point - displacement.normalized() * nail_tip_offset + hit_normal * nail_embed_offset
+	var nail_travel := destination - start
+	if nail_travel.length_squared() > 0.01:
+		stir_attack_mist(start.lerp(destination, 0.5), nail_travel.normalized() * 520.0, 92.0)
 	if exploration_abilities_free:
 		flying_nail.global_position = destination
 	else:
@@ -5664,7 +5703,7 @@ func _update_attack_hits() -> bool:
 			var other: Object = hit.get("collider") as Object
 			if other is Node:
 				var previous_hits := last_slash_damage_hits if shape_node == gap_shape else {}
-				_try_damage(other as Node, current_damage, hit_this_window, true, earns_focus, current_attack_area, previous_hits)
+				_try_damage(other as Node, current_damage, hit_this_window, true, earns_focus, current_attack_area, previous_hits, shape_node)
 				if strike_generation != action_generation or dead:
 					return true
 	if register_as_player and current_attack_area == slash_area:
@@ -5735,7 +5774,18 @@ func _pogo_crosses_hurtbox(from: Vector2, to: Vector2, half_size: Vector2, reach
 	return false
 
 
-func _try_damage(collider: Node, amount: int, hit_ids: Dictionary, from_overlap := false, earns_focus := false, attack_area: Area2D = null, previous_hits: Dictionary = {}) -> void:
+func _update_grounded_slash_recoil(delta: float) -> void:
+	if is_zero_approx(grounded_slash_recoil):
+		return
+	if not is_on_floor() or state not in [MoveState.PRIMARY_SLASH, MoveState.FREE]:
+		grounded_slash_recoil = 0.0
+		return
+	var next_speed := move_toward(grounded_slash_recoil, 0.0, 2050.0 * delta)
+	var displacement := Vector2((grounded_slash_recoil + next_speed) * 0.5 * delta, 0.0)
+	grounded_slash_recoil = 0.0 if move_and_collide(displacement) else next_speed
+
+func _try_damage(collider: Node, amount: int, hit_ids: Dictionary, from_overlap := false, earns_focus := false,
+		attack_area: Area2D = null, previous_hits: Dictionary = {}, contact_shape: CollisionShape2D = null) -> void:
 	# Terrain overlaps are never damage targets. They cannot impart
 	# physics impulse through an Area2D, unlike the body collider.
 	if collider is TileMapLayer or collider.is_in_group(&"terrain"):
@@ -5774,6 +5824,10 @@ func _try_damage(collider: Node, amount: int, hit_ids: Dictionary, from_overlap 
 		victim.call(&"tomar_dano", amount)
 		accepted = true
 	if accepted and register_as_player:
+		if amount > 0 and state == MoveState.PRIMARY_SLASH and primary_combo_step >= 0 and is_on_floor() and recoil_action_generation != action_generation:
+			var away := signf(global_position.x - victim.global_position.x)
+			grounded_slash_recoil = 155.0 * (away if not is_zero_approx(away) else -facing)
+			recoil_action_generation = action_generation
 		if state == MoveState.POGO and not pogo_bounced:
 			air_dash_used = false
 			double_jump_used = false
@@ -5783,13 +5837,17 @@ func _try_damage(collider: Node, amount: int, hit_ids: Dictionary, from_overlap 
 			if attack_area != null and attack_area == flying_nail:
 				nail_outbound_focus_earned = true
 			_change_focus(1)
-		elif from_overlap and amount >= 60 and is_instance_valid(victim):
+		if from_overlap and amount > 0 and (earns_focus or amount >= 60) and is_instance_valid(victim):
 			var target_shape := _damage_shape(victim)
 			var point := victim.global_position
 			if target_shape != null and target_shape.shape != null:
 				var bounds := target_shape.global_transform * target_shape.shape.get_rect()
 				point = bounds.get_center()
 				point.x = lerpf(point.x, clampf(global_position.x, bounds.position.x, bounds.end.x), 0.66)
+				if contact_shape != null and contact_shape.shape != null:
+					var cut := bounds.intersection(contact_shape.global_transform * contact_shape.shape.get_rect())
+					if cut.has_area():
+						point = cut.get_center()
 			combat_feedback.confirm_hit(point, Vector2(facing, -0.25))
 
 
@@ -6180,6 +6238,7 @@ func _spawn_playable_ground_waves(finisher := false) -> void:
 	for direction in [-1.0, 1.0]:
 		var wave := GroundWave.new()
 		wave.configure_zemer_stab(direction)
+		wave.scale *= ground_attack_scale
 		if finisher:
 			wave.heavy = true
 			wave.crest_width_multiplier *= 1.35
@@ -6200,7 +6259,8 @@ func _hit_ground_stab_impact(floor_point: Vector2, cast_hits: Dictionary) -> voi
 	burst_shape.height = 220.0
 	var query := PhysicsShapeQueryParameters2D.new()
 	query.shape = burst_shape
-	query.transform = Transform2D(PI * 0.5, floor_point + Vector2.UP * 46.0)
+	query.transform = Transform2D(PI * 0.5, floor_point + Vector2.UP * 46.0 * ground_attack_scale)
+	query.transform = query.transform.scaled_local(Vector2.ONE * ground_attack_scale)
 	if is_instance_valid(combat_hitbox_debug):
 		combat_hitbox_debug.mark_impact(burst_shape, query.transform)
 	query.collision_mask = attack_collision_mask & ~slash_terrain_exclusion_mask
@@ -6223,11 +6283,11 @@ func _hit_ground_stab_impact(floor_point: Vector2, cast_hits: Dictionary) -> voi
 	flash.top_level = true
 	flash.z_as_relative = false
 	flash.z_index = 3
-	flash.scale = Vector2(0.55, 0.65)
+	flash.scale = Vector2(0.55, 0.65) * ground_attack_scale
 	add_child(flash)
-	flash.global_position = floor_point + Vector2.UP * 11.0
+	flash.global_position = floor_point + Vector2.UP * 11.0 * ground_attack_scale
 	var fade := flash.create_tween().set_parallel()
-	fade.tween_property(flash, "scale", Vector2.ONE, 0.13).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	fade.tween_property(flash, "scale", Vector2.ONE * ground_attack_scale, 0.13).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	fade.tween_property(flash, "modulate:a", 0.0, 0.20)
 	fade.chain().tween_callback(flash.queue_free)
 
@@ -6242,12 +6302,19 @@ func _damage_shape(fighter: Node2D) -> CollisionShape2D:
 	return hurtbox if hurtbox != null else _combat_body(fighter)
 
 
+func stir_attack_mist(point: Vector2, wind: Vector2, radius: float) -> void:
+	var arena := get_parent()
+	if arena != null and arena.has_method(&"push_combat_mist"):
+		arena.call(&"push_combat_mist", point, wind, radius)
+
 func _update_playable_ground_waves(delta: float) -> void:
 	for index in range(playable_ground_waves.size() - 1, -1, -1):
 		var entry := playable_ground_waves[index]
 		var wave: GroundWave = entry.wave
 		wave.expand(wave.age + delta)
-		wave.position.x += GroundWave.travel_speed(entry.speed, wave.age - delta * 0.5, wave.acceleration_time) * delta
+		var speed := GroundWave.travel_speed(entry.speed, wave.age - delta * 0.5, wave.acceleration_time)
+		wave.position.x += speed * delta
+		stir_attack_mist(wave.global_position + Vector2.UP * 24.0, Vector2(speed, -110.0), 145.0)
 		if wave.age >= GroundWave.ZEMER_LIFETIME:
 			wave.queue_free()
 			playable_ground_waves.remove_at(index)
@@ -6360,12 +6427,12 @@ func _make_shockwave_visual(parent_node: Node, direction: float, length_factor: 
 		wave.z_index = template.z_index + z_index if template.z_as_relative else template.z_index
 	elif clip_to_floor and not register_as_player:
 		_place_authored_boss_shockwave(wave, template, direction, Vector2(length_factor, thickness_factor))
-		wave.z_index = -20
+		wave.z_index = low_attack_draw_order
 		_play_effect_animation(wave)
 	else:
 		var source_scale := template.global_scale.abs()
 		wave.scale = source_scale * Vector2(length_factor * signf(direction), thickness_factor)
-		wave.z_index = -20
+		wave.z_index = low_attack_draw_order
 		_play_effect_animation(wave)
 	wave.texture_filter = texture_filter
 	wave.visible = true
@@ -6412,6 +6479,7 @@ func _update_shockwaves(delta: float) -> void:
 		var travel_speed := float(data["direction"]) * speed_value
 		wave.global_position.x += travel_speed * delta
 		wave.set_meta(&"wave_speed", travel_speed)
+		stir_attack_mist(wave.global_position, Vector2(travel_speed, -110.0), 145.0)
 		var hit_ids: Dictionary = data["hits"]
 		var wave_damage: int = int(data["damage"])
 		if data.get("reflected", false):
@@ -6540,7 +6608,10 @@ func _end_action() -> void:
 		if _perform_attack_request(&"long_combo"):
 			return
 	queued_long_combo = false
-	if vanish_mode_enabled and finished_state not in [MoveState.FREE, MoveState.PRIMARY_SLASH, MoveState.POGO, MoveState.AIR_REENTRY, MoveState.DASH_ANTIC, MoveState.PARRY_WAIT, MoveState.DISAPPEAR, MoveState.DODGE, MoveState.MOVEMENT_DASH, MoveState.DISAPPEAR_SPRITE, MoveState.BOSS_CHILL]:
+	if _try_start_queued_heal():
+		_cancel_vanish_windup()
+		return
+	if not heal_queued and vanish_mode_enabled and finished_state not in [MoveState.FREE, MoveState.PRIMARY_SLASH, MoveState.POGO, MoveState.AIR_REENTRY, MoveState.DASH_ANTIC, MoveState.PARRY_WAIT, MoveState.DISAPPEAR, MoveState.DODGE, MoveState.MOVEMENT_DASH, MoveState.DISAPPEAR_SPRITE, MoveState.BOSS_CHILL]:
 		if _start_manual_vanish():
 			return
 	_cancel_vanish_windup()
@@ -6748,6 +6819,7 @@ func _on_animation_finished() -> void:
 
 
 func _enter_phase_two() -> void:
+	heal_queued = false
 	dash_vanish_buffered = false
 	ai_phase_two = true
 	health = max_health
@@ -6998,6 +7070,7 @@ func _apply_damage(amount: int, from_position: Vector2) -> bool:
 		return true
 	if health <= 0:
 		dead = true
+		heal_queued = false
 		dash_jump_buffered = false
 		_clear_flying_nail()
 		_disable_all_attack_areas()

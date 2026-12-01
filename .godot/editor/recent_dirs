@@ -1,3 +1,4 @@
+res://phantom/atlases/
 res://phantom/organ/instrument/
 res://phantom/organ/floor_and_trim/
 res://phantom/effects/dragoon/
@@ -12,7 +13,6 @@ res://phantom/frames/P_idle/
 res://phantom/frames/P_antic_extra/
 res://phantom/frames/jump/
 res://phantom/frames/evade/
-res://phantom/atlases/
 res://phantom/attack_sheets/
 res://zemer/fix/Zemer/NewSprites/
 res://zemer/fix/Zemer/

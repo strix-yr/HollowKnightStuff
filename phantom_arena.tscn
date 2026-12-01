@@ -14,6 +14,7 @@
 [ext_resource type="Texture2D" uid="uid://d2fp3tqrjq7sq" path="res://phantom/organ/exterior/organ_pole.png" id="22_e77ib"]
 [ext_resource type="Shader" uid="uid://56n0ulayhxet" path="res://phantom/distant_wall.gdshader" id="arena_depth"]
 [ext_resource type="Script" uid="uid://srtpaqn20l5y" path="res://phantom/arena_mist.gd" id="arena_mist"]
+[ext_resource type="Script" uid="uid://do41mo2c2og4h" path="res://phantom/arena_options.gd" id="arena_options"]
 [ext_resource type="Texture2D" uid="uid://cq2msw76qkacw" path="res://phantom/organ/instrument/phantom_organ_0012_1.png" id="base"]
 [ext_resource type="PackedScene" uid="uid://dpv7p103jil34" path="res://phantom_boss.tscn" id="boss"]
 [ext_resource type="AudioStream" uid="uid://ya6rkppq8uxc" path="res://phantom/boss_music.wav" id="boss_music"]
@@ -23,6 +24,7 @@
 [ext_resource type="AudioStream" uid="uid://b4sep4aribynn" path="res://phantom/idle_themes/the_mist.mp3" id="idle_organ"]
 [ext_resource type="Texture2D" uid="uid://h268x18cpcl7" path="res://phantom/organ/instrument/phantom_organ_0010_1_organ_keys.png" id="keys"]
 [ext_resource type="Texture2D" uid="uid://drco6m2lvkfr" path="res://phantom/mist/dust_mist_texture_fg.png" id="mist"]
+[ext_resource type="Shader" uid="uid://6gigv78th18n" path="res://phantom/arena_night.gdshader" id="night_grade"]
 [ext_resource type="Texture2D" uid="uid://cys52aaqbftyg" path="res://phantom/organ/instrument/phantom_organ_0010_1.png" id="organ_body"]
 [ext_resource type="PackedScene" uid="uid://bhhfcs8isw8s1" path="res://zemer.tscn" id="player"]
 [ext_resource type="Texture2D" uid="uid://btswsfhec0bm" path="res://phantom/organ/background/organ_back_metal_wall.png" id="wall"]
@@ -39,6 +41,7 @@ shader_parameter/layer = 0
 [sub_resource type="ShaderMaterial" id="distant_haze"]
 shader = ExtResource("drift")
 shader_parameter/local_plume = false
+shader_parameter/drifting_pipe_mist = false
 shader_parameter/upper_haze = true
 shader_parameter/intro_column = false
 shader_parameter/jet_descending = false
@@ -51,9 +54,12 @@ shader_parameter/jet_fill = 0.0
 shader_parameter/jet_roof_fade = 0.0
 shader_parameter/jet_roof_offset = 0.0
 shader_parameter/jet_scroll = 0.0
+shader_parameter/pipe_exhaust = false
+shader_parameter/pipe_mouth_span = 0.12
 shader_parameter/layer_seed = 0.71
 shader_parameter/fall_speed = 0.38
 shader_parameter/interactive_mist = false
+shader_parameter/ground_flow = false
 shader_parameter/arena_light_mix = 0.0
 shader_parameter/phase_breakup = 0.0
 shader_parameter/flow_bounds = Vector4(0, 0, 0, 0)
@@ -70,6 +76,7 @@ shader_parameter/layer = 2
 [sub_resource type="ShaderMaterial" id="mistmat"]
 shader = ExtResource("drift")
 shader_parameter/local_plume = false
+shader_parameter/drifting_pipe_mist = false
 shader_parameter/upper_haze = false
 shader_parameter/intro_column = false
 shader_parameter/jet_descending = false
@@ -82,9 +89,12 @@ shader_parameter/jet_fill = 0.0
 shader_parameter/jet_roof_fade = 0.0
 shader_parameter/jet_roof_offset = 0.0
 shader_parameter/jet_scroll = 0.0
+shader_parameter/pipe_exhaust = false
+shader_parameter/pipe_mouth_span = 0.12
 shader_parameter/layer_seed = 0.0
 shader_parameter/fall_speed = 1.0
 shader_parameter/interactive_mist = false
+shader_parameter/ground_flow = false
 shader_parameter/arena_light_mix = 0.0
 shader_parameter/phase_breakup = 0.0
 shader_parameter/flow_bounds = Vector4(0, 0, 0, 0)
@@ -92,6 +102,7 @@ shader_parameter/flow_bounds = Vector4(0, 0, 0, 0)
 [sub_resource type="ShaderMaterial" id="upper_mist"]
 shader = ExtResource("drift")
 shader_parameter/local_plume = false
+shader_parameter/drifting_pipe_mist = false
 shader_parameter/upper_haze = true
 shader_parameter/intro_column = false
 shader_parameter/jet_descending = false
@@ -104,9 +115,12 @@ shader_parameter/jet_fill = 0.0
 shader_parameter/jet_roof_fade = 0.0
 shader_parameter/jet_roof_offset = 0.0
 shader_parameter/jet_scroll = 0.0
+shader_parameter/pipe_exhaust = false
+shader_parameter/pipe_mouth_span = 0.12
 shader_parameter/layer_seed = 0.0
 shader_parameter/fall_speed = 1.0
 shader_parameter/interactive_mist = false
+shader_parameter/ground_flow = false
 shader_parameter/arena_light_mix = 0.0
 shader_parameter/phase_breakup = 0.0
 shader_parameter/flow_bounds = Vector4(0, 0, 0, 0)
@@ -114,6 +128,7 @@ shader_parameter/flow_bounds = Vector4(0, 0, 0, 0)
 [sub_resource type="ShaderMaterial" id="near_haze"]
 shader = ExtResource("drift")
 shader_parameter/local_plume = false
+shader_parameter/drifting_pipe_mist = false
 shader_parameter/upper_haze = true
 shader_parameter/intro_column = false
 shader_parameter/jet_descending = false
@@ -126,9 +141,12 @@ shader_parameter/jet_fill = 0.0
 shader_parameter/jet_roof_fade = 0.0
 shader_parameter/jet_roof_offset = 0.0
 shader_parameter/jet_scroll = 0.0
+shader_parameter/pipe_exhaust = false
+shader_parameter/pipe_mouth_span = 0.12
 shader_parameter/layer_seed = 2.4
 shader_parameter/fall_speed = 1.17
 shader_parameter/interactive_mist = false
+shader_parameter/ground_flow = false
 shader_parameter/arena_light_mix = 0.0
 shader_parameter/phase_breakup = 0.0
 shader_parameter/flow_bounds = Vector4(0, 0, 0, 0)
@@ -136,6 +154,7 @@ shader_parameter/flow_bounds = Vector4(0, 0, 0, 0)
 [sub_resource type="ShaderMaterial" id="near_floor"]
 shader = ExtResource("drift")
 shader_parameter/local_plume = false
+shader_parameter/drifting_pipe_mist = false
 shader_parameter/upper_haze = false
 shader_parameter/intro_column = false
 shader_parameter/jet_descending = false
@@ -148,9 +167,12 @@ shader_parameter/jet_fill = 0.0
 shader_parameter/jet_roof_fade = 0.0
 shader_parameter/jet_roof_offset = 0.0
 shader_parameter/jet_scroll = 0.0
+shader_parameter/pipe_exhaust = false
+shader_parameter/pipe_mouth_span = 0.12
 shader_parameter/layer_seed = 1.73
 shader_parameter/fall_speed = 1.0
 shader_parameter/interactive_mist = false
+shader_parameter/ground_flow = false
 shader_parameter/arena_light_mix = 0.0
 shader_parameter/phase_breakup = 0.0
 shader_parameter/flow_bounds = Vector4(0, 0, 0, 0)
@@ -158,6 +180,7 @@ shader_parameter/flow_bounds = Vector4(0, 0, 0, 0)
 [sub_resource type="ShaderMaterial" id="plume_mist"]
 shader = ExtResource("drift")
 shader_parameter/local_plume = true
+shader_parameter/drifting_pipe_mist = false
 shader_parameter/upper_haze = false
 shader_parameter/intro_column = false
 shader_parameter/jet_descending = false
@@ -170,15 +193,18 @@ shader_parameter/jet_fill = 0.0
 shader_parameter/jet_roof_fade = 0.0
 shader_parameter/jet_roof_offset = 0.0
 shader_parameter/jet_scroll = 0.0
+shader_parameter/pipe_exhaust = false
+shader_parameter/pipe_mouth_span = 0.12
 shader_parameter/layer_seed = 0.0
 shader_parameter/fall_speed = 1.0
 shader_parameter/interactive_mist = false
+shader_parameter/ground_flow = false
 shader_parameter/arena_light_mix = 0.0
 shader_parameter/phase_breakup = 0.0
 shader_parameter/flow_bounds = Vector4(0, 0, 0, 0)
 
 [sub_resource type="RectangleShape2D" id="floor"]
-size = Vector2(1900, 100)
+size = Vector2(2100, 100)
 
 [sub_resource type="RectangleShape2D" id="side"]
 size = Vector2(80, 1800)
@@ -254,11 +280,20 @@ size = Vector2(8, 756)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_3o1bh"]
 size = Vector2(128, 1152)
 
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_night_grade"]
+resource_local_to_scene = true
+shader = ExtResource("night_grade")
+shader_parameter/night_amount = 0.0
+shader_parameter/world_view = Vector4(0, 0, 0, 0)
+shader_parameter/player_position = Vector2(0, 0)
+shader_parameter/phantom_position = Vector2(0, 0)
+shader_parameter/stage_y = 100.0
+
 [node name="PhantomArena" type="Node2D" unique_id=104903429]
 script = ExtResource("arena_mist")
 
 [node name="ChamberDepth" type="Polygon2D" parent="." unique_id=301744791]
-z_index = -10
+z_index = -13
 color = Color(0.015, 0.028, 0.031, 1)
 polygon = PackedVector2Array(-1800, -1400, 1800, -1400, 1800, 450, -1800, 450)
 metadata/_edit_lock_ = true
@@ -266,7 +301,7 @@ metadata/_edit_lock_ = true
 [node name="BackWall" type="Sprite2D" parent="." unique_id=1869493650]
 modulate = Color(0.27, 0.47, 0.5, 1)
 self_modulate = Color(0.76, 0.8, 0.81, 1)
-z_index = -10
+z_index = -12
 texture_repeat = 2
 material = SubResource("depth_wall")
 position = Vector2(0, -300)
@@ -300,7 +335,7 @@ color = Color(0.052, 0.079, 0.09, 1)
 polygon = PackedVector2Array(385, -1150, 1400, -1150, 1400, 125, 385, 125)
 
 [node name="InnerVault" type="Polygon2D" parent="." unique_id=1093675254]
-z_index = -9
+z_index = -12
 polygon = PackedVector2Array(-720, 105, -590, -385, -480, -570, -220, -715, 420, -760, 600, -610, 735, -125, 675, 105, 615, 105, 680, -120, 550, -585, 408, -706, -208, -665, -441, -532, -542, -365, -670, 105)
 vertex_colors = PackedColorArray(0.052, 0.1, 0.11, 0.54, 0.052, 0.1, 0.11, 0.54, 0.052, 0.1, 0.11, 0.54, 0.052, 0.1, 0.11, 0.54, 0.052, 0.1, 0.11, 0.54, 0.052, 0.1, 0.11, 0.54, 0.052, 0.1, 0.11, 0.54, 0.052, 0.1, 0.11, 0.54, 0.027, 0.053, 0.06, 0.08, 0.027, 0.053, 0.06, 0.08, 0.027, 0.053, 0.06, 0.08, 0.027, 0.053, 0.06, 0.08, 0.027, 0.053, 0.06, 0.08, 0.027, 0.053, 0.06, 0.08, 0.027, 0.053, 0.06, 0.08, 0.027, 0.053, 0.06, 0.08)
 
@@ -372,16 +407,16 @@ position = Vector2(0, 50)
 
 [node name="Stage" type="StaticBody2D" parent="." unique_id=1595549608 groups=["terrain"]]
 
-[node name="Floor" type="CollisionShape2D" parent="Stage" unique_id=434973260]
+[node name="Floor" type="CollisionShape2D" parent="Stage" unique_id=434973260 groups=["shockwave_floor"]]
 position = Vector2(0, 150)
 shape = SubResource("floor")
 
 [node name="Left" type="CollisionShape2D" parent="Stage" unique_id=1068217669]
-position = Vector2(-890, -700)
+position = Vector2(-980, -700)
 shape = SubResource("side")
 
 [node name="Right" type="CollisionShape2D" parent="Stage" unique_id=1664354634]
-position = Vector2(890, -700)
+position = Vector2(980, -700)
 shape = SubResource("side")
 
 [node name="FloorArt" type="Node2D" parent="Stage" unique_id=21365542]
@@ -477,7 +512,10 @@ scale = Vector2(1.1434783, 1)
 texture = ExtResource("9_gfaqu")
 
 [node name="Zemer" parent="." unique_id=1237882622 instance=ExtResource("player")]
-position = Vector2(-430, 0)
+position = Vector2(-430, -15.92)
+scale = Vector2(0.345, 0.345)
+ground_attack_scale = 1.5
+low_attack_draw_order = -1
 
 [node name="OrganLightScatter" type="Polygon2D" parent="." unique_id=1400515199]
 z_index = -3
@@ -486,12 +524,13 @@ polygon = PackedVector2Array(-1400, -1150, 1400, -1150, 1400, 65, -1400, 65)
 metadata/_edit_lock_ = true
 
 [node name="Phantom" parent="." unique_id=337834765 instance=ExtResource("boss")]
-z_index = -3
-position = Vector2(1, -281)
+z_index = -4
+position = Vector2(5, -171)
+arena_half_width = 870.0
 
 [node name="IdleOrgan" type="AudioStreamPlayer" parent="." unique_id=1268203469]
 stream = ExtResource("idle_organ")
-volume_db = -13.0
+volume_db = 10.0
 
 [node name="BossMusic" type="AudioStreamPlayer" parent="." unique_id=2088507694]
 stream = ExtResource("boss_music")
@@ -502,55 +541,60 @@ position = Vector2(-18, -74)
 
 [node name="Sprite2D2" type="AnimatedSprite2D" parent="Organ" unique_id=1975811737]
 position = Vector2(60, -229)
+scale = Vector2(0.8, 0.8)
 sprite_frames = SubResource("SpriteFrames_q45od")
 
 [node name="Organcolumn" type="Sprite2D" parent="Organ" unique_id=1476668425]
 z_index = -5
 material = SubResource("depth_organ")
-position = Vector2(-81, -217)
+position = Vector2(-63, -91)
+scale = Vector2(0.8, 0.8)
 texture = ExtResource("organ_body")
+metadata/_edit_lock_ = true
 
 [node name="Organcolumn1" type="Sprite2D" parent="Organ" unique_id=618908751]
 z_index = -5
 material = SubResource("depth_organ")
-position = Vector2(137, -216)
+position = Vector2(113, -91)
+scale = Vector2(0.8, 0.8)
 texture = ExtResource("organ_body")
 flip_h = true
+metadata/_edit_lock_ = true
 
 [node name="Organsupport1" type="Sprite2D" parent="Organ" unique_id=616985868]
-z_index = -4
+z_index = -3
 material = SubResource("depth_organ")
-position = Vector2(31, 117)
+position = Vector2(31, 136)
+scale = Vector2(0.8, 0.8)
 texture = ExtResource("11_s2ihq")
 flip_h = true
-metadata/_edit_lock_ = true
 
 [node name="Organsuporttowel" type="Sprite2D" parent="Organ" unique_id=1013958]
 z_index = -3
 material = SubResource("depth_organ")
-position = Vector2(-15, 45)
-scale = Vector2(1.1031746, 1.1206896)
+position = Vector2(-14, 81)
+scale = Vector2(0.8825397, 0.89655167)
 texture = ExtResource("12_i2sa7")
 
 [node name="Organsuporttowel2" type="Sprite2D" parent="Organ" unique_id=1629273542]
 z_index = -4
 material = SubResource("depth_organ")
-position = Vector2(21, -43)
-scale = Vector2(1.1031746, 1.1206896)
+position = Vector2(19, 11)
+scale = Vector2(0.8825397, 0.89655167)
 texture = ExtResource("13_rocnj")
 
 [node name="Organsupport3" type="Sprite2D" parent="Organ" unique_id=1081885606]
 z_index = -5
 material = SubResource("depth_organ")
-position = Vector2(25, -45)
-scale = Vector2(1.6173913, 1.0526316)
+position = Vector2(23, 10)
+scale = Vector2(1.293913, 0.84210527)
 texture = ExtResource("14_0vn3a")
-metadata/_edit_lock_ = true
 
 [node name="Keyboard" type="Sprite2D" parent="Organ" unique_id=819612220]
 z_index = -6
 material = SubResource("depth_organ")
-position = Vector2(22, -269)
+position = Vector2(23, -141)
+scale = Vector2(0.8, 0.8)
 texture = ExtResource("keys")
 metadata/_edit_lock_ = true
 
@@ -558,13 +602,15 @@ metadata/_edit_lock_ = true
 modulate = Color(0.65, 0.54, 0.45, 1)
 z_index = -5
 material = SubResource("depth_organ")
-position = Vector2(22, -92)
+position = Vector2(17, -39.000008)
+scale = Vector2(0.8, 0.8)
 texture = ExtResource("16_8kmcv")
 
 [node name="Organbg" type="Sprite2D" parent="Organ" unique_id=1923876493]
-z_index = -8
-position = Vector2(36, -224.99997)
-scale = Vector2(3.6372547, 2.896)
+self_modulate = Color(1, 1, 1, 0.5)
+z_index = -7
+position = Vector2(36, -190.49994)
+scale = Vector2(2.9098039, 2.5376003)
 texture = ExtResource("9_xa7mf")
 metadata/_edit_lock_ = true
 
@@ -688,7 +734,7 @@ metadata/_edit_lock_ = true
 
 [node name="Principal8ftPipe07" type="Sprite2D" parent="Organparts" unique_id=1890713501]
 self_modulate = Color(0.97, 0.98, 0.98, 1)
-z_index = -8
+z_index = -9
 material = SubResource("depth_principal_pipe")
 position = Vector2(293, -72)
 scale = Vector2(1, 1.8647686)
@@ -698,7 +744,7 @@ metadata/_edit_lock_ = true
 
 [node name="Principal8ftPipe38" type="Sprite2D" parent="Organparts" unique_id=1155076198]
 self_modulate = Color(0.97, 0.98, 0.98, 1)
-z_index = -8
+z_index = -9
 material = SubResource("depth_principal_pipe")
 position = Vector2(-637, -66.00001)
 scale = Vector2(1, 1.8647686)
@@ -708,7 +754,7 @@ metadata/_edit_lock_ = true
 
 [node name="Principal8ftPipe36" type="Sprite2D" parent="Organparts" unique_id=649729584]
 self_modulate = Color(0.97, 0.98, 0.98, 1)
-z_index = -8
+z_index = -9
 material = SubResource("depth_principal_pipe")
 position = Vector2(-615, -80.00001)
 scale = Vector2(1, 1.8647686)
@@ -852,6 +898,236 @@ material = SubResource("depth_octave_pipe")
 position = Vector2(-303, 212.00002)
 scale = Vector2(1, 1.8647686)
 texture = ExtResource("21_1jx17")
+
+[node name="Quint" type="Sprite2D" parent="Organparts" unique_id=2038616100]
+self_modulate = Color(0.97, 0.98, 0.98, 1)
+z_index = -7
+material = SubResource("depth_octave_pipe")
+position = Vector2(-300, 65.00001)
+scale = Vector2(1, 1.8647686)
+texture = ExtResource("21_1jx17")
+
+[node name="Quint2" type="Sprite2D" parent="Organparts" unique_id=1517319783]
+self_modulate = Color(0.97, 0.98, 0.98, 1)
+z_index = -7
+material = SubResource("depth_octave_pipe")
+position = Vector2(-324, 51)
+scale = Vector2(1, 1.8647686)
+texture = ExtResource("21_1jx17")
+
+[node name="Quint12" type="Sprite2D" parent="Organparts" unique_id=1656315738]
+self_modulate = Color(0.97, 0.98, 0.98, 1)
+z_index = -7
+material = SubResource("depth_octave_pipe")
+position = Vector2(545.99994, 24.000002)
+scale = Vector2(1, 1.8647686)
+texture = ExtResource("21_1jx17")
+
+[node name="WideQuint" type="Sprite2D" parent="Organparts" unique_id=2102414128]
+self_modulate = Color(0.97, 0.98, 0.98, 1)
+z_index = -7
+material = SubResource("depth_octave_pipe")
+position = Vector2(518, 46)
+scale = Vector2(2.5434768, 1.8647686)
+texture = ExtResource("21_1jx17")
+
+[node name="WideQuint2" type="Sprite2D" parent="Organparts" unique_id=2127671131]
+self_modulate = Color(0.97, 0.98, 0.98, 1)
+z_index = -7
+material = SubResource("depth_octave_pipe")
+position = Vector2(-427.99994, 45)
+scale = Vector2(2.5434768, 1.8647686)
+texture = ExtResource("21_1jx17")
+
+[node name="WideQuint3" type="Sprite2D" parent="Organparts" unique_id=554927552]
+self_modulate = Color(0.97, 0.98, 0.98, 1)
+z_index = -7
+material = SubResource("depth_octave_pipe")
+position = Vector2(-505.00003, 43)
+scale = Vector2(2.5434768, 1.8647686)
+texture = ExtResource("21_1jx17")
+flip_h = true
+
+[node name="WideQuint4" type="Sprite2D" parent="Organparts" unique_id=1262331714]
+self_modulate = Color(0.97, 0.98, 0.98, 1)
+z_index = -7
+material = SubResource("depth_octave_pipe")
+position = Vector2(434.99997, 44)
+scale = Vector2(2.5434768, 1.8647686)
+texture = ExtResource("21_1jx17")
+flip_h = true
+
+[node name="Quint13" type="Sprite2D" parent="Organparts" unique_id=1565380230]
+self_modulate = Color(0.97, 0.98, 0.98, 1)
+z_index = -7
+material = SubResource("depth_octave_pipe")
+position = Vector2(572, 30)
+scale = Vector2(1, 1.8647686)
+texture = ExtResource("21_1jx17")
+
+[node name="Quint14" type="Sprite2D" parent="Organparts" unique_id=186236184]
+self_modulate = Color(0.97, 0.98, 0.98, 1)
+z_index = -7
+material = SubResource("depth_octave_pipe")
+position = Vector2(598, 37)
+scale = Vector2(1, 1.8647686)
+texture = ExtResource("21_1jx17")
+
+[node name="Quint15" type="Sprite2D" parent="Organparts" unique_id=550955958]
+self_modulate = Color(0.97, 0.98, 0.98, 1)
+z_index = -7
+material = SubResource("depth_octave_pipe")
+position = Vector2(624, 57)
+scale = Vector2(1, 1.8647686)
+texture = ExtResource("21_1jx17")
+
+[node name="Quint16" type="Sprite2D" parent="Organparts" unique_id=1599409822]
+self_modulate = Color(0.97, 0.98, 0.98, 1)
+z_index = -7
+material = SubResource("depth_octave_pipe")
+position = Vector2(650, 72)
+scale = Vector2(1, 1.8647686)
+texture = ExtResource("21_1jx17")
+
+[node name="Quint24" type="Sprite2D" parent="Organparts" unique_id=1773236216]
+self_modulate = Color(0.97, 0.98, 0.98, 1)
+z_index = -7
+material = SubResource("depth_octave_pipe")
+position = Vector2(669, 87)
+scale = Vector2(1, 1.8647686)
+texture = ExtResource("21_1jx17")
+
+[node name="Quint3" type="Sprite2D" parent="Organparts" unique_id=1489254405]
+self_modulate = Color(0.97, 0.98, 0.98, 1)
+z_index = -7
+material = SubResource("depth_octave_pipe")
+position = Vector2(-347, 42.000004)
+scale = Vector2(1, 1.8647686)
+texture = ExtResource("21_1jx17")
+
+[node name="Quint4" type="Sprite2D" parent="Organparts" unique_id=1911883189]
+self_modulate = Color(0.97, 0.98, 0.98, 1)
+z_index = -7
+material = SubResource("depth_octave_pipe")
+position = Vector2(-372, 38.000004)
+scale = Vector2(1, 1.8647686)
+texture = ExtResource("21_1jx17")
+
+[node name="Quint5" type="Sprite2D" parent="Organparts" unique_id=998391567]
+self_modulate = Color(0.97, 0.98, 0.98, 1)
+z_index = -7
+material = SubResource("depth_octave_pipe")
+position = Vector2(-399, 33)
+scale = Vector2(1, 1.8647686)
+texture = ExtResource("21_1jx17")
+
+[node name="Quint7" type="Sprite2D" parent="Organparts" unique_id=923254999]
+self_modulate = Color(0.97, 0.98, 0.98, 1)
+z_index = -7
+material = SubResource("depth_octave_pipe")
+position = Vector2(-541, 33.000004)
+scale = Vector2(1, 1.8647686)
+texture = ExtResource("21_1jx17")
+flip_h = true
+
+[node name="Quint8" type="Sprite2D" parent="Organparts" unique_id=1131117609]
+self_modulate = Color(0.97, 0.98, 0.98, 1)
+z_index = -7
+material = SubResource("depth_octave_pipe")
+position = Vector2(-567, 38.000004)
+scale = Vector2(1, 1.8647686)
+texture = ExtResource("21_1jx17")
+flip_h = true
+
+[node name="Quint9" type="Sprite2D" parent="Organparts" unique_id=583102836]
+self_modulate = Color(0.97, 0.98, 0.98, 1)
+z_index = -7
+material = SubResource("depth_octave_pipe")
+position = Vector2(-592, 51)
+scale = Vector2(1, 1.8647686)
+texture = ExtResource("21_1jx17")
+flip_h = true
+
+[node name="Quint17" type="Sprite2D" parent="Organparts" unique_id=66492542]
+self_modulate = Color(0.97, 0.98, 0.98, 1)
+z_index = -7
+material = SubResource("depth_octave_pipe")
+position = Vector2(408.99994, 21.000004)
+scale = Vector2(1, 1.8647686)
+texture = ExtResource("21_1jx17")
+flip_h = true
+
+[node name="Quint18" type="Sprite2D" parent="Organparts" unique_id=1038926583]
+self_modulate = Color(0.97, 0.98, 0.98, 1)
+z_index = -7
+material = SubResource("depth_octave_pipe")
+position = Vector2(384, 25.000002)
+scale = Vector2(1, 1.8647686)
+texture = ExtResource("21_1jx17")
+flip_h = true
+
+[node name="Quint19" type="Sprite2D" parent="Organparts" unique_id=1780089701]
+self_modulate = Color(0.97, 0.98, 0.98, 1)
+z_index = -7
+material = SubResource("depth_octave_pipe")
+position = Vector2(361, 32)
+scale = Vector2(1, 1.8647686)
+texture = ExtResource("21_1jx17")
+flip_h = true
+
+[node name="Quint20" type="Sprite2D" parent="Organparts" unique_id=1424446995]
+self_modulate = Color(0.97, 0.98, 0.98, 1)
+z_index = -7
+material = SubResource("depth_octave_pipe")
+position = Vector2(341, 45)
+scale = Vector2(1, 1.8647686)
+texture = ExtResource("21_1jx17")
+flip_h = true
+
+[node name="Quint21" type="Sprite2D" parent="Organparts" unique_id=625944493]
+self_modulate = Color(0.97, 0.98, 0.98, 1)
+z_index = -7
+material = SubResource("depth_octave_pipe")
+position = Vector2(321, 59.000004)
+scale = Vector2(1, 1.8647686)
+texture = ExtResource("21_1jx17")
+flip_h = true
+
+[node name="Quint22" type="Sprite2D" parent="Organparts" unique_id=1197650322]
+self_modulate = Color(0.97, 0.98, 0.98, 1)
+z_index = -7
+material = SubResource("depth_octave_pipe")
+position = Vector2(299, 77)
+scale = Vector2(1, 1.8647686)
+texture = ExtResource("21_1jx17")
+flip_h = true
+
+[node name="Quint10" type="Sprite2D" parent="Organparts" unique_id=382648219]
+self_modulate = Color(0.97, 0.98, 0.98, 1)
+z_index = -7
+material = SubResource("depth_octave_pipe")
+position = Vector2(-611, 66.00001)
+scale = Vector2(1, 1.8647686)
+texture = ExtResource("21_1jx17")
+flip_h = true
+
+[node name="Quint11" type="Sprite2D" parent="Organparts" unique_id=187814528]
+self_modulate = Color(0.97, 0.98, 0.98, 1)
+z_index = -7
+material = SubResource("depth_octave_pipe")
+position = Vector2(-629, 85)
+scale = Vector2(1, 1.8647686)
+texture = ExtResource("21_1jx17")
+flip_h = true
+
+[node name="Quint23" type="Sprite2D" parent="Organparts" unique_id=918274739]
+self_modulate = Color(0.97, 0.98, 0.98, 1)
+z_index = -7
+material = SubResource("depth_octave_pipe")
+position = Vector2(-652, 107.00001)
+scale = Vector2(1, 1.8647686)
+texture = ExtResource("21_1jx17")
+flip_h = true
 
 [node name="Octave4ftPipe02" type="Sprite2D" parent="Organparts" unique_id=1281017632]
 self_modulate = Color(0.97, 0.98, 0.98, 1)
@@ -1007,7 +1283,7 @@ flip_h = true
 
 [node name="Principal8ftPipe34" type="Sprite2D" parent="Organparts" unique_id=795689437]
 self_modulate = Color(0.97, 0.98, 0.98, 1)
-z_index = -8
+z_index = -9
 material = SubResource("depth_principal_pipe")
 position = Vector2(-594, -102.00001)
 scale = Vector2(1, 1.8647686)
@@ -1017,7 +1293,7 @@ metadata/_edit_lock_ = true
 
 [node name="Principal8ftPipe32" type="Sprite2D" parent="Organparts" unique_id=1086391430]
 self_modulate = Color(0.97, 0.98, 0.98, 1)
-z_index = -8
+z_index = -9
 material = SubResource("depth_principal_pipe")
 position = Vector2(-573, -135)
 scale = Vector2(1, 1.8647686)
@@ -1027,7 +1303,7 @@ metadata/_edit_lock_ = true
 
 [node name="Principal8ftPipe30" type="Sprite2D" parent="Organparts" unique_id=1098694362]
 self_modulate = Color(0.97, 0.98, 0.98, 1)
-z_index = -8
+z_index = -9
 material = SubResource("depth_principal_pipe")
 position = Vector2(-546, -146)
 scale = Vector2(1, 1.8647686)
@@ -1037,7 +1313,7 @@ metadata/_edit_lock_ = true
 
 [node name="Principal8ftPipe28" type="Sprite2D" parent="Organparts" unique_id=52625692]
 self_modulate = Color(0.97, 0.98, 0.98, 1)
-z_index = -8
+z_index = -9
 material = SubResource("depth_principal_pipe")
 position = Vector2(-523, -213)
 scale = Vector2(1, 1.8647686)
@@ -1047,7 +1323,7 @@ metadata/_edit_lock_ = true
 
 [node name="Principal8ftPipe26" type="Sprite2D" parent="Organparts" unique_id=1521846008]
 self_modulate = Color(0.97, 0.98, 0.98, 1)
-z_index = -8
+z_index = -9
 material = SubResource("depth_principal_pipe")
 position = Vector2(-504, -231)
 scale = Vector2(1, 1.8647686)
@@ -1057,7 +1333,7 @@ metadata/_edit_lock_ = true
 
 [node name="Principal8ftPipe24" type="Sprite2D" parent="Organparts" unique_id=1408720710]
 self_modulate = Color(0.97, 0.98, 0.98, 1)
-z_index = -8
+z_index = -9
 material = SubResource("depth_principal_pipe")
 position = Vector2(-485, -245)
 scale = Vector2(1, 1.8647686)
@@ -1067,7 +1343,7 @@ metadata/_edit_lock_ = true
 
 [node name="Principal8ftPipe22" type="Sprite2D" parent="Organparts" unique_id=1206407533]
 self_modulate = Color(0.97, 0.98, 0.98, 1)
-z_index = -8
+z_index = -9
 material = SubResource("depth_principal_pipe")
 position = Vector2(-454, -245.00002)
 scale = Vector2(1, 1.8647686)
@@ -1076,7 +1352,7 @@ metadata/_edit_lock_ = true
 
 [node name="Principal8ftPipe20" type="Sprite2D" parent="Organparts" unique_id=1637838348]
 self_modulate = Color(0.97, 0.98, 0.98, 1)
-z_index = -8
+z_index = -9
 material = SubResource("depth_principal_pipe")
 position = Vector2(-436, -231)
 scale = Vector2(1, 1.8647686)
@@ -1085,7 +1361,7 @@ metadata/_edit_lock_ = true
 
 [node name="Principal8ftPipe18" type="Sprite2D" parent="Organparts" unique_id=364514298]
 self_modulate = Color(0.97, 0.98, 0.98, 1)
-z_index = -8
+z_index = -9
 material = SubResource("depth_principal_pipe")
 position = Vector2(-417, -217)
 scale = Vector2(1, 1.8647686)
@@ -1094,7 +1370,7 @@ metadata/_edit_lock_ = true
 
 [node name="Principal8ftPipe16" type="Sprite2D" parent="Organparts" unique_id=287286818]
 self_modulate = Color(0.97, 0.98, 0.98, 1)
-z_index = -8
+z_index = -9
 material = SubResource("depth_principal_pipe")
 position = Vector2(-395, -148)
 scale = Vector2(1, 1.8647686)
@@ -1103,7 +1379,7 @@ metadata/_edit_lock_ = true
 
 [node name="Principal8ftPipe14" type="Sprite2D" parent="Organparts" unique_id=128356894]
 self_modulate = Color(0.97, 0.98, 0.98, 1)
-z_index = -8
+z_index = -9
 material = SubResource("depth_principal_pipe")
 position = Vector2(-369, -131.00002)
 scale = Vector2(1, 1.8647686)
@@ -1112,7 +1388,7 @@ metadata/_edit_lock_ = true
 
 [node name="Principal8ftPipe12" type="Sprite2D" parent="Organparts" unique_id=1063123377]
 self_modulate = Color(0.97, 0.98, 0.98, 1)
-z_index = -8
+z_index = -9
 material = SubResource("depth_principal_pipe")
 position = Vector2(-343, -114.000015)
 scale = Vector2(1, 1.8647686)
@@ -1121,7 +1397,7 @@ metadata/_edit_lock_ = true
 
 [node name="Principal8ftPipe10" type="Sprite2D" parent="Organparts" unique_id=1406520500]
 self_modulate = Color(0.97, 0.98, 0.98, 1)
-z_index = -8
+z_index = -9
 material = SubResource("depth_principal_pipe")
 position = Vector2(-318, -89)
 scale = Vector2(1, 1.8647686)
@@ -1130,7 +1406,7 @@ metadata/_edit_lock_ = true
 
 [node name="Principal8ftPipe01" type="Sprite2D" parent="Organparts" unique_id=1015673629]
 self_modulate = Color(0.97, 0.98, 0.98, 1)
-z_index = -7
+z_index = -8
 material = SubResource("depth_principal_pipe")
 position = Vector2(-232, 116)
 scale = Vector2(1, 1.8647686)
@@ -1139,7 +1415,7 @@ metadata/_edit_lock_ = true
 
 [node name="Principal8ftPipe03" type="Sprite2D" parent="Organparts" unique_id=169159114]
 self_modulate = Color(0.97, 0.98, 0.98, 1)
-z_index = -7
+z_index = -8
 material = SubResource("depth_principal_pipe")
 position = Vector2(-255, 99.00001)
 scale = Vector2(1, 1.8647686)
@@ -1148,7 +1424,7 @@ metadata/_edit_lock_ = true
 
 [node name="Principal8ftPipe05" type="Sprite2D" parent="Organparts" unique_id=489122192]
 self_modulate = Color(0.97, 0.98, 0.98, 1)
-z_index = -7
+z_index = -8
 material = SubResource("depth_principal_pipe")
 position = Vector2(-275, 82.00001)
 scale = Vector2(1, 1.8647686)
@@ -1157,7 +1433,7 @@ metadata/_edit_lock_ = true
 
 [node name="Principal8ftPipe06" type="Sprite2D" parent="Organparts" unique_id=105163862]
 self_modulate = Color(0.97, 0.98, 0.98, 1)
-z_index = -7
+z_index = -8
 material = SubResource("depth_principal_pipe")
 position = Vector2(276, 71.00001)
 scale = Vector2(1, 1.8647686)
@@ -1167,7 +1443,7 @@ metadata/_edit_lock_ = true
 
 [node name="Principal8ftPipe04" type="Sprite2D" parent="Organparts" unique_id=406071275]
 self_modulate = Color(0.97, 0.98, 0.98, 1)
-z_index = -7
+z_index = -8
 material = SubResource("depth_principal_pipe")
 position = Vector2(257, 90)
 scale = Vector2(1, 1.8647686)
@@ -1177,7 +1453,7 @@ metadata/_edit_lock_ = true
 
 [node name="Principal8ftPipe02" type="Sprite2D" parent="Organparts" unique_id=830411283]
 self_modulate = Color(0.97, 0.98, 0.98, 1)
-z_index = -8
+z_index = -9
 material = SubResource("depth_principal_pipe")
 position = Vector2(238, 107)
 scale = Vector2(1, 1.8647686)
@@ -1187,7 +1463,7 @@ metadata/_edit_lock_ = true
 
 [node name="Principal8ftPipe08" type="Sprite2D" parent="Organparts" unique_id=228029229]
 self_modulate = Color(0.97, 0.98, 0.98, 1)
-z_index = -8
+z_index = -9
 material = SubResource("depth_principal_pipe")
 position = Vector2(-292, -71)
 scale = Vector2(1, 1.8647686)
@@ -1196,7 +1472,7 @@ metadata/_edit_lock_ = true
 
 [node name="Principal8ftPipe11" type="Sprite2D" parent="Organparts" unique_id=1144062077]
 self_modulate = Color(0.97, 0.98, 0.98, 1)
-z_index = -8
+z_index = -9
 material = SubResource("depth_principal_pipe")
 position = Vector2(337, -102.000015)
 scale = Vector2(1, 1.8647686)
@@ -1206,7 +1482,7 @@ metadata/_edit_lock_ = true
 
 [node name="Principal8ftPipe09" type="Sprite2D" parent="Organparts" unique_id=1093229968]
 self_modulate = Color(0.97, 0.98, 0.98, 1)
-z_index = -8
+z_index = -9
 material = SubResource("depth_principal_pipe")
 position = Vector2(314, -84.000015)
 scale = Vector2(1, 1.8647686)
@@ -1216,7 +1492,7 @@ metadata/_edit_lock_ = true
 
 [node name="Principal8ftPipe13" type="Sprite2D" parent="Organparts" unique_id=1913240726]
 self_modulate = Color(0.97, 0.98, 0.98, 1)
-z_index = -8
+z_index = -9
 material = SubResource("depth_principal_pipe")
 position = Vector2(359, -125.000015)
 scale = Vector2(1, 1.8647686)
@@ -1226,60 +1502,60 @@ metadata/_edit_lock_ = true
 
 [node name="Pedal16ftPipe05" type="Sprite2D" parent="Organparts" unique_id=1022403586]
 self_modulate = Color(0.86, 0.88, 0.89, 1)
-z_index = -9
+z_index = -10
 material = SubResource("depth_large_pipe")
-position = Vector2(347, -95.99999)
-scale = Vector2(3.818626, 3.9346151)
+position = Vector2(347.4, -195.99998)
+scale = Vector2(3.054901, 3.147692)
 texture = ExtResource("22_e77ib")
 flip_h = true
 metadata/_edit_lock_ = true
 
 [node name="Pedal16ftPipe03" type="Sprite2D" parent="Organparts" unique_id=2136896538]
 self_modulate = Color(0.86, 0.88, 0.89, 1)
-z_index = -9
+z_index = -10
 material = SubResource("depth_large_pipe")
-position = Vector2(179, -152.00002)
-scale = Vector2(3.818626, 3.9346151)
+position = Vector2(178.4, -253.40001)
+scale = Vector2(3.054901, 3.147692)
 texture = ExtResource("22_e77ib")
 flip_h = true
 metadata/_edit_lock_ = true
 
 [node name="Pedal16ftPipe01" type="Sprite2D" parent="Organparts" unique_id=867901730]
 self_modulate = Color(0.86, 0.88, 0.89, 1)
-z_index = -9
+z_index = -10
 material = SubResource("depth_large_pipe")
-position = Vector2(9.000002, -211)
-scale = Vector2(3.818626, 3.9346151)
+position = Vector2(10.000002, -312.4)
+scale = Vector2(3.054901, 3.147692)
 texture = ExtResource("22_e77ib")
 flip_h = true
 metadata/_edit_lock_ = true
 
 [node name="Pedal16ftPipe04" type="Sprite2D" parent="Organparts" unique_id=479833989]
 self_modulate = Color(0.86, 0.88, 0.89, 1)
-z_index = -9
+z_index = -10
 material = SubResource("depth_large_pipe")
-position = Vector2(-336, -103)
-scale = Vector2(3.818626, 3.9346151)
+position = Vector2(-338.4, -203.6)
+scale = Vector2(3.054901, 3.147692)
 texture = ExtResource("22_e77ib")
 flip_h = true
 metadata/_edit_lock_ = true
 
 [node name="Pedal16ftPipe02" type="Sprite2D" parent="Organparts" unique_id=1810241114]
 self_modulate = Color(0.86, 0.88, 0.89, 1)
-z_index = -9
+z_index = -10
 material = SubResource("depth_large_pipe")
-position = Vector2(-168, -156.00002)
-scale = Vector2(3.818626, 3.9346151)
+position = Vector2(-167, -257.00003)
+scale = Vector2(3.054901, 3.147692)
 texture = ExtResource("22_e77ib")
 flip_h = true
 metadata/_edit_lock_ = true
 
 [node name="Pedal16ftPipe06" type="Sprite2D" parent="Organparts" unique_id=1473002760]
 self_modulate = Color(0.86, 0.88, 0.89, 1)
-z_index = -8
+z_index = -10
 material = SubResource("depth_large_pipe")
-position = Vector2(-275.00003, 10.999998)
-scale = Vector2(3.818626, 3.9346151)
+position = Vector2(-278.60004, -79.6)
+scale = Vector2(3.054901, 3.147692)
 texture = ExtResource("22_e77ib")
 flip_h = true
 metadata/_edit_lock_ = true
@@ -1288,8 +1564,8 @@ metadata/_edit_lock_ = true
 self_modulate = Color(0.86, 0.88, 0.89, 1)
 z_index = -10
 material = SubResource("depth_large_pipe")
-position = Vector2(-103, -182)
-scale = Vector2(3.818626, 3.9346151)
+position = Vector2(-102.2, -273.8)
+scale = Vector2(3.054901, 3.147692)
 texture = ExtResource("22_e77ib")
 flip_h = true
 metadata/_edit_lock_ = true
@@ -1298,45 +1574,45 @@ metadata/_edit_lock_ = true
 self_modulate = Color(0.86, 0.88, 0.89, 1)
 z_index = -10
 material = SubResource("depth_large_pipe")
-position = Vector2(118.00001, -182)
-scale = Vector2(3.818626, 3.9346151)
+position = Vector2(119.200005, -273.4)
+scale = Vector2(3.054901, 3.147692)
 texture = ExtResource("22_e77ib")
 flip_h = true
 metadata/_edit_lock_ = true
 
 [node name="Pedal16ftPipe07" type="Sprite2D" parent="Organparts" unique_id=67674053]
 self_modulate = Color(0.86, 0.88, 0.89, 1)
-z_index = -8
+z_index = -9
 material = SubResource("depth_large_pipe")
-position = Vector2(-106.000046, -69)
-scale = Vector2(3.818626, 3.9346151)
+position = Vector2(-107.60004, -164)
+scale = Vector2(3.054901, 3.147692)
 texture = ExtResource("22_e77ib")
 flip_h = true
 metadata/_edit_lock_ = true
 
 [node name="Pedal16ftPipe08" type="Sprite2D" parent="Organparts" unique_id=493228644]
 self_modulate = Color(0.86, 0.88, 0.89, 1)
-z_index = -8
+z_index = -9
 material = SubResource("depth_large_pipe")
-position = Vector2(119, -71)
-scale = Vector2(3.818626, 3.9346151)
+position = Vector2(118.6, -165)
+scale = Vector2(3.054901, 3.147692)
 texture = ExtResource("22_e77ib")
 flip_h = true
 metadata/_edit_lock_ = true
 
 [node name="Pedal16ftPipe09" type="Sprite2D" parent="Organparts" unique_id=1841331932]
 self_modulate = Color(0.86, 0.88, 0.89, 1)
-z_index = -8
+z_index = -10
 material = SubResource("depth_large_pipe")
-position = Vector2(294, 13.999998)
-scale = Vector2(3.818626, 3.9346151)
+position = Vector2(292.8, -80.4)
+scale = Vector2(3.054901, 3.147692)
 texture = ExtResource("22_e77ib")
 flip_h = true
 metadata/_edit_lock_ = true
 
 [node name="Principal8ftPipe15" type="Sprite2D" parent="Organparts" unique_id=958720160]
 self_modulate = Color(0.97, 0.98, 0.98, 1)
-z_index = -8
+z_index = -9
 material = SubResource("depth_principal_pipe")
 position = Vector2(378, -141.00002)
 scale = Vector2(1, 1.8647686)
@@ -1346,7 +1622,7 @@ metadata/_edit_lock_ = true
 
 [node name="Principal8ftPipe17" type="Sprite2D" parent="Organparts" unique_id=866652587]
 self_modulate = Color(0.97, 0.98, 0.98, 1)
-z_index = -8
+z_index = -9
 material = SubResource("depth_principal_pipe")
 position = Vector2(402, -153.00002)
 scale = Vector2(1, 1.8647686)
@@ -1356,7 +1632,7 @@ metadata/_edit_lock_ = true
 
 [node name="Principal8ftPipe19" type="Sprite2D" parent="Organparts" unique_id=432653585]
 self_modulate = Color(0.97, 0.98, 0.98, 1)
-z_index = -8
+z_index = -9
 material = SubResource("depth_principal_pipe")
 position = Vector2(421, -226.99998)
 scale = Vector2(1, 1.8647686)
@@ -1366,7 +1642,7 @@ metadata/_edit_lock_ = true
 
 [node name="Principal8ftPipe21" type="Sprite2D" parent="Organparts" unique_id=2000458830]
 self_modulate = Color(0.97, 0.98, 0.98, 1)
-z_index = -8
+z_index = -9
 material = SubResource("depth_principal_pipe")
 position = Vector2(441, -242)
 scale = Vector2(1, 1.8647686)
@@ -1376,7 +1652,7 @@ metadata/_edit_lock_ = true
 
 [node name="Principal8ftPipe23" type="Sprite2D" parent="Organparts" unique_id=1057935469]
 self_modulate = Color(0.97, 0.98, 0.98, 1)
-z_index = -8
+z_index = -9
 material = SubResource("depth_principal_pipe")
 position = Vector2(460, -254.99998)
 scale = Vector2(1, 1.8647686)
@@ -1386,7 +1662,7 @@ metadata/_edit_lock_ = true
 
 [node name="Principal8ftPipe25" type="Sprite2D" parent="Organparts" unique_id=2037886137]
 self_modulate = Color(0.97, 0.98, 0.98, 1)
-z_index = -8
+z_index = -9
 material = SubResource("depth_principal_pipe")
 position = Vector2(487, -254.00002)
 scale = Vector2(1, 1.8647686)
@@ -1395,7 +1671,7 @@ metadata/_edit_lock_ = true
 
 [node name="Principal8ftPipe29" type="Sprite2D" parent="Organparts" unique_id=778537323]
 self_modulate = Color(0.97, 0.98, 0.98, 1)
-z_index = -8
+z_index = -9
 material = SubResource("depth_principal_pipe")
 position = Vector2(528, -224)
 scale = Vector2(1, 1.8647686)
@@ -1404,7 +1680,7 @@ metadata/_edit_lock_ = true
 
 [node name="Principal8ftPipe27" type="Sprite2D" parent="Organparts" unique_id=823824923]
 self_modulate = Color(0.97, 0.98, 0.98, 1)
-z_index = -8
+z_index = -9
 material = SubResource("depth_principal_pipe")
 position = Vector2(507, -238)
 scale = Vector2(1, 1.8647686)
@@ -1413,7 +1689,7 @@ metadata/_edit_lock_ = true
 
 [node name="Principal8ftPipe31" type="Sprite2D" parent="Organparts" unique_id=1887336961]
 self_modulate = Color(0.97, 0.98, 0.98, 1)
-z_index = -8
+z_index = -9
 material = SubResource("depth_principal_pipe")
 position = Vector2(551, -158)
 scale = Vector2(1, 1.8647686)
@@ -1422,7 +1698,7 @@ metadata/_edit_lock_ = true
 
 [node name="Principal8ftPipe33" type="Sprite2D" parent="Organparts" unique_id=102059457]
 self_modulate = Color(0.97, 0.98, 0.98, 1)
-z_index = -8
+z_index = -9
 material = SubResource("depth_principal_pipe")
 position = Vector2(575, -141)
 scale = Vector2(1, 1.8647686)
@@ -1431,7 +1707,7 @@ metadata/_edit_lock_ = true
 
 [node name="Principal8ftPipe35" type="Sprite2D" parent="Organparts" unique_id=1821276716]
 self_modulate = Color(0.97, 0.98, 0.98, 1)
-z_index = -8
+z_index = -9
 material = SubResource("depth_principal_pipe")
 position = Vector2(600, -122)
 scale = Vector2(1, 1.8647686)
@@ -1440,7 +1716,7 @@ metadata/_edit_lock_ = true
 
 [node name="Principal8ftPipe37" type="Sprite2D" parent="Organparts" unique_id=1900944469]
 self_modulate = Color(0.97, 0.98, 0.98, 1)
-z_index = -8
+z_index = -9
 material = SubResource("depth_principal_pipe")
 position = Vector2(626, -93)
 scale = Vector2(1, 1.8647686)
@@ -1449,7 +1725,7 @@ metadata/_edit_lock_ = true
 
 [node name="Principal8ftPipe39" type="Sprite2D" parent="Organparts" unique_id=213498422]
 self_modulate = Color(0.97, 0.98, 0.98, 1)
-z_index = -8
+z_index = -9
 material = SubResource("depth_principal_pipe")
 position = Vector2(653, -75)
 scale = Vector2(1, 1.8647686)
@@ -1511,22 +1787,22 @@ position = Vector2(601, -360)
 [node name="Principal8ftPipe33" type="Marker2D" parent="Exhaustspawners" unique_id=661557919]
 position = Vector2(576, -377)
 
-[node name="Principal8ftPipe01" type="Marker2D" parent="Exhaustspawners" unique_id=926600498]
+[node name="quint27" type="Marker2D" parent="Exhaustspawners" unique_id=926600498]
 position = Vector2(-232, -121)
 
-[node name="Principal8ftPipe03" type="Marker2D" parent="Exhaustspawners" unique_id=670253014]
+[node name="quint28" type="Marker2D" parent="Exhaustspawners" unique_id=670253014]
 position = Vector2(-256, -134)
 
-[node name="Principal8ftPipe04" type="Marker2D" parent="Exhaustspawners" unique_id=196996815]
+[node name="quint25" type="Marker2D" parent="Exhaustspawners" unique_id=196996815]
 position = Vector2(257, -147)
 
-[node name="Principal8ftPipe06" type="Marker2D" parent="Exhaustspawners" unique_id=1797736716]
+[node name="quint24" type="Marker2D" parent="Exhaustspawners" unique_id=1797736716]
 position = Vector2(277, -161)
 
-[node name="Principal8ftPipe02" type="Marker2D" parent="Exhaustspawners" unique_id=2008545214]
+[node name="quint26" type="Marker2D" parent="Exhaustspawners" unique_id=2008545214]
 position = Vector2(237, -126)
 
-[node name="Principal8ftPipe05" type="Marker2D" parent="Exhaustspawners" unique_id=1141190101]
+[node name="quint29" type="Marker2D" parent="Exhaustspawners" unique_id=1141190101]
 position = Vector2(-276, -154)
 
 [node name="Principal8ftPipe31" type="Marker2D" parent="Exhaustspawners" unique_id=1174412252]
@@ -1676,6 +1952,87 @@ position = Vector2(513, -136)
 [node name="Octave4ftPipe27" type="Marker2D" parent="Exhaustspawners" unique_id=2064512701]
 position = Vector2(535, -119)
 
+[node name="quint" type="Marker2D" parent="Exhaustspawners" unique_id=299908519]
+position = Vector2(668, -151)
+
+[node name="quint2" type="Marker2D" parent="Exhaustspawners" unique_id=656509235]
+position = Vector2(651, -165)
+
+[node name="quint3" type="Marker2D" parent="Exhaustspawners" unique_id=2050482358]
+position = Vector2(625, -180)
+
+[node name="quint4" type="Marker2D" parent="Exhaustspawners" unique_id=189683453]
+position = Vector2(598, -196)
+
+[node name="quint5" type="Marker2D" parent="Exhaustspawners" unique_id=1220174700]
+position = Vector2(572, -205)
+
+[node name="quint6" type="Marker2D" parent="Exhaustspawners" unique_id=292377337]
+position = Vector2(547, -211)
+
+[node name="quint7" type="Marker2D" parent="Exhaustspawners" unique_id=1370843182]
+position = Vector2(408, -210)
+
+[node name="quint8" type="Marker2D" parent="Exhaustspawners" unique_id=727535259]
+position = Vector2(384, -206)
+
+[node name="quint9" type="Marker2D" parent="Exhaustspawners" unique_id=1960450142]
+position = Vector2(361, -198)
+
+[node name="quint10" type="Marker2D" parent="Exhaustspawners" unique_id=671930158]
+position = Vector2(341, -185)
+
+[node name="quint11" type="Marker2D" parent="Exhaustspawners" unique_id=590546002]
+position = Vector2(321, -174)
+
+[node name="quint12" type="Marker2D" parent="Exhaustspawners" unique_id=1216685810]
+position = Vector2(300, -157)
+
+[node name="quint13" type="Marker2D" parent="Exhaustspawners" unique_id=918051426]
+position = Vector2(-300, -168)
+
+[node name="quint14" type="Marker2D" parent="Exhaustspawners" unique_id=2022661004]
+position = Vector2(-324, -184)
+
+[node name="quint15" type="Marker2D" parent="Exhaustspawners" unique_id=633234343]
+position = Vector2(-347, -191)
+
+[node name="quint16" type="Marker2D" parent="Exhaustspawners" unique_id=1604790757]
+position = Vector2(-372, -196)
+
+[node name="quint17" type="Marker2D" parent="Exhaustspawners" unique_id=1106987202]
+position = Vector2(-399, -202)
+
+[node name="quint18" type="Marker2D" parent="Exhaustspawners" unique_id=2116246923]
+position = Vector2(-541, -202)
+
+[node name="quint19" type="Marker2D" parent="Exhaustspawners" unique_id=1084243816]
+position = Vector2(-567, -197)
+
+[node name="quint20" type="Marker2D" parent="Exhaustspawners" unique_id=1624345190]
+position = Vector2(-593, -185)
+
+[node name="quint21" type="Marker2D" parent="Exhaustspawners" unique_id=742409342]
+position = Vector2(-611, -168)
+
+[node name="quint22" type="Marker2D" parent="Exhaustspawners" unique_id=1994797360]
+position = Vector2(-629, -149)
+
+[node name="quint23" type="Marker2D" parent="Exhaustspawners" unique_id=439593624]
+position = Vector2(-652, -127)
+
+[node name="widequint" type="Marker2D" parent="Exhaustspawners" unique_id=1225382054]
+position = Vector2(-505, -188)
+
+[node name="widequint2" type="Marker2D" parent="Exhaustspawners" unique_id=346222910]
+position = Vector2(-429, -187)
+
+[node name="widequint3" type="Marker2D" parent="Exhaustspawners" unique_id=2133525549]
+position = Vector2(435, -185)
+
+[node name="widequint4" type="Marker2D" parent="Exhaustspawners" unique_id=812472687]
+position = Vector2(517, -186)
+
 [node name="Octave4ftPipe23" type="Marker2D" parent="Exhaustspawners" unique_id=571594189]
 position = Vector2(558, -97)
 
@@ -1720,6 +2077,7 @@ position = Vector2(-640, -303)
 metadata/_edit_lock_ = true
 
 [node name="Exhaustsizes" type="Area2D" parent="." unique_id=154719973]
+visible = false
 
 [node name="Smallpipe" type="CollisionShape2D" parent="Exhaustsizes" unique_id=986564017]
 position = Vector2(-232, -121)
@@ -1730,6 +2088,22 @@ metadata/_edit_lock_ = true
 position = Vector2(349, -596)
 shape = SubResource("RectangleShape2D_3o1bh")
 metadata/_edit_lock_ = true
+
+[node name="NightLighting" type="CanvasLayer" parent="." unique_id=1178935030]
+
+[node name="Grade" type="ColorRect" parent="NightLighting" unique_id=1059079431]
+visible = false
+material = SubResource("ShaderMaterial_night_grade")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="ArenaOptions" type="CanvasLayer" parent="." unique_id=97608509]
+layer = 16
+script = ExtResource("arena_options")
 
 [connection signal="finished" from="IdleOrgan" to="IdleOrgan" method="play"]
 [connection signal="finished" from="BossMusic" to="BossMusic" method="play"]

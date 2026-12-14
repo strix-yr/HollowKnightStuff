@@ -361,6 +361,8 @@ var reflection_target: Node2D
 var reflection_arrival: Node2D
 var reflection_windup := 0.0
 var reflection_move: StringName
+var reflection_aim := Vector2.ZERO
+var rest_companion_last_attack: StringName
 var flow_echo_enabled := false
 var flow_echo_seen_action := -1
 var flow_echoes: Array[Dictionary] = []
@@ -5001,7 +5003,8 @@ func _update_rest_companion(delta: float) -> void:
 			var origin := reflection_arrival.global_position
 			_clear_reflection_arrival()
 			if is_instance_valid(enemy) and enemy.get("dead") != true and not _is_vanished():
-				_spawn_flow_echo_followup(reflection_move, enemy.global_position, null, origin, true)
+				var aim := reflection_aim if reflection_move == &"dive" else enemy.global_position
+				_spawn_flow_echo_followup(reflection_move, aim, null, origin, true)
 		return
 	if rest_companion_cooldown > 0.0 or not flow_echoes.is_empty() or _is_vanished():
 		return
@@ -5010,29 +5013,69 @@ func _update_rest_companion(delta: float) -> void:
 	if not is_instance_valid(target) or target.global_position.distance_to(global_position) > 720.0:
 		rest_companion_cooldown = 0.6
 		return
-	var offset := flow_echo_random.randf_range(78.0, 145.0)
-	var side := -1.0 if flow_echo_random.randf() < 0.5 else 1.0
-	var aim := target.global_position
-	var start := aim + Vector2(side * offset, -175.0)
-	if not _nail_followup_surface(aim, start).is_empty():
-		start.x = aim.x - side * offset
-		if not _nail_followup_surface(aim, start).is_empty():
-			return
-	var roll := flow_echo_random.randf()
-	reflection_move = &"dive"
-	if roll > 0.74:
-		reflection_move = &"air_slash" if roll < 0.91 else &"thrust"
-		if reflection_move == &"air_slash":
-			start = aim + Vector2(side * 34.0, -42.0)
-		else:
-			var floor := _flow_echo_support(start, _flow_echo_floor_offset())
-			if floor.is_empty():
-				reflection_move = &"dive"
-			else:
-				start.y = float(floor.position.y) - _flow_echo_floor_offset()
+	var attack := _plan_rest_companion_attack(target.global_position, false)
+	if attack.is_empty():
+		return
+	reflection_move = attack.kind
+	reflection_aim = target.global_position
 	reflection_target = target
 	reflection_windup = 0.48
-	_show_reflection_arrival(start)
+	_show_reflection_arrival(attack.origin)
+
+
+func _plan_rest_companion_attack(aim: Vector2, airborne_only: bool) -> Dictionary:
+	var air_moves: Array[StringName] = [&"air_slash", &"aerial", &"dive", &"nail"]
+	var kinds := air_moves.duplicate()
+	if not airborne_only:
+		kinds.append_array([&"basic", &"counter_slash", &"thrust", &"dash", &"hypercut", &"slam", &"small", &"large", &"long", &"hyper_dash", &"spin"])
+	kinds.erase(rest_companion_last_attack)
+	air_moves.erase(rest_companion_last_attack)
+	var prefer_air: bool = rest_loadout.companion == "reflection" and flow_echo_random.randf() < 0.5
+	var floor_offset := _flow_echo_floor_offset()
+	while not kinds.is_empty():
+		var choices := air_moves if prefer_air and not air_moves.is_empty() else kinds
+		var kind: StringName = choices[flow_echo_random.randi_range(0, choices.size() - 1)]
+		kinds.erase(kind)
+		air_moves.erase(kind)
+		var side := signf(global_position.x - aim.x)
+		if is_zero_approx(side):
+			side = -facing
+		if rest_loadout.companion == "reflection" and flow_echo_random.randf() < 0.45:
+			side = -side
+		for approach in [side, -side]:
+			var origin := aim + Vector2(approach * 125.0, -62.0)
+			if kind == &"dive":
+				var ground := _nail_followup_surface(aim + Vector2.UP * 45.0, aim + Vector2.DOWN * 440.0, true)
+				if ground.is_empty():
+					break
+				var landing: Vector2 = ground.position
+				var height := flow_echo_random.randf_range(155.0, 225.0)
+				origin = landing + Vector2(approach * height, -height - floor_offset)
+				if not _flow_echo_diagonal_landing(origin, -approach, floor_offset).is_finite():
+					continue
+			elif kind in [&"air_slash", &"aerial", &"nail"]:
+				origin.x = aim.x + approach * (65.0 if kind == &"air_slash" else 155.0)
+				if not _nail_followup_surface(origin, aim).is_empty():
+					continue
+			else:
+				var floor := _nail_followup_surface(origin + Vector2.UP * 100.0, origin + Vector2.DOWN * 390.0, true)
+				if floor.is_empty():
+					continue
+				origin.y = float(floor.position.y) - floor_offset
+				if not _nail_followup_surface(origin, aim).is_empty():
+					continue
+			rest_companion_last_attack = kind
+			return {"kind": kind, "origin": origin}
+	return {}
+
+
+func _flow_echo_diagonal_landing(origin: Vector2, side: float, floor_offset: float) -> Vector2:
+	var foot := origin + Vector2.DOWN * floor_offset
+	var landing := _nail_followup_surface(foot, foot + Vector2(side, 1.0) * 900.0)
+	if landing.is_empty() or (landing.normal as Vector2).y >= -0.5:
+		return Vector2.INF
+	var point: Vector2 = landing.position
+	return point - Vector2.DOWN * floor_offset if point.y - foot.y >= 15.0 else Vector2.INF
 
 
 func _show_reflection_arrival(point: Vector2) -> void:
@@ -5079,11 +5122,12 @@ func _assist_with_rest_echo(target: Node2D) -> void:
 		return
 	if target.global_position.distance_to(global_position) > 300.0:
 		return
-	rest_companion_cooldown = 5.5
 	var aim := target.global_position
-	var side := signf(aim.x - global_position.x)
-	var step := zemer_sprite.global_position + Vector2(side * 28.0, 0.0)
-	_spawn_flow_echo_followup(&"sweep" if is_on_floor() else &"air_slash", aim, null, step)
+	var attack := _plan_rest_companion_attack(aim, not is_on_floor())
+	if attack.is_empty():
+		return
+	rest_companion_cooldown = 5.5
+	_spawn_flow_echo_followup(attack.kind, aim, null, attack.origin)
 
 
 func _update_player_afterimages(delta: float) -> void:
@@ -5245,7 +5289,7 @@ func _spawn_flow_echo_followup(kind: StringName, aim: Vector2, existing: Animate
 	if origin_override.is_finite():
 		origin = origin_override
 	var floor_offset := _flow_echo_floor_offset()
-	var ground_only := kind in [&"counter", &"thrust"]
+	var ground_only := kind in [&"counter", &"thrust", &"basic", &"sweep", &"dash", &"hypercut", &"slam", &"small", &"large", &"long", &"hyper_dash", &"spin"] if origin_override.is_finite() else kind in [&"counter", &"thrust"]
 	if ground_only:
 		var floor := _flow_echo_support(origin, floor_offset)
 		if floor.is_empty():
@@ -5257,15 +5301,83 @@ func _spawn_flow_echo_followup(kind: StringName, aim: Vector2, existing: Animate
 	var release: int
 	var faces_right: bool
 	var hit_end := -1
+	var hitbox := ""
+	var swing_frames := PackedInt32Array()
+	var replay_state := -1
+	var boss_damage := 0
 	match kind:
+		&"counter_slash":
+			clip = &"counterattack"
+			release = 1
+			swing_frames = PackedInt32Array([1])
+			faces_right = counter_sprite_faces_right
+			hitbox = "counter"
+			boss_damage = counter_damage
+		&"basic":
+			var slash_index := flow_echo_random.randi_range(0, PRIMARY_SLASHES.size() - 1)
+			clip = PRIMARY_SLASHES[slash_index]
+			release = PRIMARY_HIT_FRAMES[slash_index].x
+			hit_end = PRIMARY_HIT_FRAMES[slash_index].y
+			faces_right = combo_sprite_faces_right
+			hitbox = "attackcombo"
+			boss_damage = basic_damage
+		&"dash":
+			clip = ANIM_DASH
+			release = 4
+			swing_frames = PackedInt32Array([4, 12])
+			faces_right = dash_combo_sprite_faces_right
+			hitbox = "attackthendissapear"
+			boss_damage = dash_damage
+		&"hyper_dash":
+			clip = ANIM_BOSS_HYPER_DASH
+			release = HYPER_DASH_HOLD_FRAME
+			swing_frames = PackedInt32Array([HYPER_DASH_HOLD_FRAME])
+			faces_right = hyper_dash_corrected_sprite_faces_right
+			hitbox = "attackthendissapear"
+			boss_damage = hyper_dash_damage
+		&"long":
+			clip = ANIM_LONG_COMBO
+			release = 5
+			swing_frames = PackedInt32Array([5, 8, 11])
+			faces_right = long_combo_sprite_faces_right
+			hitbox = "attackcombo"
+			boss_damage = basic_damage
+		&"spin":
+			clip = &"spinattack"
+			release = 3
+			swing_frames = PackedInt32Array([3, 8, 11, 14, 16, 19, 23])
+			faces_right = combo_sprite_faces_right
+			hitbox = "counter"
+			boss_damage = dash_damage
+		&"hypercut":
+			clip = ANIM_HYPERCUT
+			release = hypercut_hit_frame
+			swing_frames = PackedInt32Array([release])
+			faces_right = hypercut_sprite_faces_right_corrected
+			hitbox = "hypercut"
+			replay_state = MoveState.HYPERCUT
+			boss_damage = hypercut_damage
+		&"slam":
+			clip = ANIM_STAB if _has_animation(ANIM_STAB) else ANIM_SLAM
+			release = slam_impact_frame
+			faces_right = slam_sprite_faces_right
+		&"aerial":
+			clip = ANIM_AERIAL
+			release = 6
+			swing_frames = PackedInt32Array([6, 10])
+			faces_right = false
+			hitbox = aerial_slash_hitbox_name.to_lower()
+			replay_state = MoveState.AERIAL
+			boss_damage = aerial_damage
 		&"large":
 			clip = ANIM_LARGE_SHOCKWAVE
 			release = _active_large_wave_release_frame()
 			faces_right = large_shockwave_cast_faces_right
 		&"small":
-			clip = ANIM_SHOCKWAVE_GROUND if is_on_floor() else ANIM_SHOCKWAVE
-			release = ground_wave_frame3_corrected if is_on_floor() else shockwave_release_frame
-			faces_right = ground_wave_variation_corrected_faces_right if is_on_floor() else airshockwave_sprite_faces_right_corrected
+			var on_ground := ground_only if origin_override.is_finite() else is_on_floor()
+			clip = ANIM_SHOCKWAVE_GROUND if on_ground else ANIM_SHOCKWAVE
+			release = ground_wave_frame3_corrected if on_ground else shockwave_release_frame
+			faces_right = ground_wave_variation_corrected_faces_right if on_ground else airshockwave_sprite_faces_right_corrected
 		&"nail":
 			clip = ANIM_THROW_NAIL
 			release = nail_throw_frame
@@ -5331,17 +5443,13 @@ func _spawn_flow_echo_followup(kind: StringName, aim: Vector2, existing: Animate
 		if reposition < 38.0:
 			reposition = 0.0
 	if kind == &"dive":
-		var foot := origin + Vector2.DOWN * floor_offset
-		var dive_x := move_toward(origin.x, aim.x, 185.0)
-		var ray_start := Vector2(dive_x, foot.y - 4.0)
-		var landing := _nail_followup_surface(ray_start, ray_start + Vector2.DOWN * 900.0, true)
-		if landing.is_empty() or (landing.position as Vector2).y - foot.y < 15.0:
+		dive_target = _flow_echo_diagonal_landing(origin, side, floor_offset)
+		if not dive_target.is_finite():
 			if is_reflection:
 				ghost.queue_free()
 			else:
 				_spawn_flow_echo_followup(&"thrust", aim, ghost)
 			return
-		dive_target = (landing.position as Vector2) - Vector2.DOWN * floor_offset
 		var area := attack_areas.get("aerialcut") as Area2D
 		if is_instance_valid(area):
 			for child in area.get_children():
@@ -5353,6 +5461,27 @@ func _spawn_flow_echo_followup(kind: StringName, aim: Vector2, existing: Animate
 		hit_end = frames - 1
 		damage = aerial_damage
 		cast = {"kind": "ground", "frame": release, "after_landing": true}
+	elif kind == &"slam":
+		cast = {"kind": "ground", "frame": release}
+	elif not hitbox.is_empty():
+		var area := attack_areas.get(hitbox) as Area2D
+		if is_instance_valid(area):
+			for child in area.get_children():
+				_capture_echo_shape(child as CollisionShape2D, shapes, zemer_sprite.global_position)
+		else:
+			_capture_echo_shape(slash_hitboxes.get(hitbox) as CollisionShape2D, shapes, zemer_sprite.global_position)
+		if replay_state >= 0:
+			slash = _copy_flow_echo_slash(ghost, frames, replay_state)
+		if mirrored:
+			var mirror := Transform2D(Vector2.LEFT, Vector2.DOWN, Vector2.ZERO)
+			for blade in shapes:
+				blade.pose = mirror * (blade.pose as Transform2D)
+			if not slash.is_empty():
+				var art := slash.sprite as AnimatedSprite2D
+				art.transform = mirror * art.transform
+		damage = boss_damage
+		if kind in [&"dash", &"hyper_dash", &"long", &"aerial"]:
+			lunge_left = minf(target_range + 55.0, FLOW_ECHO_LUNGE_DISTANCE)
 	elif kind in [&"counter", &"thrust"]:
 		var area := attack_areas.get("estocada") as Area2D
 		if is_instance_valid(area):
@@ -5366,12 +5495,12 @@ func _spawn_flow_echo_followup(kind: StringName, aim: Vector2, existing: Animate
 			if not slash.is_empty():
 				var art := slash.sprite as AnimatedSprite2D
 				art.transform = mirror * art.transform
-		damage = playable_estocada_damage
+		damage = estocada_damage if origin_override.is_finite() else playable_estocada_damage
 		hit_end = release + 3
 		lunge_left = clampf((target_range - reposition) * 0.78, 0.0, FLOW_ECHO_LUNGE_DISTANCE)
 	elif kind in [&"sweep", &"slash", &"air_slash"]:
-		var hitbox := descent_hitbox_name.to_lower() if kind == &"air_slash" else "attackcombo"
-		_capture_echo_shape(slash_hitboxes.get(hitbox) as CollisionShape2D, shapes, zemer_sprite.global_position)
+		var slash_hitbox := descent_hitbox_name.to_lower() if kind == &"air_slash" else "attackcombo"
+		_capture_echo_shape(slash_hitboxes.get(slash_hitbox) as CollisionShape2D, shapes, zemer_sprite.global_position)
 		if mirrored:
 			var mirror := Transform2D(Vector2.LEFT, Vector2.DOWN, Vector2.ZERO)
 			for blade in shapes:
@@ -5380,10 +5509,10 @@ func _spawn_flow_echo_followup(kind: StringName, aim: Vector2, existing: Animate
 		if origin_override.is_finite() or starts_from_previous_attack or not is_zero_approx(_held_horizontal_direction()) or absf(velocity.x) > 60.0:
 			lunge_left = clampf(target_range - reposition - 32.0, 0.0, FLOW_ECHO_LUNGE_DISTANCE)
 	else:
-		cast = {"kind": kind, "frame": release, "aim": aim, "quick": kind == &"small" and is_on_floor()}
+		cast = {"kind": kind, "frame": release, "aim": aim, "quick": kind == &"small" and (ground_only or is_on_floor())}
 		# Give the answering shot a different origin without moving Ze'mer.
 		var lane_offset := Vector2(-side * 28.0, 0.0)
-		if not starts_from_previous_attack and _nail_followup_surface(global_position, global_position + lane_offset).is_empty():
+		if not origin_override.is_finite() and not starts_from_previous_attack and _nail_followup_surface(global_position, global_position + lane_offset).is_empty():
 			ghost.global_position += lane_offset
 		if kind in [&"small", &"nail"] and (starts_from_previous_attack or absf(velocity.x) > 60.0 or not is_zero_approx(_held_horizontal_direction())):
 			lunge_left = clampf(target_range - reposition - 88.0, 0.0, 128.0)
@@ -5392,8 +5521,8 @@ func _spawn_flow_echo_followup(kind: StringName, aim: Vector2, existing: Animate
 	_spawn_flow_echo_petals(ghost, side)
 	var damage_frames: Array[Dictionary] = []
 	for frame in range(first_frame, frames):
-		var active := frame >= release and frame <= hit_end
-		damage_frames.append({"window": 0, "shapes": shapes if active else []})
+		var window := swing_frames.find(frame) if not swing_frames.is_empty() else (0 if frame >= release and frame <= hit_end else -1)
+		damage_frames.append({"window": window, "shapes": shapes if window >= 0 else []})
 	if reposition > 0.0:
 		ghost.animation = ANIM_MOVEMENT_DASH
 		ghost.set_frame_and_progress(0, 0.0)
@@ -5833,12 +5962,6 @@ func _flow_echo_step(echo: Dictionary, sprite: AnimatedSprite2D, step: float) ->
 		if echo.landed or sprite.frame < int(echo.dive_launch):
 			return Vector2.ZERO
 		var end := sprite.global_position.move_toward(dive_target, chained_kick_landing_down_speed * step)
-		var planned := end.x - sprite.global_position.x
-		var safe_x := _flow_echo_safe_travel_x(sprite.global_position, planned, float(echo.floor_offset))
-		if not is_equal_approx(planned, safe_x):
-			end.x = sprite.global_position.x + safe_x
-			dive_target.x = end.x
-			echo.dive_target = dive_target
 		echo.landed = end.is_equal_approx(dive_target)
 		return end - sprite.global_position
 	if sprite.frame < int(echo.first_moving_frame) or sprite.frame > int(echo.last_moving_frame):

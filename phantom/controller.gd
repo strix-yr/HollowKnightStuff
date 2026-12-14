@@ -57,6 +57,8 @@ const ORGAN_TELEPORT_HEALTH_RATIO := 0.70
 const MIST_START_HEALTH_RATIO := 0.60
 const PHASE_TWO_HEALTH_RATIO := 0.40
 const MAX_COMBAT_PACE := 1.42
+const FLOW_CHALLENGE_PACE := 1.72
+const FLOW_CHALLENGE_WINDUP := 1.28
 const PIPE_MIST_START_HEALTH_RATIO := 0.52
 const PHASE_MIST_BLEND_TIME := 0.65
 const EXHAUST_FLOOR_EXTENSION := 26.0
@@ -151,6 +153,7 @@ var blast_hit := false
 @onready var blast_base_height_scale := blast.scale.y
 @onready var impact_shape: RectangleShape2D = $Blast/Impact/CollisionShape2D.shape
 var player: Node2D
+var flow_challenge := false
 var floor_y: float
 var floor_contact_y: float
 @onready var combat_scale := scale.x
@@ -335,14 +338,29 @@ func sort_quint_rank(rank: Array[Marker2D], same_pitch := false) -> void:
 
 func combat_pace() -> float:
 	var pressure := clampf(1.0 - float(health) / maxf(1.0, float(phase_threshold)), 0.0, 1.0)
-	return lerpf(1.0, MAX_COMBAT_PACE, pressure)
+	return lerpf(1.0, MAX_COMBAT_PACE, pressure) * (FLOW_CHALLENGE_PACE if flow_challenge else 1.0)
 
 func combat_animation_speed(move: String) -> float:
-	if at_organ or health <= 0 or move.begins_with("Organ ") or move.ends_with(" Antic"):
+	if at_organ or health <= 0 or move.begins_with("Organ "):
 		return 1.0
+	if move.ends_with(" Antic"):
+		return FLOW_CHALLENGE_WINDUP if flow_challenge else 1.0
 	if move in ["Dragoon Down", "Downed", "Stun Recover", "Rage Roar", "Parry Stance"]:
 		return 1.0
 	return combat_pace()
+
+func update_flow_challenge() -> void:
+	var enabled: bool = is_instance_valid(player) and player.get(&"phantom_ultra_enabled") == true
+	if flow_challenge == enabled:
+		return
+	var previous := combat_animation_speed(action)
+	flow_challenge = enabled
+	pose.speed_scale *= combat_animation_speed(action) / previous
+	if pin_active:
+		pin_velocity *= FLOW_CHALLENGE_PACE if enabled else 1.0 / FLOW_CHALLENGE_PACE
+	if action == "Dragoon Down":
+		warning_duration *= 0.86 if enabled else 1.0 / 0.86
+
 
 func begin(next: String) -> void:
 	if next == "Organ Playing":
@@ -1547,6 +1565,8 @@ func release_fog_attack(follow_up: String) -> void:
 func take_damage(amount: int, origin := Vector2.ZERO, _tag := "") -> bool:
 	if amount <= 0 or health <= 0 or action in ["Organ Playing", "Organ Hit", "Organ Return", "Organ Mist", "Organ Exhaust Transfer", "Organ Exhaust Exit", "Attack Mist Transfer", "Tele Out", "Tele In"]:
 		return false
+	if flow_challenge:
+		amount = maxi(1, roundi(amount * 0.82))
 	if amount >= health:
 		start_finale(origin)
 		flash_hit()
@@ -1622,16 +1642,21 @@ func advance_knockdown(delta: float) -> bool:
 
 func damage(area: Area2D, travel := Vector2.ZERO) -> bool:
 	var hurtbox := player.get_node_or_null("Hurtbox") as Area2D
-	if not hurtbox or not hurtbox.monitorable or (area.collision_mask & hurtbox.collision_layer) == 0:
-		return false
-	var target := hurtbox.get_node_or_null("CollisionShape2D") as CollisionShape2D
-	if not target or target.disabled or not target.shape:
-		return false
+	var target := hurtbox.get_node_or_null("CollisionShape2D") as CollisionShape2D if hurtbox else null
+	var can_hit := (target != null and not target.disabled and target.shape != null
+			and hurtbox.monitorable and (area.collision_mask & hurtbox.collision_layer) != 0)
+	var can_clash := (area == strike or area == $DiveStrike or area == pin) and player.has_method(&"try_attack_parry")
 	# Check the transforms from this attack frame, including the distance covered
 	# since the start of the step. The last overlap list can lag behind a fast pose.
 	for child in area.get_children():
 		var attack := child as CollisionShape2D
 		if not attack or attack.disabled or not attack.shape:
+			continue
+		if can_clash and player.call(&"try_attack_parry", attack, travel, pin if area == pin else self):
+			if area == pin:
+				stop_pin_flight()
+			return true
+		if not can_hit:
 			continue
 		var start := attack.global_transform
 		start.origin -= travel
@@ -1639,6 +1664,13 @@ func damage(area: Area2D, travel := Vector2.ZERO) -> bool:
 			continue
 		if area == $DiveStrike and player.has_method("try_parry_melee"):
 			if player.call("try_parry_melee", global_position, self):
+				return true
+		if can_clash and hit_damage > 0 and player.has_method(&"try_flow_echo_rescue"):
+			var bounds := target.global_transform * target.shape.get_rect()
+			var impact := attack.global_position.clamp(bounds.position, bounds.end)
+			if player.call(&"try_flow_echo_rescue", impact, global_position, self):
+				if area == pin:
+					stop_pin_flight()
 				return true
 		var hit = player.call("take_damage", hit_damage, global_position, "phantom")
 		if hit == true and mock_cooldown <= 0.0 and randf() < 0.30 and play_voice("mock"):
@@ -1665,6 +1697,11 @@ func launch_pin(air: bool) -> void:
 	pin_active = true
 	pin_hit = false
 
+func stop_pin_flight() -> void:
+	pin_active = false
+	pin_velocity = Vector2.ZERO
+	$Pin/Art.play("Pin Thunk")
+
 func on_last_frame() -> bool:
 	return pose.frame == pose.sprite_frames.get_frame_count(pose.animation) - 1
 
@@ -1682,7 +1719,7 @@ func parry_dash_destination() -> float:
 	return parry_dash_targets.x if parry_dash_pass == 1 else parry_dash_targets.y
 
 func prepare_dive() -> void:
-	warning_duration = PHASE_TWO_WARNING if phase_two else PHASE_ONE_WARNING
+	warning_duration = (PHASE_TWO_WARNING if phase_two else PHASE_ONE_WARNING) * (0.86 if flow_challenge else 1.0)
 	var arena := get_parent() as Node2D
 	var target_x := clampf(arena.to_local(player.global_position).x, arena_center - arena_half_width, arena_center + arena_half_width)
 	var shifted := absf(target_x - position.x) > 50.0
@@ -1829,6 +1866,7 @@ func _physics_process(delta: float) -> void:
 		player = get_tree().get_first_node_in_group("player") as Node2D
 		if player == null:
 			return
+	update_flow_challenge()
 	elapsed += delta
 	var pace := combat_pace()
 	update_opening_organ_fog(delta)
@@ -1863,11 +1901,10 @@ func _physics_process(delta: float) -> void:
 		stir_attack_mist(pin.global_position, pin_velocity * 0.24, 78.0)
 		if not pin_hit:
 			pin_hit = damage(pin, pin.global_position - previous_pin_position)
-		if absf(pin.global_position.x - arena_center) > arena_half_width or pin.global_position.y > floor_y + 62:
-			pin_active = false
+		if pin_active and (absf(pin.global_position.x - arena_center) > arena_half_width or pin.global_position.y > floor_y + 62):
 			pin.global_position.x = clampf(pin.global_position.x, arena_center-arena_half_width, arena_center+arena_half_width)
 			pin.global_position.y = minf(pin.global_position.y, floor_y)
-			$Pin/Art.play("Pin Thunk")
+			stop_pin_flight()
 	var done := not pose.is_playing()
 	match action:
 		"Organ Exhaust", "Organ Vent":

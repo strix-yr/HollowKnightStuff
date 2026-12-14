@@ -1,0 +1,14 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="PackedScene" path="res://movement_lab/lab.tscn" id="1"]
+[ext_resource type="Script" path="res://movement_lab/hegemol_lab.gd" id="2"]
+
+[ext_resource type="AudioStream" path="res://hegemol/sounds/hegemol_ost.mp3" id="3"]
+
+[node name="HegemolLab" instance=ExtResource("1")]
+script = ExtResource("2")
+
+
+[node name="Music" type="AudioStreamPlayer" parent="." index="2"]
+stream = ExtResource("3")
+volume_db = -10.0

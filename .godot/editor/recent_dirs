@@ -1,3 +1,7 @@
+res://movement_lab/action_effects/
+res://movement_lab/slash_effects/
+res://movement_lab/yi_sheets/effects/
+res://movement_lab/yi_sheets/abilities/
 res://phantom/atlases/
 res://phantom/organ/instrument/
 res://phantom/organ/floor_and_trim/
@@ -16,5 +20,3 @@ res://phantom/frames/evade/
 res://phantom/attack_sheets/
 res://zemer/fix/Zemer/NewSprites/
 res://zemer/fix/Zemer/
-res://zemer/Zemer/Zemer/
-res://zemer/Zemer/Zemer/CustomSlashWave/

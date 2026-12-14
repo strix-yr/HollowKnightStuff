@@ -26,6 +26,7 @@ var summit_origin: Node2D
 var external_music_active := false
 var external_mix := 0.0
 var city_volume_db := 0.0
+var organ_presence := 0.0
 
 
 func _ready() -> void:
@@ -61,6 +62,10 @@ func set_external_music_active(active: bool) -> void:
 	external_music_active = active
 
 
+func set_organ_presence(presence: float) -> void:
+	organ_presence = clampf(presence, 0.0, 1.0)
+
+
 func summit_vocal_mix(world_position: Vector2) -> float:
 	if not is_instance_valid(summit_origin):
 		return 0.0
@@ -92,7 +97,8 @@ func _process(delta: float) -> void:
 	layers.set_sync_stream_volume(FOUNTAIN, linear_to_db(maxf(0.0001, fountain_mix)))
 	layers.set_sync_stream_volume(BATTLE, linear_to_db(maxf(0.001, battle_gain)))
 	external_mix = move_toward(external_mix, 1.0 if external_music_active else 0.0, delta / 0.8)
-	music.volume_db = city_volume_db + linear_to_db(maxf(0.0001, 1.0 - external_mix))
+	var organ_duck := 1.0 - 0.84 * organ_presence
+	music.volume_db = city_volume_db + linear_to_db(maxf(0.0001, (1.0 - external_mix) * organ_duck))
 
 
 func _loop(source: AudioStreamOggVorbis) -> AudioStreamOggVorbis:

@@ -1,0 +1,41 @@
+[gd_resource type="ShaderMaterial" format=3 uid="uid://l6vn0yt5woiq"]
+
+[sub_resource type="Shader" id="Shader_Talisman"]
+code = "shader_type canvas_item;
+render_mode unshaded;
+
+varying float sprite_alpha;
+
+void vertex() {
+	sprite_alpha = COLOR.a;
+	VERTEX *= 1.4;
+}
+
+void fragment() {
+	vec2 centered = (UV - vec2(0.5)) * 1.4;
+	vec2 source_uv = centered + vec2(0.5);
+	vec2 small_step = TEXTURE_PIXEL_SIZE * 1.6;
+	float ink = texture(TEXTURE, source_uv).a;
+	ink = max(ink, texture(TEXTURE, source_uv + vec2(small_step.x, 0.0)).a * 0.78);
+	ink = max(ink, texture(TEXTURE, source_uv - vec2(small_step.x, 0.0)).a * 0.78);
+	ink = max(ink, texture(TEXTURE, source_uv + vec2(0.0, small_step.y)).a * 0.78);
+	ink = max(ink, texture(TEXTURE, source_uv - vec2(0.0, small_step.y)).a * 0.78);
+	ink *= 1.0 - step(0.5, max(abs(centered.x), abs(centered.y)));
+
+	vec2 paper_edge = abs(centered) - vec2(0.365, 0.445);
+	float paper = 1.0 - smoothstep(0.0, 0.06, length(max(paper_edge, vec2(0.0))));
+	vec2 halo_edge = max(abs(centered) - vec2(0.35, 0.40), vec2(0.0));
+	float halo = 1.0 - smoothstep(0.0, 1.0, length(halo_edge / vec2(0.32, 0.26)));
+
+	vec4 glow = vec4(0.24, 0.93, 0.65, halo * 0.42);
+	vec4 fill = vec4(0.10, 0.34, 0.24, paper * 0.88);
+	vec3 mint = vec3(0.45, 1.0, 0.77);
+	float fill_alpha = fill.a + glow.a * (1.0 - fill.a);
+	vec3 base = fill.rgb * fill.a + glow.rgb * glow.a * (1.0 - fill.a);
+	float alpha = ink + fill_alpha * (1.0 - ink);
+	COLOR = vec4((mint * ink + base * (1.0 - ink)) / max(alpha, 0.001), alpha * sprite_alpha);
+}
+"
+
+[resource]
+shader = SubResource("Shader_Talisman")

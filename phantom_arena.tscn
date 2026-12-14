@@ -29,6 +29,8 @@
 [ext_resource type="PackedScene" uid="uid://bhhfcs8isw8s1" path="res://zemer.tscn" id="player"]
 [ext_resource type="Texture2D" uid="uid://btswsfhec0bm" path="res://phantom/organ/background/organ_back_metal_wall.png" id="wall"]
 
+[ext_resource type="Script" path="res://city_of_tears/phantom_gate.gd" id="city_passage"]
+
 [sub_resource type="ShaderMaterial" id="depth_wall"]
 shader = ExtResource("arena_depth")
 shader_parameter/shadow_depth = 1.0
@@ -2104,6 +2106,13 @@ mouse_filter = 2
 [node name="ArenaOptions" type="CanvasLayer" parent="." unique_id=97608509]
 layer = 16
 script = ExtResource("arena_options")
+
+[node name="CityExit" type="Marker2D" parent="."]
+position = Vector2(-775, 100)
+script = ExtResource("city_passage")
+destination = "res://city_of_tears/cityoftears.tscn"
+player_path = NodePath("../Zemer")
+prompt_text = "W  ·  Return to the City of Tears"
 
 [connection signal="finished" from="IdleOrgan" to="IdleOrgan" method="play"]
 [connection signal="finished" from="BossMusic" to="BossMusic" method="play"]

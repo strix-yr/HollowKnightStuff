@@ -1,9 +1,14 @@
 extends CharacterBody2D
 
+const RestLoadout := preload("res://zemer_loadout.gd")
+const ATTACK_EDGE_FADE := preload("res://zemer_attack_fade.gdshader")
+
 signal health_changed(current: int, maximum: int)
 signal focus_changed(current: int, maximum: int)
 signal focus_blocked(required: int)
 signal low_health_mode_changed(enabled: bool, bonus_percent: int)
+signal flow_mode_changed(enabled: bool)
+signal flow_echo_mode_changed(enabled: bool)
 signal died
 signal ground_stab_impact(origin: Vector2)
 signal parry_succeeded(source: Node)
@@ -48,6 +53,43 @@ const HURTBOX_FEET_TRIM := 0.17
 # Base Knight tuning from the Unity build, at this project's 42 px/world unit.
 const WORLD_UNIT := 42.0
 const KNIGHT_RUN_SPEED := 8.3 * WORLD_UNIT
+const PLAYER_RUN_SPEED := KNIGHT_RUN_SPEED * 1.22
+const PLAYER_WALK_PLAYBACK := 1.30
+const FLOW_ACTION_SPEED := 2.65
+const FLOW_RUN_MULTIPLIER := 1.85
+const FLOW_DASH_MULTIPLIER := 1.75
+const FLOW_WAVE_SPEED := 2.25
+const NAIL_FOLLOWUP_HOLD_SECONDS := 0.30
+const PLAYER_NAIL_THROW_SPEED := 1.12
+const FLOW_NAIL_THROW_SPEED := 2.20
+const FLOW_ALPHA := 0.42
+const FLOW_TRAIL_LIFETIME := 0.075
+const FLOW_TRAIL_INTERVAL := 0.045
+const FLOW_ECHO_POGO_VARIATION_CHANCE := 0.18
+const FLOW_ECHO_CHAIN_CHANCE := 0.45
+const FLOW_ECHO_DAMAGE_SCALE := 0.4
+const FLOW_ECHO_LUNGE_SPEED := 1375.0
+const FLOW_ECHO_LUNGE_DISTANCE := 208.0
+const FLOW_ECHO_REPOSITION_DISTANCE := 175.0
+const FLOW_ECHO_DASH_TRAIL_SPACING := 42.0
+const FLOW_ECHO_DELAY := 0.08
+const FLOW_ECHO_FADE := 0.20
+const FLOW_ECHO_RATE := 0.55
+const FLOW_ECHO_LIMIT := 1
+const FLOW_PETAL_BANDS := 6
+const FLOW_PETAL_LIMIT := 192
+const FLOW_SPECIAL_GAP := 0.22
+const FLOW_SPECIAL_COOLDOWNS := {
+	&"wave": 0.85, &"thrust": 0.75, &"aerial": 0.90, &"dash": 0.90,
+	&"air_cut": 0.90, &"kick": 0.85, &"heavy": 1.10, &"petal_guard": 2.0,
+	&"sprite_disappear": 0.85, &"counterattack": 0.75, &"heal": 1.25,
+}
+const PLAYER_DASH_SPEED_MULTIPLIER := 1.20
+const MAX_LOW_HEALTH_DASH_SPEED_BONUS := 0.35
+const MAX_LOW_HEALTH_DASH_DURATION_BONUS := 0.12
+const DASH_JUMP_CANCEL_WINDOW := 0.055
+const DASH_JUMP_CARRY_LIMIT := PLAYER_RUN_SPEED * 1.65
+const DASH_JUMP_CARRY_DECEL := PLAYER_RUN_SPEED * 4.0
 const KNIGHT_JUMP_SPEED := 16.65 * WORLD_UNIT
 const KNIGHT_GRAVITY := 60.0 * 0.79 * WORLD_UNIT
 const KNIGHT_JUMP_MIN_TIME := 0.08
@@ -302,8 +344,33 @@ const NAIL_ANCHOR_LAYER := 1 << 6
 @export_group("Attack timing")
 # Speeds up attacks and slash art without accelerating idle or walking.
 @export_range(1.0, 3.0, 0.05) var attack_animation_speed_multiplier: float = 1.55
-var low_health_mode_enabled := false
-var low_health_action_speed := 1.0
+var low_health_mode_enabled := true
+var flow_mode_enabled := false
+var phantom_ultra_enabled := false
+var flow_combat_time := 0.0
+var flow_special_ready_at := 0.0
+var flow_family_ready_at: Dictionary = {}
+var flow_petal_glow: CanvasItemMaterial
+var flow_petal_remaining := 0.0
+var flow_petal_count := 0
+var flow_petal_samples: Dictionary = {}
+var flow_petal_random := RandomNumberGenerator.new()
+var rest_loadout
+var rest_companion_cooldown := 1.4
+var reflection_target: Node2D
+var reflection_arrival: Node2D
+var reflection_windup := 0.0
+var reflection_move: StringName
+var flow_echo_enabled := false
+var flow_echo_seen_action := -1
+var flow_echoes: Array[Dictionary] = []
+var flow_echo_rescue: AnimatedSprite2D
+var flow_echo_followup: Dictionary = {}
+var flow_echo_random := RandomNumberGenerator.new()
+var flow_echo_guard_frame := -1
+var flow_echo_guard_replayed := false
+var flow_echo_nails: Array[Dictionary] = []
+var action_speed_multiplier := 1.0
 var shown_low_health_bonus := 0
 @export_range(1.0, 3.0, 0.05) var attack_effect_speed_multiplier: float = 1.45
 @export var basic_recovery: float = 0.0
@@ -417,6 +484,8 @@ const ANIM_TURN: StringName = &"turn"
 const ANIM_BASIC: StringName = &"attackcombo"
 const PRIMARY_SLASHES: Array[StringName] = [&"mainattackvariation", &"mainattackvariation2", &"mainattackvariation3"]
 const PRIMARY_HIT_FRAMES: Array[Vector2i] = [Vector2i(2, 4), Vector2i(3, 5), Vector2i(1, 5)]
+const PLAYER_PRIMARY_WINDUP_WEIGHT := 0.55
+const PLAYER_PRIMARY_RECOVERY_WEIGHT := 0.72
 const ANIM_LONG_COMBO: StringName = &"attackcombolong"
 const ANIM_DASH_ANTIC: StringName = &"dashattackantic"
 const ANIM_DASH: StringName = &"dashingattacks"
@@ -558,7 +627,10 @@ var hurt_flash_original_color: Color = Color.WHITE
 var attack_recovery_time: float = 0.0
 var dash_cooldown_time: float = 0.0
 var movement_dash_remaining := 0.0
+var movement_dash_active_speed := 0.0
 var dash_jump_buffered := false
+var dash_jump_carry := 0.0
+var player_afterimage_remaining := 0.0
 var air_dash_used := false
 var double_jump_used := false
 var base_jump_active := false
@@ -669,6 +741,11 @@ var nail_post_range_active: bool = false
 var nail_hit_ids: Dictionary = {}
 var nail_embedded: bool = false
 var nail_teleport_requested: bool = false
+var nail_followup_held := false
+var nail_followup_binding := 0
+var attack_still_generation := -1
+var nail_followup_elapsed := 0.0
+var nail_outbound_time_scale := 1.0
 var grounded_nail_time := 0.0
 var manual_vanish_wait := false
 var dash_vanish_buffered := false
@@ -734,6 +811,9 @@ var petal_guard_enemy_next_hit: Dictionary = {}
 
 
 func _ready() -> void:
+	if register_as_player and FileAccess.file_exists(RestLoadout.SAVE_PATH):
+		rest_loadout = RestLoadout.new()
+		rest_loadout.load_saved()
 	if zemer_sprite == null or zemer_sprite.sprite_frames == null:
 		push_error("Ze'mer: missing child AnimatedSprite2D named 'zemer' with SpriteFrames.")
 		set_physics_process(false)
@@ -783,6 +863,8 @@ func _ready() -> void:
 		focus_changed.connect(hud.update_focus)
 		focus_blocked.connect(hud.show_focus_needed)
 		low_health_mode_changed.connect(hud.show_low_health_mode)
+		flow_mode_changed.connect(hud.show_flow_mode)
+		flow_echo_mode_changed.connect(hud.show_flow_echo_mode)
 		health_changed.connect(_on_health_for_low_health_mode)
 		hud.update_health(health, max_health)
 		hud.update_focus(focus, MAX_FOCUS)
@@ -815,6 +897,7 @@ func _ready() -> void:
 		if register_as_player or ai_phase_two:
 			_add_boss_dash_clip(own_frames, ANIM_HYPERCUT, ANIM_BOSS_HYPER_DASH, 0, BOSS_HYPER_DASH_FRAME_COUNT)
 		if register_as_player:
+			_trim_primary_slash_timing(own_frames)
 			if own_frames.has_animation(ANIM_HYPERCUT) and own_frames.get_frame_count(ANIM_HYPERCUT) > 1:
 				var anticipation := clampi(hypercut_hit_frame - 1, 0, own_frames.get_frame_count(ANIM_HYPERCUT) - 2)
 				var duration := own_frames.get_frame_duration(ANIM_HYPERCUT, anticipation)
@@ -1086,6 +1169,7 @@ func _physics_process(delta: float) -> void:
 	if zemer_sprite == null:
 		return
 
+	flow_combat_time += delta
 	invulnerability_time = maxf(0.0, invulnerability_time - delta)
 	attack_guard_time = maxf(0.0, attack_guard_time - delta)
 	parry_guard_remaining = maxf(0.0, parry_guard_remaining - delta)
@@ -1093,6 +1177,7 @@ func _physics_process(delta: float) -> void:
 	attack_recovery_time = maxf(0.0, attack_recovery_time - delta)
 	attack_voice_cooldown = maxf(0.0, attack_voice_cooldown - delta)
 	dash_cooldown_time = maxf(0.0, dash_cooldown_time - delta)
+	dash_jump_carry = move_toward(dash_jump_carry, 0.0, DASH_JUMP_CARRY_DECEL * delta * (FLOW_RUN_MULTIPLIER if flow_mode_enabled else 1.0))
 	counter_cooldown_time = maxf(0.0, counter_cooldown_time - delta)
 	if attack_buffer_remaining > 0.0:
 		attack_buffer_remaining = maxf(0.0, attack_buffer_remaining - delta)
@@ -1104,6 +1189,9 @@ func _physics_process(delta: float) -> void:
 	_update_slash_petals(delta)
 	_update_camera_shake(delta)
 	_update_flying_nail(delta)
+	_update_flow_echoes(delta)
+	_update_flow_echo_nails(delta)
+	_update_rest_companion(delta)
 	_process_nail_teleport_request()
 	if dead:
 		velocity.x = move_toward(velocity.x, 0.0, walk_speed * delta * 5.0)
@@ -1133,14 +1221,19 @@ func _physics_process(delta: float) -> void:
 		if state == MoveState.ESTOCADA:
 			zemer_sprite.set_frame_and_progress(zemer_sprite.frame, 1.0)
 	if state == MoveState.MOVEMENT_DASH:
-		if movement_dash_remaining <= 0.00001:
-			var jump_after_dash := dash_jump_buffered
+		var jump_after_dash := dash_jump_buffered and (is_on_floor() or not double_jump_used)
+		var can_jump_out := register_as_player and not ai_enabled and jump_after_dash and movement_dash_remaining <= DASH_JUMP_CANCEL_WINDOW
+		if movement_dash_remaining <= 0.00001 or can_jump_out:
+			var carry_limit := DASH_JUMP_CARRY_LIMIT * (FLOW_RUN_MULTIPLIER if flow_mode_enabled else 1.0)
+			var takeoff_carry := clampf(velocity.x * 0.45, -carry_limit, carry_limit)
 			dash_jump_buffered = false
-			if jump_after_dash and (is_on_floor() or not double_jump_used):
+			if jump_after_dash:
 				combo_next_attack = &""
 			_end_action()
 			if jump_after_dash and state == MoveState.FREE:
 				_try_normal_jump()
+				if register_as_player and not ai_enabled:
+					dash_jump_carry = takeoff_carry
 		else:
 			movement_dash_remaining -= delta
 	if state == MoveState.FREE:
@@ -1161,9 +1254,11 @@ func _physics_process(delta: float) -> void:
 		velocity = Vector2.ZERO
 		return
 	_apply_gravity(delta)
+	_update_player_afterimages(delta)
 	move_and_slide()
 	_update_grounded_slash_recoil(delta)
 	if is_on_floor():
+		dash_jump_carry = 0.0
 		if (state == MoveState.AERIAL or (register_as_player and state == MoveState.JUMP_STRIKE)) and not aerial_strike_launch_pending:
 			aerial_strike_landed = true
 			velocity.x = 0.0
@@ -1270,11 +1365,13 @@ func _physics_process(delta: float) -> void:
 func _attack_playback_scale() -> float:
 	var move_scale := 1.0
 	if state == MoveState.THROW_NAIL and not nail_throw_released:
-		move_scale = nail_windup_speed_multiplier if register_as_player else 1.0
+		if register_as_player:
+			var quickening := 1.25 if flow_mode_enabled else PLAYER_NAIL_THROW_SPEED
+			move_scale = nail_windup_speed_multiplier * quickening
 	elif state == MoveState.SHOCKWAVE and quick_ground_wave:
 		move_scale = QUICK_WAVE_PLAYBACK
 	var pogo_speed := maxf(1.0, attack_animation_speed_multiplier) * POGO_PLAYBACK_MULTIPLIER if state == MoveState.POGO else 1.0
-	return original_sprite_speed_scale * pogo_speed * move_scale * low_health_action_speed
+	return original_sprite_speed_scale * pogo_speed * move_scale * action_speed_multiplier
 
 
 func _low_health_bonus_percent() -> int:
@@ -1288,29 +1385,75 @@ func _on_health_for_low_health_mode(_current: int, _maximum: int) -> void:
 	var bonus := _low_health_bonus_percent()
 	if low_health_mode_enabled and bonus != shown_low_health_bonus:
 		shown_low_health_bonus = bonus
-		low_health_mode_changed.emit(true, bonus)
+		if not flow_mode_enabled:
+			low_health_mode_changed.emit(true, bonus)
+
+
+func _action_speed_for(move: MoveState) -> float:
+	if not register_as_player or ai_enabled:
+		return 1.0
+	if flow_mode_enabled:
+		return FLOW_ACTION_SPEED if move not in [MoveState.FREE, MoveState.HEAL, MoveState.MOVEMENT_DASH] else 1.0
+	if move in [MoveState.FREE, MoveState.HEAL, MoveState.MOVEMENT_DASH, MoveState.DODGE, MoveState.PARRY_WAIT,
+			MoveState.AERIAL_TURN, MoveState.AERIAL_RETURN_TURN, MoveState.DISAPPEAR, MoveState.DISAPPEAR_SPRITE]:
+		return 1.0
+	return 1.0 + _low_health_bonus_percent() / 100.0
+
+
+func _set_flow_mode(enabled: bool) -> void:
+	if flow_mode_enabled == enabled:
+		return
+	var previous_speed := action_speed_multiplier
+	var alpha_ratio := FLOW_ALPHA if enabled else 1.0 / FLOW_ALPHA
+	flow_mode_enabled = enabled
+	if not enabled:
+		phantom_ultra_enabled = false
+	player_afterimage_remaining = 0.0
+	zemer_sprite.modulate.a = clampf(zemer_sprite.modulate.a * alpha_ratio, 0.0, 1.0)
+	vanish_saved_modulate.a = clampf(vanish_saved_modulate.a * alpha_ratio, 0.0, 1.0)
+	action_speed_multiplier = _action_speed_for(state)
+	if state == MoveState.FREE:
+		_play_locomotion()
+	else:
+		zemer_sprite.speed_scale *= action_speed_multiplier / previous_speed
+	flow_mode_changed.emit(enabled)
 
 
 func _input(event: InputEvent) -> void:
 	if controls_enabled and not dead and event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_8:
+		if (flow_mode_enabled or flow_echo_enabled) and register_as_player and not ai_enabled:
+			var enable_echo := not flow_echo_enabled
+			_set_flow_mode(not enable_echo)
+			if rest_loadout == null:
+				_set_flow_echo_mode(enable_echo)
+			get_viewport().set_input_as_handled()
+			return
 		if not ai_phase_two:
 			if state == MoveState.HEAL:
 				_end_heal()
+			_set_flow_mode(false)
 			ai_enabled = true
 			combo_next_attack = &""
 			_enter_phase_two()
 		get_viewport().set_input_as_handled()
 		return
-	if controls_enabled and not dead and event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_9:
-		low_health_mode_enabled = not low_health_mode_enabled
-		shown_low_health_bonus = _low_health_bonus_percent()
-		low_health_mode_changed.emit(low_health_mode_enabled, shown_low_health_bonus)
+	if register_as_player and controls_enabled and not ai_enabled and not dead and event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_9:
+		if flow_echo_enabled:
+			_set_flow_echo_mode(false)
+		else:
+			_set_flow_mode(not flow_mode_enabled)
 		get_viewport().set_input_as_handled()
 		return
 	if controls_enabled and not dead and event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_0:
+		if flow_mode_enabled or flow_echo_enabled:
+			if flow_mode_enabled:
+				phantom_ultra_enabled = not phantom_ultra_enabled
+			get_viewport().set_input_as_handled()
+			return
 		if manual_vanish_wait:
 			_reveal_from_disappearance()
 		dash_vanish_buffered = false
+		_set_flow_mode(false)
 		ai_enabled = not ai_enabled
 		dash_jump_buffered = false
 		ai_target = null
@@ -1326,14 +1469,25 @@ func _input(event: InputEvent) -> void:
 	# Nail and combat chords are handled before GUI input.
 	if not controls_enabled or dead or zemer_sprite == null:
 		return
-	if event is not InputEventKey:
+	var button := RestLoadout.event_button(event)
+	if button == 0:
 		return
-	var press: InputEventKey = event as InputEventKey
-	if not press.pressed or press.echo:
+	var key := int(rest_loadout.action_for(button)) if rest_loadout != null else button
+	if key == nail_followup_binding and nail_followup_held and not event.is_pressed():
+		nail_followup_held = false
+		nail_followup_binding = 0
+		if state == MoveState.NAIL_PREPARE:
+			_finish_nail_teleport()
+		get_viewport().set_input_as_handled()
 		return
-	var key: Key = press.physical_keycode if press.physical_keycode != 0 else press.keycode
-	if state == MoveState.HEAL and key in [KEY_A, KEY_D, KEY_LEFT, KEY_RIGHT, KEY_SPACE, KEY_SHIFT, KEY_Q, KEY_E, KEY_R, KEY_F, KEY_H, KEY_K, KEY_J, KEY_X, KEY_Y, KEY_N, KEY_Z]:
+	if not event.is_pressed() or event.is_echo():
+		return
+	if state == MoveState.HEAL and key in [KEY_A, KEY_D, KEY_LEFT, KEY_RIGHT, KEY_SPACE, KEY_SHIFT, KEY_Q, KEY_E, KEY_R, KEY_F, KEY_H, KEY_K, KEY_J, KEY_X, KEY_Y, KEY_N, KEY_Z, -MOUSE_BUTTON_LEFT, -MOUSE_BUTTON_RIGHT]:
 		_end_heal()
+	if key == KEY_SHIFT and register_as_player:
+		_use_shift(_held_horizontal_direction())
+		get_viewport().set_input_as_handled()
+		return
 	if key == KEY_SHIFT and _manual_dash_cancel():
 		get_viewport().set_input_as_handled()
 		return
@@ -1347,13 +1501,7 @@ func _input(event: InputEvent) -> void:
 		return
 	match key:
 		KEY_Q:
-			var throwing := exploration_abilities_free and state == MoveState.THROW_NAIL and not nail_throw_released
-			if is_instance_valid(flying_nail) or throwing:
-				combo_next_attack = &""
-				nail_dash_aim_position = get_global_mouse_position()
-				nail_teleport_requested = true
-			else:
-				_request_attack(&"throw_nail")
+			_use_nail_binding(key)
 			get_viewport().set_input_as_handled()
 		KEY_C:
 			if is_instance_valid(flying_nail):
@@ -1362,13 +1510,36 @@ func _input(event: InputEvent) -> void:
 				_request_heal()
 			get_viewport().set_input_as_handled()
 		KEY_E, KEY_F, KEY_R:
-			_request_combat_chord(key)
+			if rest_loadout != null:
+				var up := _binding_held(KEY_W) or Input.is_physical_key_pressed(KEY_UP)
+				var down := _binding_held(KEY_S) or Input.is_physical_key_pressed(KEY_DOWN)
+				var move: StringName = rest_loadout.ability_for(key, up, down)
+				if move == &"throw_nail":
+					_use_nail_binding(key)
+				else:
+					_request_attack(move)
+			else:
+				_request_combat_chord(key)
 			get_viewport().set_input_as_handled()
 
 
-func _request_combat_chord(key: Key) -> void:
-	var up := Input.is_physical_key_pressed(KEY_W) or Input.is_physical_key_pressed(KEY_UP)
-	var down := Input.is_physical_key_pressed(KEY_S) or Input.is_physical_key_pressed(KEY_DOWN)
+func _use_nail_binding(key: int) -> void:
+	var throwing := state == MoveState.THROW_NAIL and not nail_throw_released
+	if is_instance_valid(flying_nail) or throwing:
+		combo_next_attack = &""
+		nail_dash_aim_position = get_global_mouse_position()
+		nail_teleport_requested = true
+		nail_followup_held = register_as_player and not exploration_abilities_free
+		nail_followup_binding = key if nail_followup_held else 0
+		nail_followup_elapsed = 0.0
+	else:
+		nail_followup_held = false
+		_request_attack(&"throw_nail")
+
+
+func _request_combat_chord(key: int) -> void:
+	var up := _binding_held(KEY_W) or Input.is_physical_key_pressed(KEY_UP)
+	var down := _binding_held(KEY_S) or Input.is_physical_key_pressed(KEY_DOWN)
 	var airborne := not is_on_floor() or velocity.y < -1.0
 	var move: StringName
 	match key:
@@ -1394,18 +1565,25 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if not controls_enabled or dead or zemer_sprite == null:
 		return
-	if event is InputEventMouseButton:
-		var click: InputEventMouseButton = event as InputEventMouseButton
-		if not click.pressed:
-			return
-		if state == MoveState.HEAL and click.button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT]:
-			_end_heal()
-		if click.button_index == MOUSE_BUTTON_LEFT:
-			_trigger_primary_attack()
-			get_viewport().set_input_as_handled()
-		elif click.button_index == MOUSE_BUTTON_RIGHT:
-			_start_movement_dash()
-			get_viewport().set_input_as_handled()
+	if not event.is_pressed() or event.is_echo():
+		return
+	var button := RestLoadout.event_button(event)
+	var action := int(rest_loadout.action_for(button)) if rest_loadout != null else button
+	if action == -MOUSE_BUTTON_LEFT:
+		_trigger_primary_attack()
+		get_viewport().set_input_as_handled()
+	elif action == -MOUSE_BUTTON_RIGHT:
+		_start_movement_dash()
+		get_viewport().set_input_as_handled()
+	elif event is InputEventMouseButton and action > 0:
+		_handle_secondary_binding(action)
+
+
+func _use_shift(direction: float) -> void:
+	if not is_zero_approx(direction):
+		_start_movement_dash(direction)
+	else:
+		_request_attack(&"dodge")
 
 
 func _manual_dash_cancel() -> bool:
@@ -1458,7 +1636,12 @@ func _trigger_primary_attack() -> void:
 	if manual_vanish_wait and state == MoveState.DISAPPEAR:
 		combo_next_attack = &"primary_slash"
 		return
-	if state == MoveState.FREE:
+	if state == MoveState.MOVEMENT_DASH:
+		movement_dash_remaining = 0.0
+		dash_jump_buffered = false
+		velocity.x = 0.0
+		_start_primary_attack()
+	elif state == MoveState.FREE:
 		_start_primary_attack()
 	elif state == MoveState.PRIMARY_SLASH and primary_combo_step >= 0 and primary_combo_step < PRIMARY_SLASHES.size() - 1 and combo_next_attack == &"":
 		primary_follow_up = true
@@ -1466,7 +1649,7 @@ func _trigger_primary_attack() -> void:
 
 func _start_primary_attack() -> void:
 	var airborne := not is_on_floor() or velocity.y < 0.0
-	if register_as_player and airborne and (Input.is_physical_key_pressed(KEY_S) or Input.is_physical_key_pressed(KEY_DOWN)):
+	if register_as_player and airborne and (_binding_held(KEY_S) or Input.is_physical_key_pressed(KEY_DOWN)):
 		_begin_action(MoveState.POGO, ANIM_JUMP_STRIKE, aerial_damage, "", [Vector2(POGO_HIT_START, POGO_HIT_END)])
 		pogo_guard_start = maxf(0.0, POGO_HIT_START - IMPACT_GUARD_SECONDS / _current_animation_duration())
 		percentage_slash_hitbox = "pogo"
@@ -1495,6 +1678,20 @@ func _play_primary_slash(step: int) -> void:
 	zemer_sprite.speed_scale *= 1.30
 
 
+func _trim_primary_slash_timing(frames: SpriteFrames) -> void:
+	for step in PRIMARY_SLASHES.size():
+		var clip := PRIMARY_SLASHES[step]
+		if not frames.has_animation(clip):
+			continue
+		var active_frames := PRIMARY_HIT_FRAMES[step]
+		for frame in frames.get_frame_count(clip):
+			if frame >= active_frames.x and frame <= active_frames.y:
+				continue
+			var weight := PLAYER_PRIMARY_WINDUP_WEIGHT if frame < active_frames.x else PLAYER_PRIMARY_RECOVERY_WEIGHT
+			var duration := frames.get_frame_duration(clip, frame) * weight
+			frames.set_frame(clip, frame, frames.get_frame_texture(clip, frame), duration)
+
+
 func _unhandled_key_input(event: InputEvent) -> void:
 	if ai_enabled:
 		return
@@ -1505,7 +1702,12 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	var key_event: InputEventKey = event as InputEventKey
 	if not key_event.pressed or key_event.echo:
 		return
-	var key: Key = key_event.physical_keycode if key_event.physical_keycode != 0 else key_event.keycode
+	var button := RestLoadout.event_button(key_event)
+	var key := int(rest_loadout.action_for(button)) if rest_loadout != null else button
+	_handle_secondary_binding(key)
+
+
+func _handle_secondary_binding(key: int) -> void:
 	match key:
 		KEY_SPACE:
 			_try_normal_jump()
@@ -1616,9 +1818,9 @@ func _try_start_queued_heal() -> bool:
 
 
 func _start_heal(from_buffer: bool) -> void:
-	if health >= max_health or not _has_animation(ANIM_HEAL):
+	if health >= max_health or not _has_animation(ANIM_HEAL) or not _flow_special_ready(&"heal"):
 		return
-	if focus < HEAL_FOCUS_COST:
+	if not flow_mode_enabled and focus < HEAL_FOCUS_COST:
 		focus_blocked.emit(HEAL_FOCUS_COST)
 		return
 	heal_elapsed = 0.0
@@ -1638,7 +1840,7 @@ func _start_heal(from_buffer: bool) -> void:
 
 
 func _update_heal(delta: float) -> void:
-	if ai_enabled or not controls_enabled or (not heal_committed and not heal_from_buffer and not Input.is_physical_key_pressed(KEY_C)):
+	if ai_enabled or not controls_enabled or (not heal_committed and not heal_from_buffer and not _binding_held(KEY_C)):
 		_end_heal()
 		return
 	velocity.x = 0.0
@@ -1653,10 +1855,11 @@ func _update_heal(delta: float) -> void:
 	heal_petals.charge = minf(1.0, heal_elapsed / HEAL_CAST_TIME)
 	if heal_elapsed < HEAL_CAST_TIME:
 		return
-	if focus < HEAL_FOCUS_COST or health >= max_health:
+	if health >= max_health or (not flow_mode_enabled and focus < HEAL_FOCUS_COST):
 		_end_heal()
 		return
 	heal_committed = true
+	_commit_flow_special(&"heal")
 	_change_focus(-HEAL_FOCUS_COST)
 	heal(ceili(max_health * HEAL_MASK_FRACTION))
 	heal_petals.release()
@@ -1677,7 +1880,11 @@ func _end_heal() -> void:
 func _request_attack(move_name: StringName) -> void:
 	if dead or not controls_enabled:
 		return
-	if not _can_afford_focus(move_name):
+	if not _flow_special_ready(_flow_special_family(move_name)) or not _can_afford_focus(move_name):
+		return
+	if flow_mode_enabled and move_name == &"counter" and state in [MoveState.PARRY_WAIT, MoveState.PARRY_COUNTER]:
+		combo_next_attack = &""
+		_start_counter_wait()
 		return
 	var direction := _held_horizontal_direction() if not ai_enabled else 0.0
 	if state == MoveState.FREE:
@@ -1693,6 +1900,8 @@ func _request_attack(move_name: StringName) -> void:
 
 
 func _focus_cost(move_name: StringName) -> int:
+	if flow_mode_enabled:
+		return 0
 	if exploration_abilities_free and move_name in [&"throw_nail", &"sprite_disappear"]:
 		return 0
 	return int(FOCUS_COSTS.get(move_name, 0)) if register_as_player else 0
@@ -1715,14 +1924,46 @@ func _can_afford_focus(move_name: StringName) -> bool:
 
 
 func _change_focus(amount: int) -> void:
+	if flow_mode_enabled:
+		return
 	var next := clampi(focus + amount, 0, MAX_FOCUS)
 	if next != focus:
 		focus = next
 		focus_changed.emit(focus, MAX_FOCUS)
 
 
+func _flow_special_family(move_name: StringName) -> StringName:
+	match move_name:
+		&"small_wave", &"small_wave_ground", &"small_wave_air", &"large_wave", &"air_wave_dash", &"air_wave_dive", &"large_wave_dive":
+			return &"wave"
+		&"thrust", &"estocada": return &"thrust"
+		&"aerial_strike", &"aerial_combo": return &"aerial"
+		&"dashingattacks", &"hyper_dash", &"combo_dash": return &"dash"
+		&"air_cut_chase", &"air_cut_dive": return &"air_cut"
+		&"lock_kick", &"air_kick", &"kick_wave", &"kick_airattack": return &"kick"
+		&"slam", &"hypercut", &"long_combo", &"spinattack": return &"heavy"
+		&"petal_guard", &"sprite_disappear", &"counterattack": return move_name
+	return &""
+
+
+func _flow_special_ready(family: StringName) -> bool:
+	if not flow_mode_enabled or family == &"":
+		return true
+	var ready_at := float(flow_family_ready_at.get(family, 0.0))
+	return flow_combat_time >= (ready_at if family == &"heal" else maxf(ready_at, flow_special_ready_at))
+
+
+func _commit_flow_special(family: StringName) -> void:
+	if not flow_mode_enabled or family == &"":
+		return
+	flow_family_ready_at[family] = flow_combat_time + float(FLOW_SPECIAL_COOLDOWNS[family])
+	if family != &"heal":
+		flow_special_ready_at = flow_combat_time + FLOW_SPECIAL_GAP
+
+
 func _perform_attack_request(move_name: StringName, direction := 0.0) -> bool:
-	if not _can_afford_focus(move_name):
+	var family := _flow_special_family(move_name)
+	if not _flow_special_ready(family) or not _can_afford_focus(move_name):
 		return false
 	var previous_generation := action_generation
 	var previous_state := state
@@ -1731,6 +1972,7 @@ func _perform_attack_request(move_name: StringName, direction := 0.0) -> bool:
 		return false
 	if cost > 0 and action_generation == previous_generation and state == previous_state and move_name != &"petal_guard":
 		return false
+	_commit_flow_special(family)
 	_change_focus(-cost)
 	return true
 
@@ -1922,9 +2164,9 @@ func _held_horizontal_direction() -> float:
 		return signf(dx)
 	var direction: float = 0.0
 	if controls_enabled:
-		if Input.is_physical_key_pressed(KEY_A) or Input.is_physical_key_pressed(KEY_LEFT):
+		if _binding_held(KEY_A) or Input.is_physical_key_pressed(KEY_LEFT):
 			direction -= 1.0
-		if Input.is_physical_key_pressed(KEY_D) or Input.is_physical_key_pressed(KEY_RIGHT):
+		if _binding_held(KEY_D) or Input.is_physical_key_pressed(KEY_RIGHT):
 			direction += 1.0
 	return direction
 
@@ -1934,6 +2176,7 @@ func _update_free_movement(delta: float) -> void:
 		velocity.x = 0.0
 		return
 	var direction: float = _held_horizontal_direction()
+	var run_speed := _player_run_speed() if register_as_player else KNIGHT_RUN_SPEED
 
 	if direction != 0.0:
 		if not zemer_sprite.visible:
@@ -1950,18 +2193,30 @@ func _update_free_movement(delta: float) -> void:
 
 	if turn_in_progress:
 		if not ai_enabled:
-			velocity.x = direction * KNIGHT_RUN_SPEED
+			velocity.x = _with_dash_jump_carry(direction * run_speed)
 		else:
 			velocity.x = move_toward(velocity.x, 0.0, walk_speed * 12.0 * delta)
 		return
 
 	if not ai_enabled:
-		velocity.x = direction * KNIGHT_RUN_SPEED
+		velocity.x = _with_dash_jump_carry(direction * run_speed)
 	else:
 		var desired: float = direction * (walk_speed if is_on_floor() else aerial_steering)
 		var acceleration: float = 10.0 if is_on_floor() else 5.0
 		velocity.x = move_toward(velocity.x, desired, walk_speed * acceleration * delta)
 	_play_locomotion()
+
+
+func _player_run_speed() -> float:
+	return PLAYER_RUN_SPEED * (FLOW_RUN_MULTIPLIER if flow_mode_enabled else 1.0)
+
+
+func _with_dash_jump_carry(desired: float) -> float:
+	if desired * dash_jump_carry < 0.0:
+		dash_jump_carry = 0.0
+	if absf(dash_jump_carry) > absf(desired):
+		return dash_jump_carry
+	return desired
 
 
 func _start_turn(new_direction: float) -> void:
@@ -1972,7 +2227,7 @@ func _start_turn(new_direction: float) -> void:
 	turn_in_progress = true
 	turn_flip_completed = false
 	turn_target_facing = new_direction
-	zemer_sprite.speed_scale = original_sprite_speed_scale * maxf(0.1, turn_animation_speed)
+	zemer_sprite.speed_scale = original_sprite_speed_scale * maxf(0.1, turn_animation_speed) * (FLOW_RUN_MULTIPLIER if flow_mode_enabled else 1.0)
 	zemer_sprite.play(ANIM_TURN)
 	zemer_sprite.set_frame_and_progress(0, 0.0)
 	# Initial frames are viewed in the previous facing direction.
@@ -2019,7 +2274,7 @@ func _apply_gravity(delta: float) -> void:
 		return
 	if state in PLAYER_MOVEMENT_STATES and (not ai_enabled or register_as_player):
 		if base_jump_active and velocity.y < 0.0:
-			var held := ai_enabled or Input.is_physical_key_pressed(KEY_SPACE)
+			var held := ai_enabled or _binding_held(KEY_SPACE)
 			if not held and base_jump_time >= KNIGHT_JUMP_MIN_TIME:
 				base_jump_active = false
 				base_jump_braking = true
@@ -2074,7 +2329,13 @@ func _play_locomotion() -> void:
 		animation_name = ANIM_WALK
 	elif not _has_animation(ANIM_IDLE):
 		animation_name = ANIM_IDLE_ALT
-	zemer_sprite.speed_scale = original_sprite_speed_scale * (1.38 if ai_enabled and animation_name == ANIM_WALK else 1.0)
+	var playback := 1.0
+	if animation_name == ANIM_WALK:
+		if ai_enabled:
+			playback = 1.38
+		elif register_as_player:
+			playback = PLAYER_WALK_PLAYBACK * (FLOW_RUN_MULTIPLIER if flow_mode_enabled else 1.0)
+	zemer_sprite.speed_scale = original_sprite_speed_scale * playback
 	_play_if_changed(animation_name)
 
 
@@ -2137,11 +2398,9 @@ func _begin_action(new_state: MoveState, animation_name: StringName, damage: int
 	last_slash_damage_frame = -1
 	last_slash_damage_hits = {}
 	last_slash_gap = null
-	low_health_action_speed = 1.0
-	if not ai_enabled and new_state not in [MoveState.FREE, MoveState.POGO, MoveState.HEAL,
-			MoveState.MOVEMENT_DASH, MoveState.DODGE, MoveState.PARRY_WAIT, MoveState.AERIAL_TURN,
-			MoveState.AERIAL_RETURN_TURN, MoveState.DISAPPEAR, MoveState.DISAPPEAR_SPRITE]:
-		low_health_action_speed += _low_health_bonus_percent() / 100.0
+	action_speed_multiplier = _action_speed_for(new_state)
+	if new_state not in PLAYER_MOVEMENT_STATES:
+		dash_jump_carry = 0.0
 	attack_guard_time = 0.0
 	clash_used = false
 	long_combo_dive = false
@@ -2570,11 +2829,17 @@ func _start_movement_dash(direction_override := 0.0) -> bool:
 		facing = signf(direction)
 	_begin_action(MoveState.MOVEMENT_DASH, ANIM_MOVEMENT_DASH)
 	var clip_seconds := _current_animation_duration()
-	movement_dash_remaining = maxf(0.01, movement_dash_duration)
+	var playing := register_as_player and not ai_enabled
+	var intensity := _low_health_bonus_percent() / 55.0 if playing else 0.0
+	movement_dash_active_speed = movement_dash_speed * movement_dash_speed_multiplier
+	if playing:
+		var speed_bonus := FLOW_DASH_MULTIPLIER if flow_mode_enabled else 1.0 + MAX_LOW_HEALTH_DASH_SPEED_BONUS * intensity
+		movement_dash_active_speed *= PLAYER_DASH_SPEED_MULTIPLIER * speed_bonus
+	movement_dash_remaining = maxf(0.01, movement_dash_duration * (1.0 + MAX_LOW_HEALTH_DASH_DURATION_BONUS * intensity))
 	zemer_sprite.speed_scale *= clip_seconds / movement_dash_remaining
-	dash_cooldown_time = movement_dash_cooldown
+	dash_cooldown_time = movement_dash_cooldown * (0.65 if flow_mode_enabled else 1.0)
 	air_dash_used = true
-	velocity = Vector2(facing * movement_dash_speed * movement_dash_speed_multiplier, 0.0)
+	velocity = Vector2(facing * movement_dash_active_speed, 0.0)
 	return true
 
 
@@ -3023,11 +3288,15 @@ func _release_nail() -> void:
 	var aimed: Vector2 = nail_throw_aim_position - projectile.global_position
 	if aimed.length_squared() < 100.0:
 		aimed = Vector2(nail_flight_direction, -0.10)
-	nail_flight_velocity = aimed.normalized() * maxf(1.0, nail_throw_speed)
+	nail_outbound_time_scale = 1.0
+	if register_as_player and not ai_enabled:
+		nail_outbound_time_scale = FLOW_NAIL_THROW_SPEED if flow_mode_enabled else PLAYER_NAIL_THROW_SPEED
+	nail_flight_velocity = aimed.normalized() * maxf(1.0, nail_throw_speed) * nail_outbound_time_scale
 	_configure_attack_area(projectile)
 	projectile.z_as_relative = false
 	projectile.z_index = 1
 	flying_nail = projectile
+	_queue_flow_echo_followup(&"small", nail_throw_aim_position)
 	_orient_flying_nail(nail_flight_velocity)
 	nail_returning = false
 	nail_embedded = false
@@ -3120,7 +3389,7 @@ func _update_flying_nail(delta: float) -> void:
 		_clear_flying_nail()
 		return
 	if nail_embedded and not nail_returning:
-		if not exploration_abilities_free and not ai_enabled and not nail_teleport_requested and nail_embedded_normal.y < -0.4:
+		if not register_as_player and not exploration_abilities_free and not ai_enabled and not nail_teleport_requested and nail_embedded_normal.y < -0.4:
 			grounded_nail_time += delta
 			if grounded_nail_time >= 1.5:
 				grounded_nail_time = -INF
@@ -3150,10 +3419,11 @@ func _update_flying_nail(delta: float) -> void:
 		# sticks in terrain (or C recalls it); no stopping in empty air.
 		if nail_outbound_distance >= max_range:
 			nail_post_range_active = true
-		var gravity_value: float = maxf(0.0, nail_post_range_gravity if nail_post_range_active else nail_mouse_throw_gravity)
+		var trajectory_scale := nail_outbound_time_scale * nail_outbound_time_scale
+		var gravity_value: float = maxf(0.0, nail_post_range_gravity if nail_post_range_active else nail_mouse_throw_gravity) * trajectory_scale
 		if nail_post_range_active:
 			nail_max_range_fall_elapsed += delta
-			nail_flight_velocity.x = move_toward(nail_flight_velocity.x, 0.0, maxf(0.0, nail_post_range_horizontal_deceleration) * delta)
+			nail_flight_velocity.x = move_toward(nail_flight_velocity.x, 0.0, maxf(0.0, nail_post_range_horizontal_deceleration) * trajectory_scale * delta)
 			# This is an empty-void failsafe, not an early range recall.
 			if nail_max_range_fall_elapsed > maxf(2.0, nail_post_range_auto_recall_seconds):
 				_recall_nail()
@@ -3237,14 +3507,14 @@ func _process_nail_teleport_request() -> void:
 	if dead or (exploration_abilities_free and nail_returning):
 		nail_teleport_requested = false
 	elif not is_instance_valid(flying_nail):
-		nail_teleport_requested = exploration_abilities_free and state == MoveState.THROW_NAIL
+		nail_teleport_requested = state == MoveState.THROW_NAIL and not nail_throw_released
 	elif exploration_abilities_free:
 		if nail_embedded:
 			nail_teleport_requested = false
 			_teleport_to_embedded_nail()
 	else:
 		nail_teleport_requested = false
-		_teleport_to_nail_and_attack()
+		_teleport_to_combat_nail(not register_as_player or ai_enabled or nail_followup_held)
 
 
 func _teleport_to_embedded_nail() -> void:
@@ -3274,7 +3544,7 @@ func _teleport_to_embedded_nail() -> void:
 		return
 
 
-func _teleport_to_nail_and_attack() -> void:
+func _teleport_to_combat_nail(aim_follow_up: bool) -> void:
 	if not is_instance_valid(flying_nail):
 		return
 	if state == MoveState.DISAPPEAR:
@@ -3287,18 +3557,19 @@ func _teleport_to_nail_and_attack() -> void:
 	var normal: Vector2 = nail_embedded_normal
 	_clear_flying_nail()
 	var destination: Vector2 = nail_position
+	var air_clearance := nail_min_air_clearance if aim_follow_up else _nail_body_bottom_extent() + 12.0
 	if was_embedded and absf(normal.x) > 0.5:
 		destination += normal * nail_wall_side_offset
 		destination.y -= 24.0
 	elif was_embedded and normal.y < -0.4:
-		destination.y -= nail_floor_teleport_height
+		destination.y -= nail_floor_teleport_height if aim_follow_up else air_clearance
 	else:
 		destination.y -= 26.0
 
 	# Give the air-dash a safe amount of height when the nail was near
 	# a platform. Keep the same terrain clearance logic from V31.
 	var ray: PhysicsRayQueryParameters2D = PhysicsRayQueryParameters2D.create(
-		destination, destination + Vector2(0.0, maxf(260.0, nail_min_air_clearance + 60.0))
+		destination, destination + Vector2(0.0, maxf(260.0, air_clearance + 60.0))
 	)
 	ray.collision_mask = nail_terrain_mask
 	ray.exclude = [get_rid()]
@@ -3308,13 +3579,22 @@ func _teleport_to_nail_and_attack() -> void:
 		var floor_normal: Vector2 = floor_hit["normal"]
 		if floor_normal.y < -0.5:
 			var floor_point: Vector2 = floor_hit["position"]
-			if floor_point.y - destination.y < nail_min_air_clearance:
-				destination.y = floor_point.y - nail_min_air_clearance
+			if floor_point.y - destination.y < air_clearance:
+				destination.y = floor_point.y - air_clearance
 
 	global_position = destination
 	velocity = Vector2.ZERO
 	_spawn_vanish_fog(true, nail_teleport_fog_time)
-	_start_nail_preparation()
+	if aim_follow_up:
+		_start_nail_preparation()
+	else:
+		_finish_nail_teleport()
+
+
+func _finish_nail_teleport() -> void:
+	nail_followup_elapsed = 0.0
+	_begin_action(MoveState.FREE, ANIM_IDLE)
+	_play_locomotion()
 
 
 func _collect_grounded_nail() -> void:
@@ -3364,8 +3644,7 @@ func _boss_nail_pickup_is_too_low(pickup: Vector2) -> bool:
 
 
 func _start_nail_preparation() -> void:
-	# The entire airdashgoingdownforattack animation IS the aiming window.
-	# There is deliberately NO half-second timer and NO ground-directed dash.
+	# Player Q holds this pose while aiming. Bosses release on the last frame.
 	if not _has_animation(ANIM_AIR_DESCENT):
 		push_warning("Ze'mer Q: missing animation airdashgoingdownforattack")
 		return
@@ -4102,7 +4381,9 @@ func _start_air_descent(quick_version: bool, lift_on_start: bool = true) -> void
 
 
 func _airattack_speed_multiplier() -> float:
-	return PLAYER_AIRATTACK_SPEED_MULTIPLIER if register_as_player else 1.0
+	if not register_as_player:
+		return 1.0
+	return PLAYER_AIRATTACK_SPEED_MULTIPLIER * (1.40 if flow_mode_enabled else 1.0)
 
 
 func _hold_airattack_dive_pose() -> void:
@@ -4455,7 +4736,7 @@ func _reveal_from_disappearance(duration: float = 0.14) -> void:
 	elif not zemer_sprite.visible:
 		_spawn_vanish_fog(true, duration)
 		zemer_sprite.visible = true
-		zemer_sprite.modulate = Color.WHITE
+		zemer_sprite.modulate = Color(1.0, 1.0, 1.0, FLOW_ALPHA if flow_mode_enabled else 1.0)
 
 
 const REENTRY_MOVES := [&"air_wave_landing", &"air_cut_landing", &"aerial_combo", &"counterattack", &"large_wave", &"small_wave_ground", &"basic", &"hypercut", &"estocada", &"slam", &"dashingattacks", &"dodge", &"counter", &"hyper_dash", &"thrust"]
@@ -4657,14 +4938,1194 @@ func _play_reentry_followup(next: StringName, already_paid: bool, manual_landing
 	_end_action()
 
 
-func _spawn_vanish_ghost(parent: Node, duration: float, opacity := 1.0) -> void:
-	if not zemer_sprite.visible or not _has_animation(zemer_sprite.animation):
+func apply_rest_loadout(loadout) -> void:
+	if flow_echo_enabled:
+		_set_flow_echo_mode(false)
+	if rest_loadout != null and rest_loadout.companion != loadout.companion:
+		_discard_flow_echo_attack()
+		if is_instance_valid(flow_echo_rescue):
+			_fade_flow_echo(flow_echo_rescue)
+			flow_echo_rescue = null
+		_clear_reflection_arrival()
+		rest_companion_cooldown = 1.4
+	rest_loadout = loadout
+
+
+func loadout_focus_cost(move: String) -> int:
+	return int(FOCUS_COSTS.get(StringName(move), 0))
+
+
+func loadout_preview(move: StringName) -> Dictionary:
+	var clip := move
+	var sprite := zemer_sprite
+	match move:
+		&"throw_nail": clip = ANIM_THROW_NAIL
+		&"large_wave", &"large_wave_dive": clip = ANIM_LARGE_SHOCKWAVE
+		&"air_wave_dive": clip = ANIM_SHOCKWAVE
+		&"long_combo": clip = ANIM_LONG_COMBO
+		&"small_wave": clip = ANIM_SHOCKWAVE_GROUND
+		&"primary_slash": clip = PRIMARY_SLASHES[0]
+		&"thrust": clip = ANIM_THRUST
+		&"aerial_combo": clip = ANIM_AERIAL
+		&"air_cut_dive", &"air_cut_chase": clip = ANIM_QUICK_AIRATTACK
+		&"hyper_dash": clip = ANIM_BOSS_HYPER_DASH
+		&"air_kick": clip = ANIM_AIR_KICK
+		&"petal_guard":
+			var area := attack_areas.get("bigcut") as Area2D
+			if area != null:
+				for child in area.get_children():
+					if child is AnimatedSprite2D and child.sprite_frames != null:
+						sprite = child
+						clip = child.animation
+						break
+	if sprite.sprite_frames == null or not sprite.sprite_frames.has_animation(clip):
+		return {}
+	return {"frames": sprite.sprite_frames, "clip": clip}
+
+
+func _binding_held(action: int) -> bool:
+	return rest_loadout.held(action) if rest_loadout != null else (Input.is_physical_key_pressed(action) if action > 0 else Input.is_mouse_button_pressed(-action))
+
+
+func _update_rest_companion(delta: float) -> void:
+	if rest_loadout == null or not register_as_player or ai_enabled or dead or not controls_enabled:
+		_clear_reflection_arrival()
 		return
+	rest_companion_cooldown = maxf(0.0, rest_companion_cooldown - delta)
+	if rest_loadout.companion != "reflection":
+		return
+	if is_instance_valid(reflection_arrival):
+		reflection_windup -= delta
+		if reflection_windup <= 0.0:
+			var enemy := reflection_target
+			var origin := reflection_arrival.global_position
+			_clear_reflection_arrival()
+			if is_instance_valid(enemy) and enemy.get("dead") != true and not _is_vanished():
+				_spawn_flow_echo_followup(reflection_move, enemy.global_position, null, origin, true)
+		return
+	if rest_companion_cooldown > 0.0 or not flow_echoes.is_empty() or _is_vanished():
+		return
+	rest_companion_cooldown = flow_echo_random.randf_range(2.8, 4.8)
+	var target := _find_nail_lock_target()
+	if not is_instance_valid(target) or target.global_position.distance_to(global_position) > 720.0:
+		rest_companion_cooldown = 0.6
+		return
+	var offset := flow_echo_random.randf_range(78.0, 145.0)
+	var side := -1.0 if flow_echo_random.randf() < 0.5 else 1.0
+	var aim := target.global_position
+	var start := aim + Vector2(side * offset, -175.0)
+	if not _nail_followup_surface(aim, start).is_empty():
+		start.x = aim.x - side * offset
+		if not _nail_followup_surface(aim, start).is_empty():
+			return
+	var roll := flow_echo_random.randf()
+	reflection_move = &"dive"
+	if roll > 0.74:
+		reflection_move = &"air_slash" if roll < 0.91 else &"thrust"
+		if reflection_move == &"air_slash":
+			start = aim + Vector2(side * 34.0, -42.0)
+		else:
+			var floor := _flow_echo_support(start, _flow_echo_floor_offset())
+			if floor.is_empty():
+				reflection_move = &"dive"
+			else:
+				start.y = float(floor.position.y) - _flow_echo_floor_offset()
+	reflection_target = target
+	reflection_windup = 0.48
+	_show_reflection_arrival(start)
+
+
+func _show_reflection_arrival(point: Vector2) -> void:
+	var ring := Node2D.new()
+	ring.name = "ReflectionArrival"
+	ring.top_level = true
+	ring.z_as_relative = false
+	ring.z_index = 25
+	add_child(ring)
+	ring.global_position = point
+	ring.modulate.a = 0.0
+	ring.scale *= 1.12
+	reflection_arrival = ring
+	for index in 31:
+		var angle := TAU * (float(index) + flow_echo_random.randf_range(-0.35, 0.35)) / 31.0
+		var radius := flow_echo_random.randf_range(0.56, 1.24)
+		var grain := Polygon2D.new()
+		var petal := index % 3 == 0
+		grain.polygon = PackedVector2Array([Vector2(-4, 0), Vector2(-1, -2), Vector2(4, -1), Vector2(2, 2)]) if petal else PackedVector2Array([Vector2(0, -2), Vector2(1.4, 0), Vector2(0, 2), Vector2(-1.4, 0)])
+		grain.color = Color.WHITE
+		grain.antialiased = true
+		grain.position = Vector2(cos(angle) * 57.0, sin(angle) * 73.0) * radius
+		grain.rotation = angle + flow_echo_random.randf_range(-0.65, 0.65)
+		ring.add_child(grain)
+	var form := ring.create_tween().set_parallel()
+	form.tween_property(ring, "modulate:a", 1.0, 0.34)
+	form.tween_property(ring, "scale", Vector2.ONE * 0.76, 0.48).set_trans(Tween.TRANS_SINE)
+	form.tween_property(ring, "rotation", 0.14, 0.48)
+
+
+func _clear_reflection_arrival() -> void:
+	if is_instance_valid(reflection_arrival):
+		reflection_arrival.queue_free()
+	reflection_arrival = null
+	reflection_target = null
+
+
+func _rest_echo_available() -> bool:
+	return rest_loadout != null and rest_loadout.companion == "echo" and rest_companion_cooldown <= 0.0
+
+
+func _assist_with_rest_echo(target: Node2D) -> void:
+	if not _rest_echo_available() or not is_instance_valid(target) or not flow_echoes.is_empty() or is_instance_valid(flow_echo_rescue):
+		return
+	if target.global_position.distance_to(global_position) > 300.0:
+		return
+	rest_companion_cooldown = 5.5
+	var aim := target.global_position
+	var side := signf(aim.x - global_position.x)
+	var step := zemer_sprite.global_position + Vector2(side * 28.0, 0.0)
+	_spawn_flow_echo_followup(&"sweep" if is_on_floor() else &"air_slash", aim, null, step)
+
+
+func _update_player_afterimages(delta: float) -> void:
+	if not register_as_player or ai_enabled or dead or _is_vanished():
+		return
+	player_afterimage_remaining = maxf(0.0, player_afterimage_remaining - delta)
+	flow_petal_remaining = maxf(0.0, flow_petal_remaining - delta)
+	if flow_echo_enabled:
+		_update_flow_echo_followup()
+		var guard_active := _petal_guard_active()
+		if not guard_active:
+			flow_echo_guard_replayed = false
+		var fresh_attack := flow_echo_seen_action != action_generation
+		flow_echo_seen_action = action_generation
+		var offensive := state not in [MoveState.FREE, MoveState.HEAL, MoveState.NAIL_PREPARE,
+			MoveState.PARRY_WAIT, MoveState.PARRY_COUNTER, MoveState.MOVEMENT_DASH, MoveState.DODGE,
+			MoveState.SHOCKWAVE, MoveState.LARGE_SHOCKWAVE, MoveState.AIR_WAVE_PREPARE, MoveState.AIR_WAVE_DASH,
+			MoveState.LONG_WAVE, MoveState.SLAM, MoveState.THROW_NAIL]
+		if fresh_attack and state == MoveState.PRIMARY_SLASH and primary_combo_step > 0:
+			var reply := &"sweep" if primary_combo_step == 1 else &"slash"
+			_queue_flow_echo_followup(reply, _flow_echo_forward_target(facing))
+			_update_flow_echo_followup()
+		elif fresh_attack and state == MoveState.POGO:
+			_start_flow_echo_pogo_reply()
+		elif fresh_attack and offensive:
+			_spawn_flow_echo(0)
+		elif guard_active and not flow_echo_guard_replayed and flow_echoes.is_empty() and not is_instance_valid(flow_echo_rescue):
+			_spawn_flow_echo()
+		if not flow_echoes.is_empty() and guard_active:
+			flow_echo_guard_replayed = true
+	if not flow_mode_enabled and not flow_echo_enabled and action_generation != attack_still_generation:
+		if _is_attacking() and state not in [MoveState.HEAL, MoveState.DISAPPEAR, MoveState.DISAPPEAR_SPRITE, MoveState.NAIL_PREPARE] and zemer_sprite.frame >= 2:
+			attack_still_generation = action_generation
+			_spawn_vanish_ghost(self, 0.24, 0.26, Vector2(-facing * 30.0, -5.0), zemer_sprite, true)
+	if player_afterimage_remaining > 0.0:
+		return
+	if state == MoveState.NAIL_AIRATTACK and not flow_echo_enabled:
+		return
+	if flow_mode_enabled or flow_echo_enabled:
+		var stationary := velocity.length_squared() < 3600.0
+		var drift := Vector2(-facing * 92.0, -10.0) if stationary else Vector2.ZERO
+		_spawn_vanish_ghost(self, FLOW_TRAIL_LIFETIME, FLOW_ALPHA, drift)
+		if flow_petal_remaining <= 0.0:
+			_spawn_flow_echo_petals(zemer_sprite, facing)
+		player_afterimage_remaining = FLOW_TRAIL_INTERVAL
+		return
+	if state == MoveState.HEAL:
+		return
+	var bonus := _low_health_bonus_percent()
+	var burst := state in [MoveState.MOVEMENT_DASH, MoveState.HYPER_DASH, MoveState.AIR_CUT_CHASE, MoveState.ESTOCADA]
+	var moving := velocity.length_squared() > 3600.0
+	var attacking := state != MoveState.FREE and _is_attacking() and zemer_sprite.is_playing()
+	if not (burst and moving or bonus >= 25 and attacking or bonus >= 40 and moving):
+		return
+	var intensity: float = bonus / 55.0
+	_spawn_vanish_ghost(self, lerpf(0.10, 0.15, intensity), lerpf(0.22, 0.48, intensity))
+	player_afterimage_remaining = lerpf(0.065, 0.038, intensity)
+
+
+func _set_flow_echo_mode(enabled: bool) -> void:
+	if flow_echo_enabled == enabled:
+		return
+	flow_echo_enabled = enabled
+	flow_echo_seen_action = -1 if enabled else action_generation
+	flow_echo_guard_replayed = false
+	player_afterimage_remaining = 0.0
+	if not enabled:
+		flow_echo_followup.clear()
+		flow_echo_guard_frame = -1
+		if is_instance_valid(flow_echo_rescue):
+			flow_echo_rescue.queue_free()
+		flow_echo_rescue = null
+		for echo in flow_echoes:
+			_fade_flow_echo(echo.sprite)
+		flow_echoes.clear()
+		for nail in flow_echo_nails:
+			if is_instance_valid(nail.area):
+				nail.area.queue_free()
+		flow_echo_nails.clear()
+	flow_echo_mode_changed.emit(enabled)
+
+
+func _flow_echo_forward_target(side: float) -> Vector2:
+	return global_position + Vector2(side * 450.0, -12.0)
+
+
+func _queue_flow_echo_followup(kind: StringName, aim: Vector2) -> void:
+	if not flow_echo_enabled or dead:
+		return
+	if flow_echo_followup.get("kind", &"") == &"counter" and kind != &"counter":
+		return
+	flow_echo_followup = {"kind": kind, "aim": aim, "expires": flow_combat_time + 0.65}
+
+
+func _update_flow_echo_followup() -> void:
+	if flow_echo_followup.is_empty():
+		return
+	var kind: StringName = flow_echo_followup.kind
+	if kind != &"counter" and flow_combat_time > float(flow_echo_followup.expires):
+		flow_echo_followup.clear()
+		return
+	if is_instance_valid(flow_echo_rescue):
+		return
+	if not flow_echoes.is_empty():
+		var attack: Dictionary = flow_echoes.back()
+		if kind != &"counter" or attack.connected or attack.cast_done:
+			return
+		_discard_flow_echo_attack()
+	var aim: Vector2 = flow_echo_followup.aim
+	flow_echo_followup.clear()
+	_spawn_flow_echo_followup(kind, aim)
+
+
+func _discard_flow_echo_attack() -> void:
+	for attack in flow_echoes:
+		var sprite := attack.sprite as AnimatedSprite2D
+		if is_instance_valid(sprite):
+			sprite.hide()
+			sprite.queue_free()
+	flow_echoes.clear()
+
+
+func _start_flow_echo_pogo_reply() -> void:
+	if not flow_echoes.is_empty() or is_instance_valid(flow_echo_rescue):
+		return
+	if flow_echo_random.randf() >= FLOW_ECHO_POGO_VARIATION_CHANCE:
+		_spawn_flow_echo(0)
+		return
+	var enemy := _find_long_combo_air_target()
+	var aim := enemy.global_position if is_instance_valid(enemy) else _flow_echo_forward_target(facing)
+	var kind := &"dive" if flow_echo_random.randf() < 0.65 else &"thrust"
+	_spawn_flow_echo_followup(kind, aim)
+
+
+func _continue_flow_echo(echo: Dictionary, sprite: AnimatedSprite2D) -> bool:
+	if not flow_echo_enabled or not echo.get("may_chain", false) or not (echo.connected or echo.cast_done):
+		return false
+	if flow_echo_followup.get("kind", &"") == &"counter":
+		var aim: Vector2 = flow_echo_followup.aim
+		flow_echo_followup.clear()
+		_spawn_flow_echo_followup(&"counter", aim, sprite)
+		return true
+	var enemy := _find_long_combo_air_target()
+	if not is_instance_valid(enemy):
+		return false
+	var aim := enemy.global_position
+	var distance := absf(aim.x - sprite.global_position.x)
+	var kind := &"thrust" if distance > 95.0 else &"sweep"
+	if distance > 235.0:
+		kind = &"small" if echo.cast.get("kind", &"") == &"large" else &"large"
+	_spawn_flow_echo_followup(kind, aim, sprite)
+	return true
+
+
+func _spawn_flow_echo_followup(kind: StringName, aim: Vector2, existing: AnimatedSprite2D = null,
+		origin_override := Vector2.INF, is_reflection := false) -> void:
+	var starts_from_previous_attack := is_instance_valid(existing)
+	var origin := existing.global_position if starts_from_previous_attack else zemer_sprite.global_position
+	if origin_override.is_finite():
+		origin = origin_override
+	var floor_offset := _flow_echo_floor_offset()
+	var ground_only := kind in [&"counter", &"thrust"]
+	if ground_only:
+		var floor := _flow_echo_support(origin, floor_offset)
+		if floor.is_empty():
+			kind = &"air_slash"
+			ground_only = false
+		else:
+			origin.y = float(floor.position.y) - floor_offset
+	var clip: StringName
+	var release: int
+	var faces_right: bool
+	var hit_end := -1
+	match kind:
+		&"large":
+			clip = ANIM_LARGE_SHOCKWAVE
+			release = _active_large_wave_release_frame()
+			faces_right = large_shockwave_cast_faces_right
+		&"small":
+			clip = ANIM_SHOCKWAVE_GROUND if is_on_floor() else ANIM_SHOCKWAVE
+			release = ground_wave_frame3_corrected if is_on_floor() else shockwave_release_frame
+			faces_right = ground_wave_variation_corrected_faces_right if is_on_floor() else airshockwave_sprite_faces_right_corrected
+		&"nail":
+			clip = ANIM_THROW_NAIL
+			release = nail_throw_frame
+			faces_right = nail_throw_sprite_faces_right
+		&"dive":
+			clip = ANIM_AIR_KICK
+			release = kick_launch_frame
+			faces_right = kick_sprite_faces_right
+		&"counter", &"thrust":
+			clip = ANIM_ESTOCADA
+			release = estocada_hit_frame
+			faces_right = estocada_sprite_faces_right
+		&"air_slash":
+			clip = ANIM_QUICK_AIRATTACK
+			release = 1
+			hit_end = 2
+			faces_right = descent_sprite_faces_right
+		&"sweep", &"slash":
+			var combo := 2 if kind == &"sweep" else 0
+			clip = PRIMARY_SLASHES[combo]
+			release = PRIMARY_HIT_FRAMES[combo].x
+			hit_end = PRIMARY_HIT_FRAMES[combo].y
+			faces_right = combo_sprite_faces_right
+		_:
+			return
+	if not _has_animation(clip):
+		return
+	var frames := zemer_sprite.sprite_frames.get_frame_count(clip)
+	release = clampi(release, 0, frames - 1)
+	var first_frame := 0
+	var side := signf(aim.x - origin.x)
+	if is_zero_approx(side):
+		side = facing
+	var ghost := existing
+	if is_instance_valid(ghost):
+		for child in ghost.get_children():
+			if child is CanvasItem:
+				child.hide()
+			child.queue_free()
+		ghost.animation = clip
+		ghost.set_frame_and_progress(first_frame, 0.0)
+	else:
+		ghost = _make_flow_echo_sprite(clip, first_frame)
+		ghost.name = "ZemerReflection" if is_reflection else "ZemerComboEcho"
+		if is_reflection:
+			ghost.modulate.a = 0.86
+			_apply_vanish_ghost_glow(ghost)
+	ghost.offset = sprite_original_offset
+	ghost.global_position = origin
+	var mirrored := side != facing
+	ghost.flip_h = side < 0.0 if faces_right else side > 0.0
+	var cast := {}
+	var shapes: Array[Dictionary] = []
+	var slash := {}
+	var damage := 0
+	var motion := Vector2.ZERO
+	var lunge_left := 0.0
+	var reposition := 0.0
+	var dive_target := Vector2.INF
+	var target_range := absf(aim.x - origin.x)
+	if starts_from_previous_attack and kind != &"dive" and _has_animation(ANIM_MOVEMENT_DASH):
+		reposition = clampf(target_range - 145.0, 0.0, FLOW_ECHO_REPOSITION_DISTANCE)
+		if reposition < 38.0:
+			reposition = 0.0
+	if kind == &"dive":
+		var foot := origin + Vector2.DOWN * floor_offset
+		var dive_x := move_toward(origin.x, aim.x, 185.0)
+		var ray_start := Vector2(dive_x, foot.y - 4.0)
+		var landing := _nail_followup_surface(ray_start, ray_start + Vector2.DOWN * 900.0, true)
+		if landing.is_empty() or (landing.position as Vector2).y - foot.y < 15.0:
+			if is_reflection:
+				ghost.queue_free()
+			else:
+				_spawn_flow_echo_followup(&"thrust", aim, ghost)
+			return
+		dive_target = (landing.position as Vector2) - Vector2.DOWN * floor_offset
+		var area := attack_areas.get("aerialcut") as Area2D
+		if is_instance_valid(area):
+			for child in area.get_children():
+				_capture_echo_shape(child as CollisionShape2D, shapes, zemer_sprite.global_position)
+		if mirrored:
+			var mirror := Transform2D(Vector2.LEFT, Vector2.DOWN, Vector2.ZERO)
+			for blade in shapes:
+				blade.pose = mirror * (blade.pose as Transform2D)
+		hit_end = frames - 1
+		damage = aerial_damage
+		cast = {"kind": "ground", "frame": release, "after_landing": true}
+	elif kind in [&"counter", &"thrust"]:
+		var area := attack_areas.get("estocada") as Area2D
+		if is_instance_valid(area):
+			for child in area.get_children():
+				_capture_echo_shape(child as CollisionShape2D, shapes, zemer_sprite.global_position)
+		slash = _copy_flow_echo_slash(ghost, frames, MoveState.ESTOCADA)
+		if mirrored:
+			var mirror := Transform2D(Vector2.LEFT, Vector2.DOWN, Vector2.ZERO)
+			for blade in shapes:
+				blade.pose = mirror * (blade.pose as Transform2D)
+			if not slash.is_empty():
+				var art := slash.sprite as AnimatedSprite2D
+				art.transform = mirror * art.transform
+		damage = playable_estocada_damage
+		hit_end = release + 3
+		lunge_left = clampf((target_range - reposition) * 0.78, 0.0, FLOW_ECHO_LUNGE_DISTANCE)
+	elif kind in [&"sweep", &"slash", &"air_slash"]:
+		var hitbox := descent_hitbox_name.to_lower() if kind == &"air_slash" else "attackcombo"
+		_capture_echo_shape(slash_hitboxes.get(hitbox) as CollisionShape2D, shapes, zemer_sprite.global_position)
+		if mirrored:
+			var mirror := Transform2D(Vector2.LEFT, Vector2.DOWN, Vector2.ZERO)
+			for blade in shapes:
+				blade.pose = mirror * (blade.pose as Transform2D)
+		damage = aerial_damage if kind == &"air_slash" else basic_damage
+		if origin_override.is_finite() or starts_from_previous_attack or not is_zero_approx(_held_horizontal_direction()) or absf(velocity.x) > 60.0:
+			lunge_left = clampf(target_range - reposition - 32.0, 0.0, FLOW_ECHO_LUNGE_DISTANCE)
+	else:
+		cast = {"kind": kind, "frame": release, "aim": aim, "quick": kind == &"small" and is_on_floor()}
+		# Give the answering shot a different origin without moving Ze'mer.
+		var lane_offset := Vector2(-side * 28.0, 0.0)
+		if not starts_from_previous_attack and _nail_followup_surface(global_position, global_position + lane_offset).is_empty():
+			ghost.global_position += lane_offset
+		if kind in [&"small", &"nail"] and (starts_from_previous_attack or absf(velocity.x) > 60.0 or not is_zero_approx(_held_horizontal_direction())):
+			lunge_left = clampf(target_range - reposition - 88.0, 0.0, 128.0)
+	if lunge_left > 0.0:
+		motion.x = side * FLOW_ECHO_LUNGE_SPEED
+	_spawn_flow_echo_petals(ghost, side)
+	var damage_frames: Array[Dictionary] = []
+	for frame in range(first_frame, frames):
+		var active := frame >= release and frame <= hit_end
+		damage_frames.append({"window": 0, "shapes": shapes if active else []})
+	if reposition > 0.0:
+		ghost.animation = ANIM_MOVEMENT_DASH
+		ghost.set_frame_and_progress(0, 0.0)
+		ghost.flip_h = side < 0.0 if movement_dash_flip_corrected_faces_right else side > 0.0
+	flow_echoes.append({
+		"sprite": ghost, "start": first_frame, "delay": FLOW_ECHO_DELAY,
+		"entry_dash_left": reposition, "entry_dash_distance": reposition,
+		"attack_clip": clip, "attack_flip_h": side < 0.0 if faces_right else side > 0.0,
+		"fps": maxf(1.0, ghost.sprite_frames.get_animation_speed(clip)),
+		"windup_end": release, "frame_time": 0.0, "damage_frames": damage_frames, "hits": {},
+		"damage": roundi(damage * FLOW_ECHO_DAMAGE_SCALE), "ground_only": ground_only,
+		"motion": motion, "first_moving_frame": maxi(0, release - 1), "last_moving_frame": frames - 1,
+		"dive_target": dive_target, "dive_launch": release,
+		"gravity": 0.0, "landed": false, "body_finished": false, "landing_wait": 0.8 if dive_target.is_finite() else 0.0,
+		"slash": slash, "cast": cast, "cast_done": false, "connected": false,
+		"may_chain": flow_echo_enabled and not is_reflection and not is_instance_valid(existing) and flow_echo_random.randf() < FLOW_ECHO_CHAIN_CHANCE,
+		"lunge_left": lunge_left, "facing": side, "petals": [], "petal_hits": {},
+		"trail_distance_left": 44.0, "dash_trail_left": FLOW_ECHO_DASH_TRAIL_SPACING,
+		"body_offset": global_position - zemer_sprite.global_position,
+		"floor_offset": _flow_echo_floor_offset(),
+	})
+
+
+func _spawn_flow_echo(start_frame := -1) -> void:
+	if flow_echoes.size() >= FLOW_ECHO_LIMIT or is_instance_valid(flow_echo_rescue):
+		return
+	if state == MoveState.AERIAL and (aerial_waiting_for_landing or aerial_strike_landed):
+		return
+	var clip := zemer_sprite.animation
+	if not _has_animation(clip):
+		return
+	if state == MoveState.ESTOCADA and _flow_echo_support(zemer_sprite.global_position, _flow_echo_floor_offset()).is_empty():
+		_spawn_flow_echo_followup(&"air_slash", _flow_echo_forward_target(facing))
+		return
+	var direction := signf(velocity.x) if absf(velocity.x) > 60.0 else facing
+
+	if not zemer_sprite.is_playing() and state not in [MoveState.HYPER_DASH, MoveState.NAIL_AIRATTACK, MoveState.AIR_CUT_CHASE, MoveState.AIR_CUT_QUICK, MoveState.AIR_DESCENT] and not _petal_guard_active():
+		return
+	var initial_frame := zemer_sprite.frame if start_frame < 0 else start_frame
+	var ghost := _make_flow_echo_sprite(clip, initial_frame)
+	ghost.name = "ZemerAttackEcho"
+	_spawn_flow_echo_petals(ghost, direction)
+
+	var frames: int = ghost.sprite_frames.get_frame_count(clip)
+	var damage_frames: Array[Dictionary] = []
+	for frame in range(ghost.frame, frames):
+		damage_frames.append(_flow_echo_hit_spec(frame, frames))
+	var motion := Vector2.ZERO
+	var first_moving_frame := ghost.frame
+	var last_moving_frame := frames - 1
+	var gravity := 0.0
+	if state in [MoveState.AERIAL, MoveState.JUMP_STRIKE]:
+		first_moving_frame = mini(AERIAL_LAUNCH_FRAME, frames - 1)
+		var flight := _aerial_reference_flight_time()
+		var height := maxf(1.0, aerial_strike_arc_height)
+		var lift := -4.0 * height / flight if ghost.frame <= first_moving_frame else velocity.y
+		motion = Vector2(_aerial_travel_direction() * aerial_strike_forward_speed, lift) * FLOW_ECHO_RATE
+		gravity = 8.0 * height * 1.4 / (flight * flight) * FLOW_ECHO_RATE * FLOW_ECHO_RATE
+	elif state == MoveState.DASH:
+		motion = Vector2(facing * dash_slide_speed * FLOW_ECHO_RATE, 0.0)
+		first_moving_frame = dash_slide_start_frame
+		last_moving_frame = dash_slide_end_frame
+	elif state == MoveState.HYPER_DASH:
+		motion = Vector2(facing * maxf(absf(velocity.x), hyper_dash_speed * hyper_dash_speed_multiplier_corrected) * FLOW_ECHO_RATE, 0.0)
+		first_moving_frame = mini(5, frames - 1)
+	elif state == MoveState.NAIL_AIRATTACK:
+		motion = global_position.direction_to(nail_ballistic_target) * nail_followup_travel_speed * FLOW_ECHO_RATE
+	elif state == MoveState.AIR_CUT_CHASE:
+		motion = global_position.direction_to(air_cut_destination) * nail_followup_travel_speed * FLOW_ECHO_RATE
+	elif state == MoveState.LONG_COMBO:
+		first_moving_frame = 5
+		last_moving_frame = mini(11, last_moving_frame)
+		motion = Vector2(long_combo_crossing_direction * _long_combo_crossing_speed() * FLOW_ECHO_RATE, 0.0)
+	elif state == MoveState.AIR_WAVE_DASH and not is_on_floor():
+		motion = Vector2(facing * descent_forward_speed, descent_minimum_down_speed) * maxf(0.1, r_air_dash_speed_multiplier) * FLOW_ECHO_RATE
+	elif state in [MoveState.AIR_DESCENT, MoveState.AIR_CUT_QUICK] and not is_on_floor() and not airborne_appearance_grounded:
+		first_moving_frame = maxi(0, descent_hit_frame - 1) if airborne_hovering else ghost.frame
+		var dive_scale := _airattack_speed_multiplier() if state == MoveState.AIR_CUT_QUICK else 1.0
+		motion = Vector2(facing * descent_forward_speed, descent_minimum_down_speed) * dive_scale * FLOW_ECHO_RATE
+	elif state == MoveState.AIR_REENTRY and not is_on_floor():
+		first_moving_frame = 4 if manual_air_diving else kick_launch_frame
+		if manual_air_diving and reentry_followup in WAVE_REENTRIES:
+			first_moving_frame = frames - 1
+		motion = reentry_dash_velocity * FLOW_ECHO_RATE
+	elif state == MoveState.AIR_KICK and not is_on_floor():
+		first_moving_frame = kick_launch_frame
+		if kick_chain_mode == 0:
+			motion = Vector2(facing * kick_diagonal_speed, kick_down_speed) * FLOW_ECHO_RATE
+			var dash_frames := ceili(kick_dash_duration * ghost.sprite_frames.get_animation_speed(clip) * absf(zemer_sprite.speed_scale))
+			last_moving_frame = mini(last_moving_frame, first_moving_frame + dash_frames)
+		elif airborne_diving or kick_chain_mode == 3:
+			motion = velocity * FLOW_ECHO_RATE
+		else:
+			motion = Vector2(facing * chained_kick_dive_forward_speed, chained_kick_landing_down_speed) * FLOW_ECHO_RATE
+	elif state == MoveState.SLAM and ground_slam_was_in_air and not is_on_floor():
+		motion.y = 1450.0 * FLOW_ECHO_RATE
+
+	var cast := _flow_echo_cast(frames)
+	var lunge_left := 0.0
+	var movement := _held_horizontal_direction()
+	if is_zero_approx(movement) and absf(velocity.x) > 60.0:
+		movement = signf(velocity.x)
+	if motion.is_zero_approx() and not is_zero_approx(movement) and current_damage > 0:
+		motion.x = movement * FLOW_ECHO_LUNGE_SPEED
+		lunge_left = FLOW_ECHO_LUNGE_DISTANCE
+	flow_echoes.append({
+		"sprite": ghost, "start": ghost.frame, "delay": FLOW_ECHO_DELAY,
+		"fps": maxf(1.0, ghost.sprite_frames.get_animation_speed(clip) * absf(zemer_sprite.speed_scale) * FLOW_ECHO_RATE),
+		"frame_time": 0.0, "damage_frames": damage_frames, "hits": {},
+		"damage": roundi(current_damage * FLOW_ECHO_DAMAGE_SCALE), "ground_only": state == MoveState.ESTOCADA,
+		"motion": motion, "first_moving_frame": first_moving_frame, "last_moving_frame": last_moving_frame,
+		"gravity": gravity, "landed": false, "body_finished": false, "landing_wait": 1.2 if gravity > 0.0 else 0.0,
+		"slash": _copy_flow_echo_slash(ghost, frames),
+		"cast": cast, "cast_done": false, "connected": false, "lunge_left": lunge_left, "facing": facing,
+		"may_chain": flow_echo_enabled and flow_echo_random.randf() < FLOW_ECHO_CHAIN_CHANCE,
+		"pogo_rebound": state == MoveState.POGO,
+		"petals": _copy_flow_echo_petals(ghost), "petal_hits": {}, "trail_distance_left": 44.0, "dash_trail_left": FLOW_ECHO_DASH_TRAIL_SPACING,
+		"body_offset": global_position - zemer_sprite.global_position,
+		"floor_offset": _flow_echo_floor_offset(),
+	})
+
+
+func _make_flow_echo_sprite(clip: StringName, frame: int) -> AnimatedSprite2D:
+	var ghost := AnimatedSprite2D.new()
+	ghost.sprite_frames = zemer_sprite.sprite_frames
+	ghost.animation = clip
+	ghost.frame = frame
+	ghost.texture_filter = zemer_sprite.texture_filter
+	ghost.centered = zemer_sprite.centered
+	ghost.offset = zemer_sprite.offset
+	ghost.flip_h = zemer_sprite.flip_h
+	ghost.flip_v = zemer_sprite.flip_v
+	ghost.top_level = true
+	ghost.z_as_relative = false
+	ghost.z_index = 24
+	ghost.modulate.a = FLOW_ALPHA
+	if rest_loadout == null:
+		_apply_vanish_ghost_glow(ghost)
+	add_child(ghost)
+	ghost.global_transform = zemer_sprite.global_transform
+	return ghost
+
+
+func try_flow_echo_rescue(impact: Vector2, attack_origin: Vector2, source: Node) -> bool:
+	if not flow_echo_enabled and not _rest_echo_available():
+		return false
+	if not register_as_player or dead or _is_vanished() or _protected_attack_phase() or _can_parry():
+		return false
+	if invulnerability_time > 0.0 or state == MoveState.MOVEMENT_DASH or is_instance_valid(flow_echo_rescue):
+		return false
+	if not _has_animation(ANIM_COUNTER):
+		return false
+	if not flow_echoes.is_empty():
+		var attack: Dictionary = flow_echoes.back()
+		if attack.connected or attack.cast_done:
+			return false
+		_discard_flow_echo_attack()
+	flow_echo_seen_action = action_generation
+	if rest_loadout != null:
+		rest_companion_cooldown = 5.5
+
+	var frame := mini(9, zemer_sprite.sprite_frames.get_frame_count(ANIM_COUNTER) - 1)
+	var guard := _make_flow_echo_sprite(ANIM_COUNTER, frame)
+	guard.name = "ZemerRescueEcho"
+	flow_echo_rescue = guard
+	var guard_side := signf(attack_origin.x - global_position.x)
+	if is_zero_approx(guard_side):
+		guard_side = facing
+	guard.flip_h = guard_side < 0.0 if counter_sprite_faces_right else guard_side > 0.0
+	var center := (body_collision.global_transform * body_collision.shape.get_rect()).get_center()
+	guard.global_position += impact - center
+	_spawn_flow_echo_petals(guard, guard_side)
+	guard.play(ANIM_COUNTER)
+	flow_echo_guard_frame = Engine.get_physics_frames()
+	guard.set_frame_and_progress(frame, 0.0)
+	guard.animation_finished.connect(func() -> void: _fade_flow_echo(guard), CONNECT_ONE_SHOT)
+	_play_weapon_clash(impact, FLOW_ALPHA)
+	parry_succeeded.emit(source)
+	return true
+
+
+func _copy_flow_echo_slash(ghost: AnimatedSprite2D, frames: int, replay_state := -1) -> Dictionary:
+	if replay_state < 0:
+		replay_state = state
+	var area_name: String
+	var preferred: StringName
+	var release: int
+	match replay_state:
+		MoveState.AERIAL:
+			area_name = "aerial"
+			preferred = &"aerial"
+			release = mini(6, frames - 1)
+		MoveState.HYPERCUT:
+			area_name = "hypercut"
+			preferred = &"default"
+			release = clampi(hypercut_hit_frame, 0, frames - 1)
+		MoveState.ESTOCADA:
+			area_name = "estocada"
+			preferred = &"estocada"
+			release = clampi(estocada_hit_frame, 0, frames - 1)
+		_:
+			return {}
+	var area := attack_areas.get(area_name) as Area2D
+	if not is_instance_valid(area):
+		return {}
+	for child in area.get_children():
+		var source := child as AnimatedSprite2D
+		if source == null or source.sprite_frames == null:
+			continue
+		var art := AnimatedSprite2D.new()
+		art.name = "EchoSlash"
+		art.sprite_frames = source.sprite_frames
+		art.animation = preferred if art.sprite_frames.has_animation(preferred) else source.animation
+		art.centered = source.centered
+		art.offset = source.offset
+		art.flip_h = source.flip_h
+		art.flip_v = source.flip_v
+		art.texture_filter = source.texture_filter
+		art.z_index = 1
+		art.hide()
+		ghost.add_child(art)
+		var pose := source.global_transform
+		pose.origin += ghost.global_position - zemer_sprite.global_position
+		art.global_transform = pose
+		var speed := 1.0 if replay_state == MoveState.ESTOCADA else maxf(1.0, attack_effect_speed_multiplier)
+		var fps := maxf(1.0, art.sprite_frames.get_animation_speed(art.animation) * speed * action_speed_multiplier * FLOW_ECHO_RATE)
+		var first := source.frame if ghost.frame > release and source.is_playing() else 0
+		art.frame = first
+		return {"sprite": art, "release": release, "sync_to_body": replay_state == MoveState.AERIAL,
+			"fps": fps, "elapsed": 0.0, "finished": false}
+	return {}
+
+
+func _copy_flow_echo_petals(ghost: AnimatedSprite2D) -> Array[Dictionary]:
+	var petals: Array[Dictionary] = []
+	for original in active_slash_petals:
+		var area := original.area as Area2D
+		var art := original.sprite as AnimatedSprite2D
+		if not is_instance_valid(area) or not is_instance_valid(art):
+			continue
+		var sprite := AnimatedSprite2D.new()
+		sprite.sprite_frames = art.sprite_frames
+		sprite.centered = art.centered
+		sprite.offset = art.offset
+		sprite.texture_filter = art.texture_filter
+		ghost.add_child(sprite)
+		sprite.global_transform = art.global_transform
+		sprite.speed_scale = art.speed_scale * FLOW_ECHO_RATE
+		sprite.play(art.animation)
+		sprite.set_frame_and_progress(art.frame, art.frame_progress)
+		var shapes: Array[Dictionary] = []
+		for child in area.get_children():
+			_capture_echo_shape(child as CollisionShape2D, shapes, ghost.global_position)
+		petals.append({"sprite": sprite, "shapes": shapes})
+	return petals
+
+func _flow_echo_hit_spec(frame: int, frame_count: int) -> Dictionary:
+	var area: Area2D = current_attack_area
+	var hitbox := ""
+	var window := -1
+	if state == MoveState.ESTOCADA:
+		if frame >= mini(estocada_hit_frame, frame_count - 1):
+			window = 0
+			area = attack_areas.get("estocada") as Area2D
+	elif state == MoveState.AERIAL and zemer_sprite.animation == ANIM_AERIAL:
+		if frame >= 6 and frame <= 7:
+			window = 0
+		elif frame >= 9 and frame <= AERIAL_LAST_HIT_FRAME:
+			window = 1
+		area = attack_areas.get("aerial") as Area2D
+	elif not scripted_hits.is_empty():
+		for index in scripted_hits.size():
+			var hit: Dictionary = scripted_hits[index]
+			if frame >= int(hit.first) and (frame <= int(hit.last) or state == MoveState.HYPERCUT):
+				window = index
+				hitbox = String(hit.shape)
+				break
+		if not hitbox.is_empty():
+			if hitbox in ["estocada", "hypercut"]:
+				area = attack_areas.get(hitbox) as Area2D
+				hitbox = ""
+			elif not slash_hitboxes.has(hitbox):
+				area = attack_areas.get("aerialcut" if state == MoveState.AIR_KICK else "bigcut") as Area2D
+				hitbox = ""
+	else:
+		for index in current_attack_windows.size():
+			var bounds := current_attack_windows[index]
+			if float(frame + 1) / frame_count >= bounds.x and float(frame) / frame_count <= bounds.y:
+				window = index
+				hitbox = percentage_slash_hitbox
+				break
+
+	var shapes: Array[Dictionary] = []
+	if window >= 0:
+		if not hitbox.is_empty():
+			_capture_echo_shape(_slash_shape_for_frame(hitbox, frame), shapes, zemer_sprite.global_position)
+		elif is_instance_valid(area):
+			for child in area.get_children():
+				_capture_echo_shape(child as CollisionShape2D, shapes, zemer_sprite.global_position)
+	return {"window": window, "shapes": shapes}
+
+
+func _capture_echo_shape(shape: CollisionShape2D, shapes: Array[Dictionary], origin: Vector2) -> void:
+	if shape != null and shape.shape != null:
+		var pose := shape.global_transform
+		pose.origin -= origin
+		shapes.append({"shape": shape.shape, "pose": pose})
+
+
+func _flow_echo_cast(frames: int) -> Dictionary:
+	match state:
+		MoveState.SHOCKWAVE:
+			return {"frame": _active_small_wave_release_frame(), "kind": "m" if shockwave_from_m else "small", "quick": quick_ground_wave}
+		MoveState.LARGE_SHOCKWAVE:
+			return {"frame": _active_large_wave_release_frame(), "kind": "large"}
+		MoveState.AIR_WAVE_DASH, MoveState.LONG_WAVE:
+			if zemer_sprite.animation == ANIM_SHOCKWAVE:
+				return {"frame": clampi(r_air_wave_frame7_corrected, 0, frames - 1), "kind": "rage" if rage_landed else "small"}
+		MoveState.SLAM:
+			return {"frame": clampi(slam_impact_frame, 0, frames - 1), "kind": "ground", "finisher": rage_finisher}
+		MoveState.THROW_NAIL:
+			return {"frame": clampi(nail_throw_frame, 0, frames - 1), "kind": "nail", "aim": nail_throw_aim_position}
+	return {}
+
+
+func _update_flow_echoes(delta: float) -> void:
+	for index in range(flow_echoes.size() - 1, -1, -1):
+		var echo := flow_echoes[index]
+		var sprite := echo.sprite as AnimatedSprite2D
+		if not is_instance_valid(sprite):
+			flow_echoes.remove_at(index)
+			continue
+		var wait := float(echo.delay)
+		echo.delay = maxf(0.0, wait - delta)
+		var time_left := maxf(0.0, delta - wait)
+		if time_left > 0.00001 and float(echo.get("entry_dash_left", 0.0)) > 0.0:
+			time_left -= _advance_flow_echo_reposition(echo, sprite, time_left)
+		while time_left > 0.00001:
+			var frame_seconds: float = sprite.sprite_frames.get_frame_duration(sprite.animation, sprite.frame) / float(echo.fps)
+			if sprite.frame < int(echo.get("windup_end", 0)):
+				frame_seconds *= 1.10
+			var remaining := time_left if echo.body_finished else maxf(0.00001, frame_seconds - float(echo.frame_time))
+			var step := minf(time_left, remaining)
+			var motion := _flow_echo_step(echo, sprite, step)
+			_advance_flow_echo_slash(echo.slash, sprite.frame, step)
+			_resolve_flow_echo_frame(echo, sprite, motion)
+			sprite.global_position += motion
+			if absf(motion.x) > step * 580.0:
+				_emit_flow_echo_dash_trail(echo, sprite, absf(motion.x))
+			if float(echo.trail_distance_left) > 0.0:
+				echo.trail_distance_left = float(echo.trail_distance_left) - motion.length()
+				if float(echo.trail_distance_left) <= 0.0:
+					_spawn_flow_echo_petals(sprite, signf(motion.x) if not is_zero_approx(motion.x) else float(echo.facing))
+			echo.frame_time = float(echo.frame_time) + step
+			time_left -= step
+			if not echo.body_finished and step >= remaining:
+				if sprite.frame + 1 >= sprite.sprite_frames.get_frame_count(sprite.animation):
+					echo.body_finished = true
+				else:
+					sprite.frame += 1
+					echo.frame_time = 0.0
+			if echo.body_finished:
+				echo.landing_wait = float(echo.landing_wait) - step
+				var slash_done: bool = echo.slash.is_empty() or echo.slash.sync_to_body or echo.slash.finished
+				if slash_done and (echo.landed or float(echo.landing_wait) <= 0.0):
+					flow_echoes.remove_at(index)
+					if not _continue_flow_echo(echo, sprite):
+						_fade_flow_echo(sprite)
+					break
+
+
+func _flow_echo_floor_offset() -> float:
+	var bounds := body_collision.global_transform * body_collision.shape.get_rect()
+	return bounds.end.y - zemer_sprite.global_position.y
+
+
+func _flow_echo_support(origin: Vector2, floor_offset: float) -> Dictionary:
+	var feet := origin + Vector2.DOWN * floor_offset
+	return _nail_followup_surface(feet + Vector2.UP * 12.0, feet + Vector2.DOWN * 14.0, true)
+
+
+func _flow_echo_grounded_motion(echo: Dictionary, sprite: AnimatedSprite2D, distance: float) -> Vector2:
+	var origin := sprite.global_position
+	var floor_offset := float(echo.floor_offset)
+	var safe_x := _flow_echo_safe_travel_x(origin, distance, floor_offset)
+	if not echo.get("ground_only", false):
+		return Vector2(safe_x, 0.0)
+	var floor := _flow_echo_support(origin + Vector2(safe_x, 0.0), floor_offset)
+	if floor.is_empty():
+		return Vector2.ZERO
+	return Vector2(safe_x, float(floor.position.y) - floor_offset - origin.y)
+
+
+func _flow_echo_safe_travel_x(origin: Vector2, distance: float, floor_offset: float) -> float:
+	if is_zero_approx(distance):
+		return distance
+	var chest := origin + Vector2.DOWN * (floor_offset * 0.5)
+	var hit := _nail_followup_surface(chest, chest + Vector2(distance, 0.0))
+	if hit.is_empty():
+		return distance
+	return signf(distance) * maxf(0.0, absf(float(hit.position.x) - chest.x) - 2.0)
+
+
+func _advance_flow_echo_reposition(echo: Dictionary, sprite: AnimatedSprite2D, delta: float) -> float:
+	var left := float(echo.entry_dash_left)
+	var duration := minf(delta, left / FLOW_ECHO_LUNGE_SPEED)
+	var requested := float(echo.facing) * duration * FLOW_ECHO_LUNGE_SPEED
+	var motion := _flow_echo_grounded_motion(echo, sprite, requested)
+	var distance := motion.x
+	sprite.global_position += motion
+	left = maxf(0.0, left - absf(distance))
+	var frames := sprite.sprite_frames.get_frame_count(ANIM_MOVEMENT_DASH)
+	var progress := 1.0 - left / float(echo.entry_dash_distance)
+	sprite.frame = clampi(floori(progress * frames), 0, frames - 1)
+	_emit_flow_echo_dash_trail(echo, sprite, absf(distance))
+	if left <= 0.01 or not is_equal_approx(distance, requested):
+		left = 0.0
+		sprite.animation = echo.attack_clip
+		sprite.flip_h = echo.attack_flip_h
+		sprite.set_frame_and_progress(int(echo.start), 0.0)
+	echo.entry_dash_left = left
+	return duration
+
+
+func _emit_flow_echo_dash_trail(echo: Dictionary, sprite: AnimatedSprite2D, distance: float) -> void:
+	echo.dash_trail_left = float(echo.dash_trail_left) - distance
+	if float(echo.dash_trail_left) <= 0.0:
+		_spawn_vanish_ghost(self, 0.12, FLOW_ALPHA * 0.55, Vector2.ZERO, sprite)
+		echo.dash_trail_left = fposmod(float(echo.dash_trail_left), FLOW_ECHO_DASH_TRAIL_SPACING)
+		if is_zero_approx(float(echo.dash_trail_left)):
+			echo.dash_trail_left = FLOW_ECHO_DASH_TRAIL_SPACING
+
+
+func _flow_echo_step(echo: Dictionary, sprite: AnimatedSprite2D, step: float) -> Vector2:
+	var dive_target: Vector2 = echo.get("dive_target", Vector2.INF)
+	if dive_target.is_finite():
+		if echo.landed or sprite.frame < int(echo.dive_launch):
+			return Vector2.ZERO
+		var end := sprite.global_position.move_toward(dive_target, chained_kick_landing_down_speed * step)
+		var planned := end.x - sprite.global_position.x
+		var safe_x := _flow_echo_safe_travel_x(sprite.global_position, planned, float(echo.floor_offset))
+		if not is_equal_approx(planned, safe_x):
+			end.x = sprite.global_position.x + safe_x
+			dive_target.x = end.x
+			echo.dive_target = dive_target
+		echo.landed = end.is_equal_approx(dive_target)
+		return end - sprite.global_position
+	if sprite.frame < int(echo.first_moving_frame) or sprite.frame > int(echo.last_moving_frame):
+		return Vector2.ZERO
+	var velocity_now: Vector2 = echo.motion
+	if echo.landed or (echo.body_finished and is_zero_approx(float(echo.gravity))):
+		return Vector2.ZERO
+	velocity_now.y += float(echo.gravity) * step
+	echo.motion = velocity_now
+	var motion := velocity_now * step
+	var lunge := float(echo.lunge_left)
+	if lunge > 0.0:
+		motion.x = signf(motion.x) * minf(absf(motion.x), lunge)
+	var allowed := _flow_echo_grounded_motion(echo, sprite, motion.x)
+	var blocked := not is_equal_approx(allowed.x, motion.x)
+	motion.x = allowed.x
+	if echo.get("ground_only", false):
+		motion.y = allowed.y
+	if lunge > 0.0:
+		echo.lunge_left = maxf(0.0, lunge - absf(allowed.x))
+	if blocked or (lunge > 0.0 and float(echo.lunge_left) == 0.0):
+		echo.lunge_left = 0.0
+		echo.motion = Vector2(0.0, velocity_now.y)
+	if motion.y > 0.0 and not echo.get("ground_only", false):
+		var foot := sprite.global_position + Vector2.DOWN * float(echo.floor_offset)
+		var floor := _nail_followup_surface(foot + Vector2.UP * 3.0, foot + motion, true)
+		if not floor.is_empty():
+			motion = (floor.position as Vector2) - foot
+			echo.landed = true
+	return motion
+
+
+func _advance_flow_echo_slash(effect: Dictionary, body_frame: int, step: float) -> void:
+	if effect.is_empty() or effect.finished or body_frame < int(effect.release):
+		return
+	var sprite := effect.sprite as AnimatedSprite2D
+	var frames := sprite.sprite_frames
+	var count := frames.get_frame_count(sprite.animation)
+	if effect.sync_to_body:
+		var slash_frame := body_frame - int(effect.release)
+		sprite.visible = slash_frame < count
+		if slash_frame < count:
+			sprite.frame = slash_frame
+		return
+	sprite.show()
+	effect.elapsed = float(effect.elapsed) + step
+	var frame_seconds := frames.get_frame_duration(sprite.animation, sprite.frame) / float(effect.fps)
+	while effect.elapsed >= frame_seconds:
+		effect.elapsed = float(effect.elapsed) - frame_seconds
+		if sprite.frame + 1 >= count:
+			sprite.hide()
+			effect.finished = true
+			return
+		sprite.frame += 1
+		frame_seconds = frames.get_frame_duration(sprite.animation, sprite.frame) / float(effect.fps)
+
+
+func _resolve_flow_echo_frame(echo: Dictionary, sprite: AnimatedSprite2D, motion: Vector2) -> void:
+	var hit: Dictionary = echo.damage_frames[sprite.frame - int(echo.start)]
+	var has_slash: bool = echo.slash.is_empty() or echo.slash.sync_to_body or not echo.slash.finished
+	if has_slash and not hit.shapes.is_empty() and int(echo.damage) > 0:
+		var hits: Dictionary = echo.hits
+		if not hits.has(hit.window):
+			hits[hit.window] = {}
+		var struck := _damage_from_flow_echo(hit.shapes, sprite.global_position, motion, int(echo.damage), hits[hit.window])
+		if struck and echo.get("pogo_rebound", false) and not echo.connected:
+			var travel: Vector2 = echo.motion
+			echo.motion = Vector2(travel.x, jump_velocity * 0.45)
+			echo.gravity = gravity
+			echo.landing_wait = 0.35
+		echo.connected = struck or echo.connected
+	for petal in echo.petals:
+		var art := petal.sprite as AnimatedSprite2D
+		if art.frame > 0 or art.sprite_frames.get_frame_count(art.animation) <= 2:
+			echo.connected = _damage_from_flow_echo(petal.shapes, sprite.global_position, motion, roundi(petal_guard_contact_damage * FLOW_ECHO_DAMAGE_SCALE), echo.petal_hits) or echo.connected
+	var cast: Dictionary = echo.cast
+	if cast.is_empty() or echo.cast_done:
+		return
+	var on_landing: bool = cast.get("after_landing", false)
+	if (on_landing and not echo.landed) or (not on_landing and sprite.frame != int(cast.frame)):
+		return
+	echo.cast_done = true
+	var origin: Vector2 = sprite.global_position + motion + echo.body_offset
+	match String(cast.kind):
+		"ground":
+			var floor_point := Vector2(origin.x, sprite.global_position.y + motion.y + float(echo.floor_offset))
+			var floor := _nail_followup_surface(floor_point + Vector2.UP * 12.0, floor_point + Vector2.DOWN * 960.0, true)
+			if not floor.is_empty():
+				floor_point = floor.position
+			_spawn_playable_ground_waves(cast.get("finisher", false), floor_point, echo.hits.get(0, {}) if on_landing else {})
+		"nail":
+			_spawn_flow_echo_nail(origin, cast.aim, float(echo.facing))
+		_:
+			_spawn_shockwave_variant(cast.kind, echo.facing, origin, cast.get("quick", false))
+
+
+func _damage_from_flow_echo(shapes: Array, origin: Vector2, motion: Vector2, amount: int, hits: Dictionary) -> bool:
+	var connected := false
+	for candidate in get_tree().get_nodes_in_group(&"enemy"):
+		if candidate == self or not candidate is Node2D or _resolve_enemy(candidate) == null:
+			continue
+		var enemy := candidate as Node2D
+		var id := enemy.get_instance_id()
+		if hits.has(id):
+			continue
+		var hurtbox := enemy.get_node_or_null("Hurtbox") as Area2D
+		if hurtbox != null and (not hurtbox.monitorable or (hurtbox.collision_layer & attack_collision_mask) == 0):
+			continue
+		var hurt := _damage_shape(enemy)
+		if hurt == null or hurt.disabled or hurt.shape == null or not enemy.has_method(&"take_damage"):
+			continue
+		for blade in shapes:
+			var pose: Transform2D = blade.pose
+			pose.origin += origin
+			var shape: Shape2D = blade.shape
+			if shape.collide_with_motion(pose, motion, hurt.shape, hurt.global_transform, Vector2.ZERO):
+				hits[id] = true
+				enemy.call(&"take_damage", amount, origin, "zemer_echo")
+				connected = true
+				break
+	return connected
+
+
+func _spawn_flow_echo_nail(origin: Vector2, aim: Vector2, side: float) -> void:
+	if not is_instance_valid(nail_template):
+		return
+	var nail := nail_template.duplicate() as Area2D
+	if nail == null:
+		return
+	add_child(nail)
+	nail.top_level = true
+	nail.global_position = origin + Vector2(side * nail_throw_spawn_offset.x, nail_throw_spawn_offset.y) * global_scale.abs()
+	nail.global_scale = nail_template.global_scale.abs()
+	var direction := nail.global_position.direction_to(aim)
+	if direction.is_zero_approx():
+		direction = Vector2(side, 0.0)
+	nail.global_rotation = direction.angle() + (0.0 if nail_sprite_faces_right else PI)
+	nail.collision_layer = 0
+	nail.collision_mask = 0
+	nail.monitoring = false
+	nail.monitorable = false
+	nail.modulate.a = FLOW_ALPHA
+	nail.show()
+	var shapes: Array[Dictionary] = []
+	for child in nail.get_children():
+		_capture_echo_shape(child as CollisionShape2D, shapes, nail.global_position)
+	var speed := nail_throw_speed * (FLOW_NAIL_THROW_SPEED if flow_mode_enabled else PLAYER_NAIL_THROW_SPEED) * FLOW_ECHO_RATE
+	flow_echo_nails.append({"area": nail, "shapes": shapes, "hits": {},
+		"damage": roundi(nail_outbound_damage * FLOW_ECHO_DAMAGE_SCALE),
+		"velocity": direction * speed, "left": nail_throw_range * nail_range_multiplier / maxf(1.0, speed)})
+
+
+func _update_flow_echo_nails(delta: float) -> void:
+	for index in range(flow_echo_nails.size() - 1, -1, -1):
+		var item := flow_echo_nails[index]
+		var nail := item.area as Area2D
+		var start := nail.global_position
+		var motion: Vector2 = item.velocity * minf(delta, float(item.left))
+		var collision := _nail_followup_surface(start, start + motion)
+		if not collision.is_empty():
+			motion = collision.position - start
+		_damage_from_flow_echo(item.shapes, start, motion, int(item.damage), item.hits)
+		nail.global_position += motion
+		item.left = float(item.left) - delta
+		if item.left <= 0.0 or not collision.is_empty():
+			flow_echo_nails.remove_at(index)
+			_fade_flow_echo(nail)
+
+
+func _fade_flow_echo(sprite: Node2D) -> void:
+	if not is_instance_valid(sprite):
+		return
+	var tween := sprite.create_tween()
+	tween.tween_property(sprite, "modulate:a", 0.0, FLOW_ECHO_FADE)
+	tween.tween_callback(sprite.queue_free)
+
+
+
+func _get_flow_petal_samples(texture: Texture2D) -> Array:
+	var key := texture.get_instance_id()
+	if flow_petal_samples.has(key):
+		return flow_petal_samples[key]
+	var bands: Array[PackedVector2Array] = []
+	var image := texture.get_image()
+	if image == null or image.is_empty():
+		flow_petal_samples[key] = bands
+		return bands
+	var used := image.get_used_rect()
+	var margin: Vector2 = texture.margin.position if texture is AtlasTexture else Vector2.ZERO
+	for band in range(FLOW_PETAL_BANDS):
+		var samples := PackedVector2Array()
+		var top := used.position.y + floori(float(used.size.y * band) / FLOW_PETAL_BANDS)
+		var bottom := used.position.y + ceili(float(used.size.y * (band + 1)) / FLOW_PETAL_BANDS)
+		for y in range(top, bottom, maxi(1, floori((bottom - top) / 5.0))):
+			for x in range(used.position.x, used.end.x, maxi(1, floori(used.size.x / 28.0))):
+				if image.get_pixel(x, y).a >= 0.5:
+					samples.append(Vector2(x + 0.5, y + 0.5) + margin)
+		bands.append(samples)
+	flow_petal_samples[key] = bands
+	return bands
+
+
+func _spawn_flow_echo_petals(sprite: AnimatedSprite2D, direction: float) -> void:
+	flow_petal_remaining = 0.16
+	if flow_petal_count + FLOW_PETAL_BANDS > FLOW_PETAL_LIMIT:
+		return
+	var texture := sprite.sprite_frames.get_frame_texture(sprite.animation, sprite.frame)
+	if texture == null:
+		return
+	if flow_petal_glow == null:
+		flow_petal_glow = CanvasItemMaterial.new()
+		flow_petal_glow.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+		flow_petal_glow.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+	var texture_size := texture.get_size()
+	var corner := sprite.offset - (texture_size * 0.5 if sprite.centered else Vector2.ZERO)
+	var player_draw_order := zemer_sprite.z_index + (z_index if zemer_sprite.z_as_relative else 0)
+	var foreground := flow_petal_random.randf() < 0.5
+	for samples: PackedVector2Array in _get_flow_petal_samples(texture):
+		if samples.is_empty():
+			continue
+		var point := samples[flow_petal_random.randi_range(0, samples.size() - 1)]
+		if sprite.flip_h:
+			point.x = texture_size.x - point.x
+		if sprite.flip_v:
+			point.y = texture_size.y - point.y
+		var layer := player_draw_order + (1 if foreground else -1)
+		_spawn_flow_petal(sprite.to_global(corner + point), direction, layer, foreground)
+		foreground = not foreground
+
+
+func _spawn_flow_petal(origin: Vector2, direction: float, layer: int, foreground: bool) -> void:
+	var outline := PackedVector2Array([Vector2(-4, 0), Vector2(-1, -2), Vector2(3, -1), Vector2(4, 0), Vector2(1, 2), Vector2(-2, 1)])
+	var petal := Polygon2D.new()
+	petal.name = "ZemerEchoPetal"
+	petal.polygon = outline
+	petal.color = Color(1.0, 1.0, 1.0, 0.42 if foreground else 0.30)
+	petal.antialiased = true
+	petal.material = flow_petal_glow
+	petal.top_level = true
+	petal.z_as_relative = false
+	petal.z_index = layer
+	add_child(petal)
+	flow_petal_count += 1
+	petal.tree_exited.connect(func() -> void: flow_petal_count -= 1)
+	petal.global_position = origin
+	petal.rotation = flow_petal_random.randf_range(-PI, PI)
+	petal.scale *= flow_petal_random.randf_range(0.65, 1.2) * (1.0 if foreground else 0.8)
+	var halo := Polygon2D.new()
+	halo.polygon = outline
+	halo.color = Color(1.0, 1.0, 1.0, 0.12)
+	halo.antialiased = true
+	halo.scale = Vector2(1.65, 1.85)
+	halo.use_parent_material = true
+	petal.add_child(halo)
+
+	var wind := flow_petal_random.randf_range(8.0, 32.0) * (1.0 if foreground else 0.65)
+	var landing := origin + Vector2(-direction * wind, 180.0)
+	var ray_start := Vector2(landing.x, origin.y - 4.0)
+	var floor := _nail_followup_surface(ray_start, ray_start + Vector2.DOWN * 1200.0, true)
+	if not floor.is_empty():
+		landing.y = maxf(origin.y, (floor.position as Vector2).y - 2.0)
+	var distance := landing.y - origin.y
+	var duration := clampf(distance / flow_petal_random.randf_range(62.0, 84.0), 0.85, 5.5)
+	var flutter := flow_petal_random.randf_range(5.0, 13.0)
+	var sides := -1.0 if flow_petal_random.randf() < 0.5 else 1.0
+	var fall := petal.create_tween().set_parallel()
+	fall.tween_method(func(progress: float) -> void:
+		var point := origin.lerp(landing, progress)
+		point.x += sin(progress * TAU * 1.5) * sin(progress * PI) * flutter * sides
+		petal.global_position = point
+	, 0.0, 1.0, duration)
+	fall.tween_property(petal, "rotation", petal.rotation + sides * TAU, duration)
+	fall.chain().tween_interval(0.25)
+	fall.chain().tween_property(petal, "modulate:a", 0.0, flow_petal_random.randf_range(0.85, 1.25))
+	fall.chain().tween_callback(petal.queue_free)
+
+
+func _apply_vanish_ghost_glow(ghost: CanvasItem) -> void:
 	if vanish_ghost_shader == null:
 		vanish_ghost_shader = Shader.new()
 		vanish_ghost_shader.code = """
 shader_type canvas_item;
 render_mode unshaded;
+varying float opacity;
+void vertex() {
+	opacity = COLOR.a;
+}
 void fragment() {
 	vec2 p = TEXTURE_PIXEL_SIZE * 3.0;
 	float a = texture(TEXTURE, UV).a * 0.40;
@@ -4672,27 +6133,49 @@ void fragment() {
 	a += texture(TEXTURE, UV - vec2(p.x, 0.0)).a * 0.15;
 	a += texture(TEXTURE, UV + vec2(0.0, p.y)).a * 0.15;
 	a += texture(TEXTURE, UV - vec2(0.0, p.y)).a * 0.15;
-	COLOR = vec4(0.95, 0.97, 1.0, a * COLOR.a);
+	COLOR = vec4(vec3(1.0), a * opacity);
 }
 """
-	var ghost := Sprite2D.new()
-	ghost.texture = zemer_sprite.sprite_frames.get_frame_texture(zemer_sprite.animation, zemer_sprite.frame)
-	ghost.texture_filter = texture_filter
-	ghost.centered = zemer_sprite.centered
-	ghost.offset = zemer_sprite.offset
-	ghost.flip_h = zemer_sprite.flip_h
-	ghost.flip_v = zemer_sprite.flip_v
 	var mat := ShaderMaterial.new()
 	mat.shader = vanish_ghost_shader
 	ghost.material = mat
+
+
+func _spawn_vanish_ghost(parent: Node, duration: float, opacity := 1.0, drift := Vector2.ZERO,
+		source: AnimatedSprite2D = null, attack_still := false) -> void:
+	var pose := source if source != null else zemer_sprite
+	if not pose.visible or pose.sprite_frames == null or not pose.sprite_frames.has_animation(pose.animation):
+		return
+	var ghost := Sprite2D.new()
+	ghost.name = "ZemerAfterimage"
+	ghost.texture = pose.sprite_frames.get_frame_texture(pose.animation, pose.frame)
+	ghost.texture_filter = texture_filter
+	ghost.centered = pose.centered
+	ghost.offset = pose.offset
+	ghost.flip_h = pose.flip_h
+	ghost.flip_v = pose.flip_v
 	ghost.modulate.a = opacity
 	ghost.top_level = true
 	ghost.z_as_relative = false
 	ghost.z_index = 24
+	if attack_still:
+		ghost.name = "ZemerAttackStill"
+		var material := ShaderMaterial.new()
+		material.shader = ATTACK_EDGE_FADE
+		material.set_shader_parameter("draw_size", ghost.get_rect().size)
+		material.set_shader_parameter("draw_center", ghost.get_rect().get_center())
+		ghost.material = material
+		ghost.z_index = pose.z_index + (z_index if pose.z_as_relative else 0) - 1
+	else:
+		_apply_vanish_ghost_glow(ghost)
 	parent.add_child(ghost)
-	ghost.global_transform = zemer_sprite.global_transform
+	ghost.global_transform = pose.global_transform
+	if attack_still:
+		ghost.global_position += Vector2(-facing * 16.0, -2.0)
 	var fade := ghost.create_tween()
 	fade.tween_property(ghost, "modulate:a", 0.0, duration)
+	if not drift.is_zero_approx():
+		fade.parallel().tween_property(ghost, "global_position", ghost.global_position + drift, duration)
 	fade.tween_callback(ghost.queue_free)
 
 
@@ -4814,19 +6297,32 @@ func _start_manual_vanish() -> bool:
 
 
 func _start_counter_wait() -> void:
+	if flow_mode_enabled:
+		parry_guard_remaining = 0.0
 	_begin_action(MoveState.PARRY_WAIT, ANIM_COUNTER)
-	counter_cooldown_time = parry_cooldown
+	counter_cooldown_time = 0.0 if flow_mode_enabled else parry_cooldown
 
 
 func _can_parry() -> bool:
 	return not dead and not _is_vanished() and state == MoveState.PARRY_WAIT and (register_as_player or zemer_sprite.frame >= 3) and (counter_holding or zemer_sprite.frame <= 8)
 
 
-func _confirm_parry(source: Node, focus_counter := false) -> void:
+func _confirm_parry(source: Node, focus_counter := false, attack_origin := Vector2.INF) -> void:
 	parry_guard_remaining = PARRY_GUARD_SECONDS
 	if focus_counter and is_instance_valid(source) and source.has_method(&"receive_dash_parry"):
 		if source.receive_dash_parry(playable_counter_damage, global_position):
 			parry_damage_source = source
+	if flow_echo_enabled:
+		var target := source as Node2D
+		var aim := attack_origin
+		if not aim.is_finite():
+			aim = target.global_position if is_instance_valid(target) else _flow_echo_forward_target(facing)
+		_queue_flow_echo_followup(&"counter", aim)
+	elif _rest_echo_available():
+		var target := _resolve_enemy(source) if is_instance_valid(source) else null
+		if target == null:
+			target = _find_nail_lock_target()
+		_assist_with_rest_echo(target)
 	parry_succeeded.emit(source)
 
 
@@ -4838,10 +6334,10 @@ func is_current_attack_parried_by(target: Node2D) -> bool:
 	return _is_attacking() and parried_attack_targets.has(target.get_instance_id())
 
 
-func _start_counter_retaliation(source: Node, strike := true) -> void:
+func _start_counter_retaliation(source: Node, strike := true, attack_origin := Vector2.INF) -> void:
 	var focus_counter := strike and register_as_player and state == MoveState.PARRY_WAIT
 	_begin_action(MoveState.PARRY_COUNTER, ANIM_COUNTER, counter_damage, "" if register_as_player else "bigcut")
-	_confirm_parry(source, focus_counter)
+	_confirm_parry(source, focus_counter, attack_origin)
 	if strike:
 		_set_scripted_hits([{"first": 11, "last": 13, "shape": "counter"}])
 	if register_as_player:
@@ -4855,7 +6351,10 @@ func try_parry_nail(nail_position: Vector2, sender: Node) -> bool:
 	if is_waiting_to_engage():
 		return try_parry_melee(nail_position, sender)
 	if not _can_parry():
-		return false
+		if not flow_echo_enabled or body_collision == null or body_collision.shape == null:
+			return false
+		var bounds := body_collision.global_transform * body_collision.shape.get_rect()
+		return try_flow_echo_rescue(nail_position.clamp(bounds.position, bounds.end), nail_position, sender)
 	var toward_nail := signf(nail_position.x - global_position.x)
 	if toward_nail != 0.0:
 		facing = toward_nail
@@ -4998,9 +6497,16 @@ func _update_action_movement(delta: float) -> void:
 			ai_nail_plan = 0
 			_start_nail_throw()
 			return
-		# Hover through every preparation frame; Q releases at animation end.
 		velocity = Vector2.ZERO
 		_update_nail_preparation_facing()
+		if register_as_player and not ai_enabled:
+			if not nail_followup_held:
+				_finish_nail_teleport()
+				return
+			nail_followup_elapsed += delta
+			if nail_followup_elapsed >= NAIL_FOLLOWUP_HOLD_SECONDS - 0.000001:
+				nail_followup_held = false
+				_start_nail_airattack_dash()
 		return
 	if state == MoveState.AIR_WAVE_PREPARE:
 		# Air R's frame 9 must finish before the downwards dash begins.
@@ -5014,9 +6520,9 @@ func _update_action_movement(delta: float) -> void:
 			var samples := 1
 			if register_as_player:
 				nail_trail_remaining -= delta
-				if nail_trail_remaining <= 0.0 and step.length_squared() > 900.0:
-					_spawn_vanish_ghost(self, 0.12, 0.24)
-					nail_trail_remaining = 0.055
+				if not flow_echo_enabled and nail_trail_remaining <= 0.0 and step.length_squared() > 900.0:
+					_spawn_vanish_ghost(self, FLOW_TRAIL_LIFETIME if flow_mode_enabled else 0.12, FLOW_ALPHA if flow_mode_enabled else 0.24)
+					nail_trail_remaining = FLOW_TRAIL_INTERVAL if flow_mode_enabled else lerpf(0.055, 0.038, _low_health_bonus_percent() / 55.0)
 				_update_attack_frame()
 				if active_window >= 0:
 					samples = clampi(ceili(step.length() / 36.0), 1, 12)
@@ -5130,7 +6636,9 @@ func _update_action_movement(delta: float) -> void:
 			if state == MoveState.PRIMARY_SLASH and not is_zero_approx(movement):
 				facing = signf(movement)
 				_apply_facing()
-			velocity.x = move_toward(velocity.x, movement * walk_speed, walk_speed * 10.0 * delta)
+			var speed := _player_run_speed() if register_as_player and not ai_enabled else walk_speed
+			var desired := _with_dash_jump_carry(movement * speed)
+			velocity.x = move_toward(velocity.x, desired, walk_speed * 10.0 * delta * (FLOW_RUN_MULTIPLIER if flow_mode_enabled else 1.0))
 		MoveState.BASIC:
 			velocity.x = move_toward(velocity.x, 0.0, walk_speed * 8.0 * delta)
 		MoveState.DASH_ANTIC:
@@ -5224,9 +6732,9 @@ func _update_action_movement(delta: float) -> void:
 		MoveState.PARRY_COUNTER:
 			velocity.x = 0.0 if register_as_player else facing * counter_short_lunge_speed
 		MoveState.DODGE:
-			velocity.x = -facing * walk_speed * 3.0
+			velocity.x = -facing * walk_speed * 3.0 * (FLOW_DASH_MULTIPLIER if flow_mode_enabled else 1.0)
 		MoveState.MOVEMENT_DASH:
-			velocity.x = facing * movement_dash_speed * movement_dash_speed_multiplier
+			velocity.x = facing * movement_dash_active_speed
 
 
 func _update_counter_wait(delta: float) -> void:
@@ -5318,8 +6826,8 @@ func _on_zemer_frame_changed() -> void:
 	if state == MoveState.DISAPPEAR_SPRITE and zemer_sprite.frame >= disappear_gravity_off_frame:
 		disappear_hidden_gravity_locked = true
 		velocity.y = -absf(disappear_frame4_rise_speed)
-	# Keep the hit and wave releases synchronized to their cast frames.
-	if state in [MoveState.HYPERCUT, MoveState.SHOCKWAVE, MoveState.LARGE_SHOCKWAVE, MoveState.AIR_WAVE_DASH, MoveState.LONG_WAVE]:
+	# Keep weapon clashes and wave releases synchronized to their drawn frames.
+	if state in [MoveState.PRIMARY_SLASH, MoveState.HYPERCUT, MoveState.SHOCKWAVE, MoveState.LARGE_SHOCKWAVE, MoveState.AIR_WAVE_DASH, MoveState.LONG_WAVE]:
 		_update_attack_frame()
 
 
@@ -5596,19 +7104,39 @@ func try_weapon_clash(enemy_shapes: Array[CollisionShape2D], source: Node2D) -> 
 			continue
 		if not blade.shape.collide(blade.global_transform, enemy_blade.shape, enemy_blade.global_transform):
 			continue
-		clash_used = true
-		clash_source = source
-		if source.has_method(&"block_parried_attack_against"):
-			source.block_parried_attack_against(self)
 		var blade_bounds := blade.global_transform * blade.shape.get_rect()
 		var enemy_bounds := enemy_blade.global_transform * enemy_blade.shape.get_rect()
-		_play_weapon_clash(blade_bounds.intersection(enemy_bounds).get_center())
-		_confirm_parry(source)
+		_finish_weapon_clash(source, blade_bounds.intersection(enemy_bounds).get_center())
 		return true
 	return false
 
 
-func _play_weapon_clash(point: Vector2) -> void:
+func try_attack_parry(attack: CollisionShape2D, travel: Vector2, source: Node2D) -> bool:
+	if not register_as_player or clash_used:
+		return false
+	var start := attack.global_transform
+	start.origin -= travel
+	for blade in parry_strike_shapes():
+		if blade.shape == null:
+			continue
+		var contacts := blade.shape.collide_with_motion_and_get_contacts(
+			blade.global_transform, Vector2.ZERO, attack.shape, start, travel)
+		if contacts.size() >= 2:
+			_finish_weapon_clash(source, contacts[0].lerp(contacts[1], 0.5))
+			return true
+	return false
+
+
+func _finish_weapon_clash(source: Node2D, point: Vector2) -> void:
+	clash_used = true
+	clash_source = source
+	if source.has_method(&"block_parried_attack_against"):
+		source.block_parried_attack_against(self)
+	_play_weapon_clash(point)
+	_confirm_parry(source)
+
+
+func _play_weapon_clash(point: Vector2, opacity := 1.0) -> void:
 	if clash_timer == null:
 		clash_timer = Timer.new()
 		clash_timer.ignore_time_scale = true
@@ -5629,7 +7157,7 @@ func _play_weapon_clash(point: Vector2) -> void:
 		var radius := 31.0 if index % 2 == 0 else 5.0
 		outline.append(Vector2.from_angle(TAU * float(index) / 16.0) * radius)
 	spark.polygon = outline
-	spark.color = Color(1.0, 0.92, 0.72)
+	spark.color = Color(1.0, 0.92, 0.72, opacity)
 	spark.z_as_relative = false
 	spark.z_index = 30
 	spark.top_level = true
@@ -5785,7 +7313,7 @@ func _update_grounded_slash_recoil(delta: float) -> void:
 	grounded_slash_recoil = 0.0 if move_and_collide(displacement) else next_speed
 
 func _try_damage(collider: Node, amount: int, hit_ids: Dictionary, from_overlap := false, earns_focus := false,
-		attack_area: Area2D = null, previous_hits: Dictionary = {}, contact_shape: CollisionShape2D = null) -> void:
+		attack_area: Area2D = null, previous_hits: Dictionary = {}, contact_shape: CollisionShape2D = null, from_echo := false) -> void:
 	# Terrain overlaps are never damage targets. They cannot impart
 	# physics impulse through an Area2D, unlike the body collider.
 	if collider is TileMapLayer or collider.is_in_group(&"terrain"):
@@ -5823,7 +7351,11 @@ func _try_damage(collider: Node, amount: int, hit_ids: Dictionary, from_overlap 
 	elif victim.has_method(&"tomar_dano"):
 		victim.call(&"tomar_dano", amount)
 		accepted = true
-	if accepted and register_as_player:
+	if accepted and register_as_player and not from_echo:
+		if amount > 0 and is_instance_valid(victim) and _rest_echo_available():
+			var finisher := state == MoveState.PRIMARY_SLASH and primary_combo_step == PRIMARY_SLASHES.size() - 1
+			if finisher or (state in [MoveState.ESTOCADA, MoveState.HYPERCUT, MoveState.POGO] and flow_echo_random.randf() < 0.35):
+				_assist_with_rest_echo(victim)
 		if amount > 0 and state == MoveState.PRIMARY_SLASH and primary_combo_step >= 0 and is_on_floor() and recoil_action_generation != action_generation:
 			var away := signf(global_position.x - victim.global_position.x)
 			grounded_slash_recoil = 155.0 * (away if not is_zero_approx(away) else -facing)
@@ -6059,7 +7591,7 @@ func _play_effect_animation(area: Area2D) -> void:
 					continue
 				anim = StringName(names[0])
 			var effect_speed := 1.0 if state == MoveState.ESTOCADA and area.name == &"estocada" else maxf(1.0, attack_effect_speed_multiplier)
-			effect.speed_scale = effect_speed * low_health_action_speed
+			effect.speed_scale = effect_speed * action_speed_multiplier
 			effect.play(anim)
 			effect.set_frame_and_progress(0, 0.0)
 
@@ -6069,6 +7601,8 @@ func _setup_projectile_animation_loop(wave: Area2D, authored_small: bool = false
 		var effect: AnimatedSprite2D = descendant as AnimatedSprite2D
 		if effect == null or effect.sprite_frames == null:
 			continue
+		if authored_small and flow_mode_enabled:
+			effect.speed_scale *= FLOW_WAVE_SPEED
 		var frames: SpriteFrames = effect.sprite_frames.duplicate(true) as SpriteFrames
 		if frames == null:
 			continue
@@ -6230,14 +7764,23 @@ func _spawn_shockwaves() -> void:
 var playable_ground_waves: Array[Dictionary] = []
 
 
-func _spawn_playable_ground_waves(finisher := false) -> void:
+func _spawn_playable_ground_waves(finisher := false, echo_origin: Variant = null, prior_hits: Dictionary = {}) -> void:
 	var floor_y := (body_collision.global_transform * body_collision.shape.get_rect()).end.y
-	var cast_hits := {}
+	var floor_point := Vector2(global_position.x, floor_y)
+	if echo_origin != null:
+		floor_point = echo_origin as Vector2
+	else:
+		_queue_flow_echo_followup(&"nail", _flow_echo_forward_target(facing))
+	var cast_hits := prior_hits
+	var opacity := FLOW_ALPHA if echo_origin != null else 1.0
+	var damage_scale := FLOW_ECHO_DAMAGE_SCALE if echo_origin != null else 1.0
+	var time_scale := FLOW_WAVE_SPEED if flow_mode_enabled else 1.0
 	if not finisher:
-		_hit_ground_stab_impact(Vector2(global_position.x, floor_y), cast_hits)
+		_hit_ground_stab_impact(floor_point, cast_hits, damage_scale, opacity)
 	for direction in [-1.0, 1.0]:
 		var wave := GroundWave.new()
 		wave.configure_zemer_stab(direction)
+		wave.modulate.a = opacity
 		wave.scale *= ground_attack_scale
 		if finisher:
 			wave.heavy = true
@@ -6246,14 +7789,15 @@ func _spawn_playable_ground_waves(finisher := false) -> void:
 		wave.z_as_relative = false
 		wave.z_index = 1
 		add_child(wave)
-		wave.global_position = Vector2(global_position.x, floor_y)
+		wave.global_position = floor_point
 		var speed: float = direction * GroundWave.ZEMER_SPEED
-		GroundWave.track(wave, self, speed)
+		GroundWave.track(wave, self, speed * time_scale)
 		var hits := {} if finisher else cast_hits
-		playable_ground_waves.append({"wave": wave, "speed": speed, "hits": hits, "damage": 150 if finisher else slam_wave_damage})
+		playable_ground_waves.append({"wave": wave, "speed": speed, "time_scale": time_scale,
+			"hits": hits, "damage": roundi((150 if finisher else slam_wave_damage) * damage_scale), "from_echo": echo_origin != null})
 
 
-func _hit_ground_stab_impact(floor_point: Vector2, cast_hits: Dictionary) -> void:
+func _hit_ground_stab_impact(floor_point: Vector2, cast_hits: Dictionary, damage_scale := 1.0, opacity := 1.0) -> void:
 	var burst_shape := CapsuleShape2D.new()
 	burst_shape.radius = 48.0
 	burst_shape.height = 220.0
@@ -6269,7 +7813,7 @@ func _hit_ground_stab_impact(floor_point: Vector2, cast_hits: Dictionary) -> voi
 	for hit in get_world_2d().direct_space_state.intersect_shape(query, 32):
 		var collider := hit.get("collider") as Node
 		if collider != null:
-			_try_damage(collider, ground_stab_impact_damage, cast_hits, true)
+			_try_damage(collider, roundi(ground_stab_impact_damage * damage_scale), cast_hits, true, false, null, {}, null, opacity < 1.0)
 
 	var flash := Line2D.new()
 	var points := PackedVector2Array()
@@ -6279,7 +7823,7 @@ func _hit_ground_stab_impact(floor_point: Vector2, cast_hits: Dictionary) -> voi
 	flash.closed = true
 	flash.width = 3.5
 	flash.antialiased = true
-	flash.default_color = Color(0.82, 0.94, 1.0)
+	flash.default_color = Color(0.82, 0.94, 1.0, opacity)
 	flash.top_level = true
 	flash.z_as_relative = false
 	flash.z_index = 3
@@ -6311,8 +7855,9 @@ func _update_playable_ground_waves(delta: float) -> void:
 	for index in range(playable_ground_waves.size() - 1, -1, -1):
 		var entry := playable_ground_waves[index]
 		var wave: GroundWave = entry.wave
-		wave.expand(wave.age + delta)
-		var speed := GroundWave.travel_speed(entry.speed, wave.age - delta * 0.5, wave.acceleration_time)
+		var step := delta * float(entry.time_scale)
+		wave.expand(wave.age + step)
+		var speed := GroundWave.travel_speed(entry.speed, wave.age - step * 0.5, wave.acceleration_time) * float(entry.time_scale)
 		wave.position.x += speed * delta
 		stir_attack_mist(wave.global_position + Vector2.UP * 24.0, Vector2(speed, -110.0), 145.0)
 		if wave.age >= GroundWave.ZEMER_LIFETIME:
@@ -6327,10 +7872,10 @@ func _update_playable_ground_waves(delta: float) -> void:
 					continue
 				var shape := _damage_shape(fighter)
 				if shape != null and not shape.disabled and shape.shape != null and wave.overlaps_player(shape.global_transform * shape.shape.get_rect()):
-					_try_damage(fighter, int(entry.damage), entry.hits)
+					_try_damage(fighter, int(entry.damage), entry.hits, false, false, null, {}, null, entry.from_echo)
 
 
-func _spawn_shockwave_variant(kind: String, direction_value: float) -> void:
+func _spawn_shockwave_variant(kind: String, direction_value: float, echo_origin: Variant = null, echo_quick := false) -> void:
 	var scene_parent: Node = get_tree().current_scene
 	if scene_parent == null:
 		scene_parent = get_parent()
@@ -6342,10 +7887,15 @@ func _spawn_shockwave_variant(kind: String, direction_value: float) -> void:
 	var wave_speed: float = shockwave_speed
 	var lifetime: float = shockwave_lifetime
 	var damage_amount: int = shockwave_damage
-	if kind == "small" and state == MoveState.SHOCKWAVE and quick_ground_wave:
+	var from_echo := echo_origin != null
+	var damage_scale := FLOW_ECHO_DAMAGE_SCALE if from_echo else 1.0
+	if not from_echo and kind != "slam":
+		_queue_flow_echo_followup(&"small" if kind == "large" else &"large", _flow_echo_forward_target(direction_sign))
+	var quick := echo_quick if from_echo else state == MoveState.SHOCKWAVE and quick_ground_wave
+	if kind == "small" and quick:
 		damage_amount = quick_ground_wave_damage
 		wave_speed = quick_ground_wave_speed
-	if kind != "slam" or direction_sign < 0.0:
+	if not from_echo and (kind != "slam" or direction_sign < 0.0):
 		_attack_voice(kind in ["slam", "large"])
 		_combat_cue(&"land" if kind == "slam" else &"heavy" if kind == "large" else &"wave")
 	if kind == "m":
@@ -6367,22 +7917,27 @@ func _spawn_shockwave_variant(kind: String, direction_value: float) -> void:
 	# 2.5x velocity and 4x lifetime = ~10x travel distance, preserving
 	# their respective art, threefold T size, and animation loop.
 	var speed_factor: float = maxf(1.0, shockwave_travel_speed_multiplier)
-	wave_speed *= speed_factor
-	lifetime *= maxf(1.0, shockwave_travel_multiplier) / speed_factor
+	var time_scale := FLOW_WAVE_SPEED if flow_mode_enabled else 1.0
+	wave_speed *= speed_factor * time_scale
+	lifetime *= maxf(1.0, shockwave_travel_multiplier) / (speed_factor * time_scale)
 	if kind == "rage":
 		damage_amount = 80
-	elif register_as_player and kind == "small" and not quick_ground_wave:
+	elif register_as_player and kind == "small" and not quick:
 		damage_amount = 65
 	var small_wave := kind in ["small", "m", "rage"]
 	var wave := _make_shockwave_visual(scene_parent, direction_sign, length_factor, thickness_factor, kind == "large", small_wave)
 	if wave == null:
 		return
-	if kind == "large" and state == MoveState.LARGE_SHOCKWAVE:
+	if not from_echo and kind == "large" and state == MoveState.LARGE_SHOCKWAVE:
 		attack_guard_time = IMPACT_GUARD_SECONDS
 	if not small_wave and (register_as_player or kind != "large"):
 		var ground_offset_y := 65.0 * absf(global_scale.y) if kind == "slam" else 0.0
-		var spawn_offset_x := (45.0 * direction_sign + 30.0 * facing) * absf(global_scale.x)
+		var spawn_facing := direction_sign if from_echo else facing
+		var spawn_offset_x := (45.0 * direction_sign + 30.0 * spawn_facing) * absf(global_scale.x)
 		wave.global_position = global_position + Vector2(spawn_offset_x, ground_offset_y)
+	if from_echo:
+		wave.modulate.a = FLOW_ALPHA
+		wave.global_position += (echo_origin as Vector2) - global_position
 	wave.monitoring = true
 	wave.collision_layer = 0
 	wave.collision_mask = attack_collision_mask
@@ -6396,8 +7951,10 @@ func _spawn_shockwave_variant(kind: String, direction_value: float) -> void:
 		"time": lifetime,
 		"lifetime": lifetime,
 		"initial_speed": wave_speed,
+		"time_scale": time_scale,
 		"kind": kind,
-		"damage": damage_amount,
+		"from_echo": from_echo,
+		"damage": roundi(damage_amount * damage_scale),
 		"hits": {}
 	})
 
@@ -6466,7 +8023,8 @@ func _update_shockwaves(delta: float) -> void:
 		data["time"] = float(data["time"]) - delta
 		var speed_value: float = float(data["initial_speed"])
 		if not data.get("reflected", false):
-			var elapsed: float = float(data["lifetime"]) - maxf(0.0, float(data["time"]))
+			var time_scale := float(data.time_scale)
+			var elapsed: float = (float(data["lifetime"]) - maxf(0.0, float(data["time"]))) * time_scale
 			if not register_as_player:
 				speed_value = GroundWave.travel_speed(speed_value, elapsed - delta * 0.5)
 			if String(data["kind"]) == "rage":
@@ -6474,7 +8032,7 @@ func _update_shockwaves(delta: float) -> void:
 			if String(data["kind"]) == "slam":
 				# Keep the stab's existing top speed and exponential ramp.
 				var acceleration_age := elapsed if register_as_player else maxf(0.0, elapsed - GroundWave.DEFAULT_ACCELERATION_TIME)
-				var top_speed := slam_wave_max_speed * e_wave_speed_multiplier * maxf(1.0, shockwave_travel_speed_multiplier)
+				var top_speed := slam_wave_max_speed * e_wave_speed_multiplier * maxf(1.0, shockwave_travel_speed_multiplier) * time_scale
 				speed_value = minf(top_speed, speed_value * pow(2.0, acceleration_age * slam_wave_exponential_acceleration))
 		var travel_speed := float(data["direction"]) * speed_value
 		wave.global_position.x += travel_speed * delta
@@ -6487,9 +8045,9 @@ func _update_shockwaves(delta: float) -> void:
 				data["time"] = 0.0
 		elif not _reflect_enemy_sprite_wave(wave, data, speed_value):
 			for body: Node2D in wave.get_overlapping_bodies():
-				_try_damage(body, wave_damage, hit_ids, true)
+				_try_damage(body, wave_damage, hit_ids, true, false, null, {}, null, data.get("from_echo", false))
 			for area: Area2D in wave.get_overlapping_areas():
-				_try_damage(area, wave_damage, hit_ids, true)
+				_try_damage(area, wave_damage, hit_ids, true, false, null, {}, null, data.get("from_echo", false))
 		if float(data["time"]) <= 0.0:
 			wave.queue_free()
 			traveling_shockwaves.remove_at(index)
@@ -6681,8 +8239,8 @@ func _on_animation_finished() -> void:
 		_finish_sprite_disappear_teleport()
 		return
 	if state == MoveState.NAIL_PREPARE:
-		# The last sprite of airdashgoingdownforattack controls Q launch time.
-		_start_nail_airattack_dash()
+		if not register_as_player or ai_enabled:
+			_start_nail_airattack_dash()
 		return
 	if state == MoveState.AIR_WAVE_PREPARE:
 		# The last sprite of the SAME prep animation triggers R airshockwave.
@@ -6841,7 +8399,7 @@ func _arrive_for_phase_two() -> void:
 func _arrive_for_wave_above_self(move: StringName, height: float) -> void:
 	if not ai_enabled and move == &"kick_wave":
 		var forward := facing
-		var frontal := _held_horizontal_direction() == forward or Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)
+		var frontal := _held_horizontal_direction() == forward or _binding_held(-MOUSE_BUTTON_LEFT)
 		var kick_spawn := global_position + Vector2.UP * height
 		var travel := forward if frontal else -forward
 		_arrive_for_reentry(move, ANIM_AIR_DESCENT, kick_spawn, kick_spawn.x + travel * WAVE_RETREAT_DISTANCE, -travel)
@@ -7027,7 +8585,7 @@ func try_parry_melee(from_position: Vector2, source: Node) -> bool:
 	var toward_attack := signf(from_position.x - global_position.x)
 	if (register_as_player or opening_counter) and not is_zero_approx(toward_attack):
 		facing = toward_attack
-	_start_counter_retaliation(source)
+	_start_counter_retaliation(source, true, from_position)
 	return true
 
 
@@ -7045,6 +8603,13 @@ func take_damage(amount: int, from_position: Vector2 = Vector2.ZERO, damage_tag:
 		return false
 	if invulnerability_time > 0.0 or state == MoveState.MOVEMENT_DASH:
 		return false
+	if flow_echo_enabled or (rest_loadout != null and rest_loadout.companion == "echo"):
+		if flow_echo_guard_frame == Engine.get_physics_frames():
+			return false
+		if body_collision != null and body_collision.shape != null and damage_tag in ["phantom", "zemer", "hegemol_strike", "hegemol_mace"]:
+			var bounds := body_collision.global_transform * body_collision.shape.get_rect()
+			if try_flow_echo_rescue(from_position.clamp(bounds.position, bounds.end), from_position, get_tree().current_scene):
+				return false
 	if register_as_player and state == MoveState.HYPERCUT and not hypercut_hit_started:
 		combo_next_attack = &""
 		queued_long_combo = false
@@ -7070,6 +8635,7 @@ func _apply_damage(amount: int, from_position: Vector2) -> bool:
 		return true
 	if health <= 0:
 		dead = true
+		_set_flow_echo_mode(false)
 		heal_queued = false
 		dash_jump_buffered = false
 		_clear_flying_nail()

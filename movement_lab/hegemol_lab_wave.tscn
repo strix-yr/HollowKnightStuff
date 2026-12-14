@@ -1,0 +1,85 @@
+[gd_scene load_steps=10 format=3]
+
+[ext_resource type="Texture2D" uid="uid://cmx4rg70l3ces" path="res://zemer/Zemer/Zemer/CustomSlashWave/slash_sprite.png" id="48_lmp8c"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_q8q3u"]
+atlas = ExtResource("48_lmp8c")
+region = Rect2(0, 0, 250, 1024)
+margin = Rect2(100, 0, 241, 0)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_vfbvg"]
+atlas = ExtResource("48_lmp8c")
+region = Rect2(250, 0, 250, 1024)
+margin = Rect2(59, 0, 241, 0)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_75xgp"]
+atlas = ExtResource("48_lmp8c")
+region = Rect2(500, 0, 270, 1024)
+margin = Rect2(18, 0, 221, 0)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_vsu7e"]
+atlas = ExtResource("48_lmp8c")
+region = Rect2(770, 0, 320, 1024)
+margin = Rect2(-3, 0, 171, 0)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1mewo"]
+atlas = ExtResource("48_lmp8c")
+region = Rect2(1090, 0, 300, 1024)
+margin = Rect2(26, 0, 191, 0)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_epj1h"]
+atlas = ExtResource("48_lmp8c")
+region = Rect2(1390, 0, 357, 1024)
+margin = Rect2(35, 0, 134, 0)
+filter_clip = true
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_x5v4c"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_q8q3u")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_vfbvg")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_75xgp")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_vsu7e")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_1mewo")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_epj1h")
+}],
+"loop": 1,
+"name": &"default",
+"speed": 12.0
+}]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_6j54a"]
+size = Vector2(86.65387, 854.7308)
+
+[node name="HegemolLabWave" type="Area2D"]
+z_index = 5
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+position = Vector2(-39.42307, -63.46154)
+scale = Vector2(0.61491466, 1.3897235)
+sprite_frames = SubResource("SpriteFrames_x5v4c")
+autoplay = "default"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -90.38462)
+shape = SubResource("RectangleShape2D_6j54a")

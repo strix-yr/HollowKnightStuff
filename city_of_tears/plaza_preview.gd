@@ -1,5 +1,8 @@
 extends Node2D
 
+const FountainRest := preload("res://city_of_tears/fountain_rest.gd")
+const RestLoadout := preload("res://zemer_loadout.gd")
+
 const CITY_EDGE := 57960
 const MIST_FULL_DISTANCE := 300.0
 const MIST_FADE_DISTANCE := 1750.0
@@ -19,6 +22,12 @@ func _ready() -> void:
 		set_physics_process(false)
 		return
 	player.exploration_abilities_free = true
+	if player.rest_loadout == null:
+		player.apply_rest_loadout(RestLoadout.new())
+	var rest := FountainRest.new()
+	rest.name = "FountainRest"
+	rest.player = player
+	add_child(rest)
 	city_music.start_for(player)
 	$RainAmbience.play()
 	exploration_zoom = camera.zoom

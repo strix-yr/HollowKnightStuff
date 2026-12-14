@@ -22,6 +22,8 @@
 [ext_resource type="Shader" uid="uid://cwotybivutmwp" path="res://city_of_tears/street_haze.gdshader" id="street_haze"]
 [ext_resource type="PackedScene" uid="uid://c0oneok7ifpaw" path="res://city_of_tears/summit_ascent.tscn" id="summit_ascent"]
 
+[ext_resource type="PackedScene" path="res://city_of_tears/phantom_approach.tscn" id="phantom_approach"]
+
 [sub_resource type="Shader" id="MistShader"]
 code = "shader_type canvas_item;
 void vertex() { VERTEX.x += 2.7 * sin(TIME * 0.18 + MODEL_MATRIX[3].x * 0.002); }"
@@ -1748,6 +1750,9 @@ volume_db = -8.0
 position = Vector2(-472, 161)
 
 [node name="SummitAscent" parent="." unique_id=907964082 instance=ExtResource("summit_ascent")]
+
+[node name="PhantomApproach" parent="." instance=ExtResource("phantom_approach")]
+position = Vector2(8200, 291)
 
 [node name="CityHaze" type="Parallax2D" parent="." unique_id=1963611888]
 z_index = -64

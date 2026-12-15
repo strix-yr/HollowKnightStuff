@@ -1562,6 +1562,10 @@ func release_fog_attack(follow_up: String) -> void:
 	if follow_up == "Air Throw":
 		launch_pin(true)
 
+func can_be_targeted_by_companion() -> bool:
+	return health > 0 and not at_organ and not organ_recital and not action.begins_with("Organ ")
+
+
 func take_damage(amount: int, origin := Vector2.ZERO, _tag := "") -> bool:
 	if amount <= 0 or health <= 0 or action in ["Organ Playing", "Organ Hit", "Organ Return", "Organ Mist", "Organ Exhaust Transfer", "Organ Exhaust Exit", "Attack Mist Transfer", "Tele Out", "Tele In"]:
 		return false

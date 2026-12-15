@@ -489,6 +489,9 @@ const PRIMARY_HIT_FRAMES: Array[Vector2i] = [Vector2i(2, 4), Vector2i(3, 5), Vec
 const PLAYER_PRIMARY_WINDUP_WEIGHT := 0.55
 const PLAYER_PRIMARY_RECOVERY_WEIGHT := 0.72
 const ANIM_LONG_COMBO: StringName = &"attackcombolong"
+const LONG_COMBO_DIVE_LAUNCH_FRAME := 8
+const LONG_COMBO_DASH_VANISH_TIME := 0.085
+const LONG_COMBO_DASH_VANISH_RATE := 1.55
 const ANIM_DASH_ANTIC: StringName = &"dashattackantic"
 const ANIM_DASH: StringName = &"dashingattacks"
 const ANIM_MOVEMENT_DASH: StringName = &"dash"
@@ -1739,6 +1742,9 @@ func _handle_secondary_binding(key: int) -> void:
 
 
 func _try_normal_jump() -> void:
+	if player_long_combo_active:
+		long_combo_jump_queued = true
+		return
 	if state == MoveState.MOVEMENT_DASH:
 		dash_jump_buffered = true
 		return
@@ -2534,9 +2540,14 @@ var nail_outbound_focus_earned := false
 
 var long_combo_passes_left := 0
 var long_combo_crossing_start := Vector2.ZERO
+var long_combo_crossing_distance := 0.0
+var long_combo_vanish_distance := 0.0
+var long_combo_vanish_velocity := 0.0
 var long_combo_crossing_direction := 1.0
 var long_combo_crossing_finished := false
 var long_combo_direction_locked := false
+var player_long_combo_active := false
+var long_combo_jump_queued := false
 
 
 func _start_long_combo() -> bool:
@@ -2550,6 +2561,8 @@ func _start_long_combo() -> bool:
 		if not _has_animation(ANIM_DASH_ANTIC):
 			return false
 		_start_dash_anticipation()
+		player_long_combo_active = true
+		long_combo_jump_queued = false
 		rage_antic_pending = true
 		rage_landed = false
 	else:
@@ -2565,6 +2578,7 @@ func _arrive_for_playable_rage_dive() -> void:
 		offset_x = clampf(target.global_position.x - global_position.x - facing * 68.0, -360.0, 360.0)
 	var travel := signf(offset_x)
 	_arrive_for_reentry(&"rage_landing", ANIM_AIR_DESCENT, global_position, global_position.x + offset_x, travel if travel != 0 else facing)
+	zemer_sprite.speed_scale *= 1.35
 	manual_air_diving = true
 
 
@@ -2639,13 +2653,26 @@ func _arrive_for_long_combo_crossing(first_pass: bool) -> void:
 		_lift_for_long_combo(long_combo_crossing_entry_height)
 	elif not first_pass:
 		var direction := _held_horizontal_direction()
-		if direction != 0.0:
+		if register_as_player:
+			var next_direction := direction if direction != 0.0 else -long_combo_crossing_direction
+			if _long_combo_clear_distance(next_direction) < 210.0:
+				next_direction = -next_direction
+			long_combo_crossing_direction = next_direction
+		elif direction != 0.0:
 			long_combo_crossing_direction = direction
 		facing = long_combo_crossing_direction
 		_apply_facing()
+		if register_as_player:
+			var travel := Vector2(facing * 58.0, 0.0)
+			var obstruction := move_and_collide(travel, true)
+			if obstruction != null:
+				travel = obstruction.get_travel()
+			global_position += travel
 		_reveal_from_disappearance(0.08)
 
 	long_combo_crossing_start = global_position
+	long_combo_crossing_distance = hyper_dash_pass_distance
+	long_combo_vanish_distance = 0.0
 	long_combo_crossing_finished = not long_combo_dash_enabled
 	long_combo_direction_locked = false
 	facing = long_combo_crossing_direction
@@ -2658,13 +2685,23 @@ func _arrive_for_long_combo_crossing(first_pass: bool) -> void:
 			hitbox = "attackcombo"
 		hits.append({"first": frame_index, "last": frame_index, "shape": hitbox})
 	_set_scripted_hits(hits)
-	velocity = Vector2.ZERO
+	if register_as_player and not first_pass:
+		zemer_sprite.set_frame_and_progress(5, 0.0)
+		velocity.x = long_combo_crossing_direction * _long_combo_crossing_speed()
+	else:
+		velocity = Vector2.ZERO
 
 
 func _long_combo_crossing_speed() -> float:
 	if not register_as_player:
 		return long_combo_dash_speed
 	return long_combo_dash_speed * 2.0 * (1.18 if rage_landed else 1.0)
+
+
+func _long_combo_clear_distance(direction: float) -> float:
+	var travel := Vector2(direction * hyper_dash_pass_distance, 0.0)
+	var obstruction := move_and_collide(travel, true)
+	return absf(obstruction.get_travel().x) if obstruction != null else absf(travel.x)
 
 
 func _update_long_combo_crossing(delta: float) -> void:
@@ -2675,7 +2712,7 @@ func _update_long_combo_crossing(delta: float) -> void:
 	if not long_combo_direction_locked:
 		if register_as_player:
 			var held := _held_horizontal_direction()
-			if not is_zero_approx(held) and held != long_combo_crossing_direction:
+			if not is_zero_approx(held) and held != long_combo_crossing_direction and (long_combo_passes_left == long_combo_crossings or _long_combo_clear_distance(held) >= 210.0):
 				long_combo_crossing_direction = held
 				facing = held
 				_apply_facing()
@@ -2683,19 +2720,22 @@ func _update_long_combo_crossing(delta: float) -> void:
 			return
 		long_combo_direction_locked = true
 		if register_as_player:
-			# Fit the seven strike poses into the faster crossing without changing its range.
+			long_combo_crossing_distance = _long_combo_clear_distance(long_combo_crossing_direction)
+			if long_combo_passes_left > 1:
+				long_combo_vanish_distance = minf(speed * LONG_COMBO_DASH_VANISH_TIME / LONG_COMBO_DASH_VANISH_RATE, long_combo_crossing_distance * 0.40)
 			var frames := zemer_sprite.sprite_frames
 			var strike_units := 0.0
-			for frame_index in range(5, 12):
+			for frame_index in range(5, 11):
 				strike_units += frames.get_frame_duration(ANIM_LONG_COMBO, frame_index)
-			var travel_time := hyper_dash_pass_distance / maxf(speed, 1.0)
+			var visible_distance := long_combo_crossing_distance - long_combo_vanish_distance
+			var travel_time := maxf(0.035, visible_distance / maxf(speed, 1.0))
 			var base_fps := frames.get_animation_speed(ANIM_LONG_COMBO)
 			zemer_sprite.speed_scale = maxf(zemer_sprite.speed_scale, strike_units / (base_fps * travel_time))
 	if zemer_sprite.frame >= 11:
 		if zemer_sprite.frame > 11:
 			zemer_sprite.set_frame_and_progress(11, 1.0)
 		zemer_sprite.pause()
-	var distance_left := maxf(0.0, hyper_dash_pass_distance - absf(global_position.x - long_combo_crossing_start.x))
+	var distance_left := maxf(0.0, long_combo_crossing_distance - absf(global_position.x - long_combo_crossing_start.x))
 	velocity.x = long_combo_crossing_direction * minf(speed, distance_left / maxf(delta, 0.0001))
 
 
@@ -2703,18 +2743,32 @@ func _finish_long_combo_crossing_if_ready() -> void:
 	if long_combo_crossing_finished or zemer_sprite.frame < 5:
 		return
 	var repeating := long_combo_passes_left > 1
-	var vanish_lead_distance := minf(hyper_dash_pass_distance * 0.1, long_combo_dash_speed * 0.045) if repeating and not register_as_player else 0.5
-	var reached_end := absf(global_position.x - long_combo_crossing_start.x) >= hyper_dash_pass_distance - vanish_lead_distance
+	var vanish_lead_distance := maxf(0.5, long_combo_vanish_distance)
+	if repeating and not register_as_player:
+		vanish_lead_distance = minf(hyper_dash_pass_distance * 0.1, long_combo_dash_speed * 0.045)
+	var traveled := absf(global_position.x - long_combo_crossing_start.x)
+	var reached_end := traveled >= long_combo_crossing_distance - vanish_lead_distance
 	if not reached_end and not is_on_wall():
 		return
-	velocity.x = 0.0
 	if zemer_sprite.frame < 11:
+		velocity.x = 0.0
 		return
 	long_combo_crossing_finished = true
 	if repeating:
 		long_combo_passes_left -= 1
-		_depart_for_air_attack(_arrive_for_long_combo_crossing.bind(false), 3.6 if register_as_player else 1.8)
+		if register_as_player:
+			var fade_seconds := LONG_COMBO_DASH_VANISH_TIME / LONG_COMBO_DASH_VANISH_RATE
+			var remaining := maxf(0.0, long_combo_crossing_distance - traveled)
+			var speed := minf(_long_combo_crossing_speed(), remaining / fade_seconds)
+			_spawn_vanish_fog(false, fade_seconds)
+			_start_disappear(true, LONG_COMBO_DASH_VANISH_RATE)
+			after_departure = _arrive_for_long_combo_crossing.bind(false)
+			long_combo_vanish_velocity = long_combo_crossing_direction * speed
+			velocity = Vector2(long_combo_vanish_velocity, 0.0)
+		else:
+			_depart_for_air_attack(_arrive_for_long_combo_crossing.bind(false), 1.8)
 	else:
+		velocity.x = 0.0
 		zemer_sprite.play(ANIM_LONG_COMBO)
 
 
@@ -3480,7 +3534,7 @@ func _update_flying_nail(delta: float) -> void:
 	# allowing Q to teleport long after the initial launch.
 
 
-func _find_nail_lock_target() -> Node2D:
+func _find_nail_lock_target(companion_only := false) -> Node2D:
 	var closest: Node2D = null
 	var best_distance: float = maxf(0.0, nail_target_search_range)
 	var visited: Dictionary = {}
@@ -3494,7 +3548,7 @@ func _find_nail_lock_target() -> Node2D:
 			if visited.has(enemy.get_instance_id()):
 				continue
 			visited[enemy.get_instance_id()] = true
-			if enemy.get("dead") == true:
+			if enemy.get("dead") == true or (companion_only and not _can_companion_target(enemy)):
 				continue
 			var distance_value: float = enemy.global_position.distance_to(global_position)
 			if distance_value < best_distance:
@@ -4676,7 +4730,8 @@ func _cover_nail_pickup() -> void:
 
 
 func _update_disappear_effect(delta: float) -> void:
-	velocity = Vector2.ZERO
+	var crossing := player_long_combo_active and long_combo_crossing_finished and zemer_sprite.animation == ANIM_LONG_COMBO
+	velocity = Vector2(long_combo_vanish_velocity if crossing else 0.0, 0.0)
 	vanish_elapsed += delta * vanish_playback_speed
 	var t := vanish_elapsed
 	vanish_white_material.set_shader_parameter("flash_amount", smoothstep(0.0, 0.028, t))
@@ -4688,7 +4743,7 @@ func _update_disappear_effect(delta: float) -> void:
 		vanish_orb.modulate.a = smoothstep(0.0, 0.024, t) * (1.0 - smoothstep(0.10, 0.155, t))
 		vanish_orb.scale = Vector2.ONE * vanish_orb_radius * shrink
 		(vanish_orb.material as ShaderMaterial).set_shader_parameter("fill", smoothstep(0.048, 0.068, t))
-	if t >= 0.155:
+	if t >= (LONG_COMBO_DASH_VANISH_TIME if crossing else 0.155):
 		var arrival := after_departure
 		_finish_disappear()
 		zemer_sprite.hide()
@@ -4703,6 +4758,7 @@ func _update_disappear_effect(delta: float) -> void:
 
 
 func _finish_disappear() -> void:
+	long_combo_vanish_velocity = 0.0
 	after_departure = Callable()
 	if is_instance_valid(vanish_orb):
 		vanish_orb.queue_free()
@@ -4989,6 +5045,10 @@ func _binding_held(action: int) -> bool:
 	return rest_loadout.held(action) if rest_loadout != null else (Input.is_physical_key_pressed(action) if action > 0 else Input.is_mouse_button_pressed(-action))
 
 
+func _can_companion_target(enemy: Node2D) -> bool:
+	return is_instance_valid(enemy) and enemy.get("dead") != true and (not enemy.has_method(&"can_be_targeted_by_companion") or enemy.can_be_targeted_by_companion())
+
+
 func _update_rest_companion(delta: float) -> void:
 	if rest_loadout == null or not register_as_player or ai_enabled or dead or not controls_enabled:
 		_clear_reflection_arrival()
@@ -4997,19 +5057,22 @@ func _update_rest_companion(delta: float) -> void:
 	if rest_loadout.companion != "reflection":
 		return
 	if is_instance_valid(reflection_arrival):
+		if not _can_companion_target(reflection_target):
+			_clear_reflection_arrival()
+			return
 		reflection_windup -= delta
 		if reflection_windup <= 0.0:
 			var enemy := reflection_target
 			var origin := reflection_arrival.global_position
 			_clear_reflection_arrival()
-			if is_instance_valid(enemy) and enemy.get("dead") != true and not _is_vanished():
+			if not _is_vanished():
 				var aim := reflection_aim if reflection_move == &"dive" else enemy.global_position
-				_spawn_flow_echo_followup(reflection_move, aim, null, origin, true)
+				_spawn_rest_companion_attack(enemy, reflection_move, aim, origin, true)
 		return
 	if rest_companion_cooldown > 0.0 or not flow_echoes.is_empty() or _is_vanished():
 		return
 	rest_companion_cooldown = flow_echo_random.randf_range(2.8, 4.8)
-	var target := _find_nail_lock_target()
+	var target := _find_nail_lock_target(true)
 	if not is_instance_valid(target) or target.global_position.distance_to(global_position) > 720.0:
 		rest_companion_cooldown = 0.6
 		return
@@ -5118,7 +5181,7 @@ func _rest_echo_available() -> bool:
 
 
 func _assist_with_rest_echo(target: Node2D) -> void:
-	if not _rest_echo_available() or not is_instance_valid(target) or not flow_echoes.is_empty() or is_instance_valid(flow_echo_rescue):
+	if not _rest_echo_available() or not _can_companion_target(target) or not flow_echoes.is_empty() or is_instance_valid(flow_echo_rescue):
 		return
 	if target.global_position.distance_to(global_position) > 300.0:
 		return
@@ -5127,7 +5190,14 @@ func _assist_with_rest_echo(target: Node2D) -> void:
 	if attack.is_empty():
 		return
 	rest_companion_cooldown = 5.5
-	_spawn_flow_echo_followup(attack.kind, aim, null, attack.origin)
+	_spawn_rest_companion_attack(target, attack.kind, aim, attack.origin)
+
+
+func _spawn_rest_companion_attack(target: Node2D, kind: StringName, aim: Vector2, origin: Vector2, reflection := false) -> void:
+	var count := flow_echoes.size()
+	_spawn_flow_echo_followup(kind, aim, null, origin, reflection)
+	if flow_echoes.size() > count:
+		flow_echoes.back()["target"] = target
 
 
 func _update_player_afterimages(delta: float) -> void:
@@ -5855,6 +5925,10 @@ func _update_flow_echoes(delta: float) -> void:
 		if not is_instance_valid(sprite):
 			flow_echoes.remove_at(index)
 			continue
+		if echo.has("target") and (not is_instance_valid(echo.target) or not _can_companion_target(echo.target)):
+			flow_echoes.remove_at(index)
+			_fade_flow_echo(sprite)
+			continue
 		var wait := float(echo.delay)
 		echo.delay = maxf(0.0, wait - delta)
 		var time_left := maxf(0.0, delta - wait)
@@ -6064,6 +6138,8 @@ func _damage_from_flow_echo(shapes: Array, origin: Vector2, motion: Vector2, amo
 		if candidate == self or not candidate is Node2D or _resolve_enemy(candidate) == null:
 			continue
 		var enemy := candidate as Node2D
+		if not _can_companion_target(enemy):
+			continue
 		var id := enemy.get_instance_id()
 		if hits.has(id):
 			continue
@@ -6548,7 +6624,10 @@ func _update_action_movement(delta: float) -> void:
 		var launch_frame := 4 if manual_air_diving else kick_launch_frame
 		if manual_air_diving and reentry_followup in WAVE_REENTRIES:
 			launch_frame = zemer_sprite.sprite_frames.get_frame_count(ANIM_AIR_DESCENT) - 1
-		if zemer_sprite.animation == ANIM_AIR_DESCENT and reentry_followup in [&"air_cut_landing", &"rage_landing", &"long_combo_landing"]:
+		if reentry_followup == &"rage_landing":
+			# Start moving on the tucked dive pose, then hold the streak until landing.
+			launch_frame = mini(LONG_COMBO_DIVE_LAUNCH_FRAME, zemer_sprite.sprite_frames.get_frame_count(ANIM_AIR_DESCENT) - 1)
+		elif zemer_sprite.animation == ANIM_AIR_DESCENT and reentry_followup in [&"air_cut_landing", &"long_combo_landing"]:
 			var last_frame := zemer_sprite.sprite_frames.get_frame_count(ANIM_AIR_DESCENT) - 1
 			if zemer_sprite.frame < last_frame:
 				velocity = Vector2.ZERO
@@ -8203,6 +8282,9 @@ func _end_action() -> void:
 		long_combo_dive = false
 		_depart_for_air_attack(_arrive_for_long_combo_crossing.bind(true))
 		return
+	var jump_after_combo := player_long_combo_active and long_combo_jump_queued
+	player_long_combo_active = false
+	long_combo_jump_queued = false
 	rage_antic_pending = false
 	rage_landed = false
 	rage_finisher = false
@@ -8291,6 +8373,9 @@ func _end_action() -> void:
 	queued_long_combo = false
 	if _try_start_queued_heal():
 		_cancel_vanish_windup()
+		return
+	if jump_after_combo:
+		_try_normal_jump()
 		return
 	if not heal_queued and vanish_mode_enabled and finished_state not in [MoveState.FREE, MoveState.PRIMARY_SLASH, MoveState.POGO, MoveState.AIR_REENTRY, MoveState.DASH_ANTIC, MoveState.PARRY_WAIT, MoveState.DISAPPEAR, MoveState.DODGE, MoveState.MOVEMENT_DASH, MoveState.DISAPPEAR_SPRITE, MoveState.BOSS_CHILL]:
 		if _start_manual_vanish():
@@ -8747,6 +8832,7 @@ func _apply_damage(amount: int, from_position: Vector2) -> bool:
 	if register_as_player and state == MoveState.DASH_ANTIC and rage_antic_pending:
 		combo_next_attack = &""
 		queued_long_combo = false
+		long_combo_jump_queued = false
 		_end_action()
 	health = maxi(0, health - amount)
 	health_changed.emit(health, max_health)
@@ -8758,6 +8844,8 @@ func _apply_damage(amount: int, from_position: Vector2) -> bool:
 		return true
 	if health <= 0:
 		dead = true
+		player_long_combo_active = false
+		long_combo_jump_queued = false
 		_set_flow_echo_mode(false)
 		heal_queued = false
 		dash_jump_buffered = false
